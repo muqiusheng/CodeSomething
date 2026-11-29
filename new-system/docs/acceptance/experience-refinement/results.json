@@ -1,0 +1,240 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "workspaces": [
+    {
+      "kind": "http",
+      "width": 980,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 365,
+      "sidebar": "false",
+      "pageWidth": 980
+    },
+    {
+      "kind": "sql",
+      "width": 980,
+      "height": 900,
+      "editorHeight": 284,
+      "shellHeight": 320,
+      "taskWidth": 0,
+      "sidebar": "false",
+      "pageWidth": 980
+    },
+    {
+      "kind": "boot",
+      "width": 980,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 365,
+      "sidebar": "false",
+      "pageWidth": 980
+    },
+    {
+      "kind": "project-a",
+      "width": 980,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 365,
+      "sidebar": "false",
+      "pageWidth": 980
+    },
+    {
+      "kind": "http",
+      "width": 1440,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 487,
+      "sidebar": "true",
+      "pageWidth": 1440
+    },
+    {
+      "kind": "sql",
+      "width": 1440,
+      "height": 900,
+      "editorHeight": 322,
+      "shellHeight": 358,
+      "taskWidth": 0,
+      "sidebar": "true",
+      "pageWidth": 1440
+    },
+    {
+      "kind": "boot",
+      "width": 1440,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 487,
+      "sidebar": "true",
+      "pageWidth": 1440
+    },
+    {
+      "kind": "project-a",
+      "width": 1440,
+      "height": 900,
+      "editorHeight": 280,
+      "shellHeight": 316,
+      "taskWidth": 487,
+      "sidebar": "true",
+      "pageWidth": 1440
+    },
+    {
+      "kind": "http",
+      "width": 390,
+      "height": 844,
+      "editorHeight": 380,
+      "shellHeight": 416,
+      "taskWidth": 0,
+      "sidebar": "false",
+      "pageWidth": 390
+    },
+    {
+      "kind": "sql",
+      "width": 390,
+      "height": 844,
+      "editorHeight": 326,
+      "shellHeight": 363,
+      "taskWidth": 0,
+      "sidebar": "false",
+      "pageWidth": 390
+    },
+    {
+      "kind": "boot",
+      "width": 390,
+      "height": 844,
+      "editorHeight": 380,
+      "shellHeight": 416,
+      "taskWidth": 0,
+      "sidebar": "false",
+      "pageWidth": 390
+    },
+    {
+      "kind": "project-a",
+      "width": 390,
+      "height": 844,
+      "editorHeight": 380,
+      "shellHeight": 416,
+      "taskWidth": 0,
+      "sidebar": "false",
+      "pageWidth": 390
+    }
+  ],
+  "previews": [
+    {
+      "kind": "http-json",
+      "stage": "transfer",
+      "width": 980,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "sql",
+      "stage": "sql-read",
+      "width": 980,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "boot-foundations",
+      "stage": "boot-http",
+      "width": 980,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "task-manager",
+      "stage": "a-create",
+      "width": 980,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "http-json",
+      "stage": "transfer",
+      "width": 1440,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "sql",
+      "stage": "sql-read",
+      "width": 1440,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "boot-foundations",
+      "stage": "boot-http",
+      "width": 1440,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "task-manager",
+      "stage": "a-create",
+      "width": 1440,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "http-json",
+      "stage": "transfer",
+      "width": 390,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "sql",
+      "stage": "sql-read",
+      "width": 390,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "boot-foundations",
+      "stage": "boot-http",
+      "width": 390,
+      "sessionWrites": 0
+    },
+    {
+      "kind": "task-manager",
+      "stage": "a-create",
+      "width": 390,
+      "sessionWrites": 0
+    }
+  ],
+  "notes": [
+    "微演练 boot-start 980",
+    "微演练 json 980",
+    "微演练 boot-http 980",
+    {
+      "lens": 980,
+      "highlight": {
+        "height": 37.6875,
+        "lineHeight": 18.85,
+        "color": "oklab(0.922311 -0.0139644 0.00292663)",
+        "fragments": true
+      }
+    },
+    "微演练 boot-start 1440",
+    "微演练 json 1440",
+    "微演练 boot-http 1440",
+    {
+      "lens": 1440,
+      "highlight": {
+        "height": 18.84375,
+        "lineHeight": 18.85,
+        "color": "oklab(0.922311 -0.0139644 0.00292663)",
+        "fragments": true
+      }
+    },
+    "微演练 boot-start 390",
+    "微演练 json 390",
+    "微演练 boot-http 390",
+    {
+      "lens": 390,
+      "highlight": {
+        "height": 37.6875,
+        "lineHeight": 18.85,
+        "color": "oklab(0.922311 -0.0139644 0.00292663)",
+        "fragments": true
+      }
+    }
+  ],
+  "cleanup": "maqibu-experience-Ulr8iu",
+  "complete": true,
+  "conflicts": []
+}

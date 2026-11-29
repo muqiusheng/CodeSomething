@@ -1,0 +1,123 @@
+{
+  "viewports": [
+    {
+      "station": "http",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "station": "boot",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "station": "http",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "station": "boot",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "station": "http",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "station": "boot",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "station": "http",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "station": "boot",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "station": "http",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "ratio": 0
+    },
+    {
+      "station": "boot",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "ratio": 0
+    },
+    {
+      "station": "http",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "ratio": 0
+    },
+    {
+      "station": "boot",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "ratio": 0
+    }
+  ],
+  "runs": [
+    "我的网页已经收到 Java 的回复",
+    "服务运行中",
+    "后台回显"
+  ],
+  "modals": [
+    {
+      "name": "boot-start",
+      "viewport": 390,
+      "width": 366,
+      "modes": 31,
+      "columns": "336px",
+      "scroll": 0
+    },
+    {
+      "name": "boot-start",
+      "viewport": 1440,
+      "width": 820,
+      "modes": 31,
+      "columns": "379px 379px",
+      "scroll": 0
+    },
+    {
+      "name": "boot-http",
+      "viewport": 1440,
+      "width": 820,
+      "modes": 5,
+      "columns": "none",
+      "scroll": 0
+    }
+  ],
+  "browser": "Chrome/158.0.8127.37",
+  "keyboardSplit": true,
+  "complete": true,
+  "cleaned": true
+}

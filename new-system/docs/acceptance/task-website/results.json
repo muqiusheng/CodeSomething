@@ -1,0 +1,360 @@
+{
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "light",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "dark",
+      "ratio": 0.41998922413793105
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "light",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "dark",
+      "ratio": 0.4199904057017544
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "light",
+      "ratio": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "dark",
+      "ratio": 1
+    }
+  ],
+  "modals": [
+    {
+      "stage": "a-create",
+      "viewport": 1440,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 1440,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 1440,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-create",
+      "viewport": 1440,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 1440,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 1440,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-create",
+      "viewport": 1024,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 1024,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 1024,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-create",
+      "viewport": 1024,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 1024,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 1024,
+      "mode": "dark",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-create",
+      "viewport": 390,
+      "mode": "light",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 390,
+      "mode": "light",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 390,
+      "mode": "light",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "a-create",
+      "viewport": 390,
+      "mode": "dark",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "a-validation",
+      "viewport": 390,
+      "mode": "dark",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "a-pagination",
+      "viewport": 390,
+      "mode": "dark",
+      "width": 366,
+      "overflow": 0
+    },
+    {
+      "stage": "boot-start",
+      "viewport": 1440,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    },
+    {
+      "stage": "a-update-delete",
+      "viewport": 1440,
+      "mode": "light",
+      "width": 820,
+      "overflow": 0
+    }
+  ],
+  "runs": [
+    {
+      "stage": "a-read",
+      "status": "business_error",
+      "assertions": 5,
+      "recorded": false
+    },
+    {
+      "stage": "a-read",
+      "status": "passed",
+      "assertions": 5,
+      "recorded": true
+    },
+    {
+      "stage": "a-create",
+      "status": "passed",
+      "assertions": 8,
+      "recorded": true
+    },
+    {
+      "stage": "a-update-delete",
+      "status": "passed",
+      "assertions": 13,
+      "recorded": true
+    },
+    {
+      "stage": "a-validation",
+      "status": "passed",
+      "assertions": 20,
+      "recorded": true
+    },
+    {
+      "stage": "a-pagination",
+      "status": "passed",
+      "assertions": 27,
+      "recorded": true
+    },
+    {
+      "stage": "a-transfer",
+      "status": "passed",
+      "assertions": 32,
+      "recorded": true
+    },
+    {
+      "stage": "boot-http",
+      "status": "passed",
+      "assertions": 5,
+      "recorded": false
+    }
+  ],
+  "browser": "Chrome/158.0.8127.37",
+  "bootCode": {
+    "padding": 12,
+    "remaining": 46.8125,
+    "scroll": 0,
+    "source": "1440x900 modal bounds recheck"
+  },
+  "website": [
+    [
+      "POST",
+      "/api/tasks",
+      201
+    ],
+    [
+      "GET",
+      "/api/tasks?page=0&size=5",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=1&size=5",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=0&size=5",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=1&size=5",
+      200
+    ],
+    [
+      "PUT",
+      "/api/tasks/6",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=1&size=5",
+      200
+    ],
+    [
+      "PUT",
+      "/api/tasks/6",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=1&size=5",
+      200
+    ],
+    [
+      "GET",
+      "/api/tasks?page=0&size=5&completed=true",
+      200
+    ],
+    [
+      "DELETE",
+      "/api/tasks/6",
+      204
+    ],
+    [
+      "GET",
+      "/api/tasks?page=0&size=5&completed=true",
+      200
+    ],
+    [
+      "POST",
+      "/api/tasks",
+      400
+    ],
+    [
+      "GET",
+      "/api/tasks/6",
+      404
+    ]
+  ],
+  "restartPersisted": true,
+  "complete": true,
+  "temporary": {
+    "path": "maqibu-task-website-L6BNl9",
+    "bytes": 44935627,
+    "mysql": "cs-task-website-bf766d6f"
+  },
+  "cleaned": true,
+  "additionalExerciseAnswers": [
+    "a-create",
+    "a-validation",
+    "a-pagination"
+  ],
+  "workshopLayoutRecheck": [
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "light"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "mode": "dark"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "light"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "dark"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "light"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "dark"
+    }
+  ],
+  "layoutTemporary": {
+    "path": "maqibu-task-layout-8VVIjT",
+    "bytes": 851968
+  }
+}

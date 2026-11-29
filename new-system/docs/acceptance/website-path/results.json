@@ -1,0 +1,546 @@
+{
+  "scenarios": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "palette": "emerald",
+      "theme": "light",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "palette": "emerald",
+      "theme": "dark",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "palette": "ocean",
+      "theme": "light",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "palette": "ocean",
+      "theme": "dark",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "palette": "emerald",
+      "theme": "light",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "palette": "emerald",
+      "theme": "dark",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "palette": "ocean",
+      "theme": "light",
+      "demo": "GET, POST, PATCH, 404"
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "palette": "ocean",
+      "theme": "dark",
+      "demo": "GET, POST, PATCH, 404"
+    }
+  ],
+  "contrasts": [
+    {
+      "palette": "emerald",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.156861656684513,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.156861656684513,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.434558665254028,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "emerald",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 5.802692259371324,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 5.802692259371324,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.978064184695576,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "indigo",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.287528596095884,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.287528596095884,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 7.129154770769759,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "indigo",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 4.7012529808810015,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 4.7012529808810015,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.787992563916752,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "terracotta",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 5.178415705888697,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 5.178415705888697,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.6663589765084375,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "terracotta",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.689750260141067,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.689750260141067,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.621711217775802,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "ocean",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 4.8319620355003225,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 4.8319620355003225,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.4564647765087555,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "ocean",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 7.6363575853294225,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 7.6363575853294225,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 9.024366208624274,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "graphite",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 7.090050694660281,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        },
+        {
+          "ratio": 7.090050694660281,
+          "text": "6 节",
+          "selector": ""
+        },
+        {
+          "ratio": 7.090050694660281,
+          "text": "在 IDEA 运行你的 Java 代码，在浏览器看到自己写的一句话。",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "graphite",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 10.221819552819284,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        },
+        {
+          "ratio": 10.221819552819284,
+          "text": "6 节",
+          "selector": ""
+        },
+        {
+          "ratio": 10.221819552819284,
+          "text": "在 IDEA 运行你的 Java 代码，在浏览器看到自己写的一句话。",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "forest",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.3450790060538775,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        },
+        {
+          "ratio": 6.3450790060538775,
+          "text": "6 节",
+          "selector": ""
+        },
+        {
+          "ratio": 6.3450790060538775,
+          "text": "在 IDEA 运行你的 Java 代码，在浏览器看到自己写的一句话。",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "forest",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 8.554138180831067,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.554138180831067,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.85409087321268,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "rose",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.285164560662439,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.285164560662439,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.972127751265583,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "rose",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.80723059109152,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.80723059109152,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 9.20618728377027,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "amber",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 5.02163257594014,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 5.02163257594014,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 6.4646530838621175,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "amber",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 8.594966526444644,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 8.594966526444644,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 9.060829491365679,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "cupcake-synthwave",
+      "theme": "light",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 6.684069137885871,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        },
+        {
+          "ratio": 6.684069137885871,
+          "text": "6 节",
+          "selector": ""
+        },
+        {
+          "ratio": 6.684069137885871,
+          "text": "在 IDEA 运行你的 Java 代码，在浏览器看到自己写的一句话。",
+          "selector": ""
+        }
+      ]
+    },
+    {
+      "palette": "cupcake-synthwave",
+      "theme": "dark",
+      "samples": 264,
+      "lowest": [
+        {
+          "ratio": 5.339729470079901,
+          "text": "添加任务",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 5.339729470079901,
+          "text": "从第 1 站开始，点亮我的第一个网页",
+          "selector": "button primary"
+        },
+        {
+          "ratio": 5.884788381972671,
+          "text": "Milestone 0.1 · 骨架起步",
+          "selector": ""
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "width": 1440,
+      "slug": "backend-foundations"
+    },
+    {
+      "width": 1440,
+      "slug": "sql-foundations"
+    },
+    {
+      "width": 1440,
+      "slug": "boot-foundations"
+    },
+    {
+      "width": 1440,
+      "slug": "task-manager"
+    },
+    {
+      "width": 1440,
+      "slug": "collaboration"
+    },
+    {
+      "width": 1440,
+      "slug": "tlias"
+    },
+    {
+      "width": 1440,
+      "slug": "independent"
+    },
+    {
+      "width": 390,
+      "slug": "backend-foundations"
+    },
+    {
+      "width": 390,
+      "slug": "sql-foundations"
+    },
+    {
+      "width": 390,
+      "slug": "boot-foundations"
+    },
+    {
+      "width": 390,
+      "slug": "task-manager"
+    },
+    {
+      "width": 390,
+      "slug": "collaboration"
+    },
+    {
+      "width": 390,
+      "slug": "tlias"
+    },
+    {
+      "width": 390,
+      "slug": "independent"
+    }
+  ],
+  "legacyRoutes": [
+    "/learn/foundations",
+    "/learn/foundations/placement",
+    "/learn/foundations/lesson/http-01-request-lifecycle",
+    "/learn/foundations/skip/http"
+  ],
+  "cleanup": {
+    "directory": "maqibu-website-path-SKEclz",
+    "bytes": 2555904
+  },
+  "browser": "Chrome/158.0.8127.37",
+  "accountResume": "/learn/boot-foundations/1.0/boot-start?检查报告",
+  "noCrossAccountProgress": true,
+  "status": "passed"
+}

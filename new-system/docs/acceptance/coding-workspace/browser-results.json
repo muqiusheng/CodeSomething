@@ -1,0 +1,217 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "dark"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark"
+    }
+  ],
+  "interactions": [
+    "request",
+    "json",
+    "trace",
+    "boot-start",
+    "boot-http",
+    "boot-layers",
+    "boot-jdbc"
+  ],
+  "runs": [
+    "BATCH2-控制台",
+    "BATCH2-我写出的第一个网页",
+    "BATCH2 任务卡",
+    "BATCH2-我写出的第一个网页",
+    "GET /api/health"
+  ],
+  "contrasts": [
+    {
+      "palette": "emerald",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "emerald",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 7.555497172989496
+      },
+      "samples": 14
+    },
+    {
+      "palette": "indigo",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "indigo",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 5.270016919652056
+      },
+      "samples": 14
+    },
+    {
+      "palette": "terracotta",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "terracotta",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 6.993645145679028
+      },
+      "samples": 14
+    },
+    {
+      "palette": "ocean",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "ocean",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 8.279612839155462
+      },
+      "samples": 14
+    },
+    {
+      "palette": "graphite",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "graphite",
+      "theme": "dark",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 9.651306585980242
+      },
+      "samples": 14
+    },
+    {
+      "palette": "forest",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "forest",
+      "theme": "dark",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 8.614698378652708
+      },
+      "samples": 14
+    },
+    {
+      "palette": "rose",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "rose",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 7.546349816786658
+      },
+      "samples": 14
+    },
+    {
+      "palette": "amber",
+      "theme": "light",
+      "lowest": {
+        "label": "HTTP 200",
+        "ratio": 5.766499001005376
+      },
+      "samples": 14
+    },
+    {
+      "palette": "amber",
+      "theme": "dark",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 8.704728802647066
+      },
+      "samples": 14
+    },
+    {
+      "palette": "cupcake-synthwave",
+      "theme": "light",
+      "lowest": {
+        "label": "网页直接写",
+        "ratio": 4.8268690311523805
+      },
+      "samples": 14
+    },
+    {
+      "palette": "cupcake-synthwave",
+      "theme": "dark",
+      "lowest": {
+        "label": "原因 启动了会持续监听的 HTTP 服务。",
+        "ratio": 7.005073550895801
+      },
+      "samples": 14
+    }
+  ],
+  "publicDefaults": true,
+  "complete": true
+}

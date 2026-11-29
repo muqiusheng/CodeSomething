@@ -26,3 +26,11 @@
 - 教学互动 [Boot 启动](exercise-boot-start-980.png) · [JSON 找茬](exercise-json-980.png) · [Boot 请求诊断](exercise-boot-http-980.png) · [项目 A 查询](a-read-teaching-980.png)
 - 路径入口与工坊 [SQL 详情](sql-entry-980.png) · [项目库](project-library-980.png) · [联调工坊](task-website-980.png) · [HTTP 首节控制台](http-println-980.png) · [HTTP 代码衔接](run-server-hint-980.png)
 - 网站透视镜 [空输入](lens-empty-980.png) · [404 折行](lens-404-390.png)
+
+## 生产发布
+
+- 构建源为 `b1b7990468082b34890a53a962a66d44ce9494d5`。发布工作树使用生产同版本后端 0.11.0，并复跑 81 项前端测试、生产构建、55 项后端专项通过及三尺寸 Chromium。另有 3 个后端用例按环境开关跳过。上面的 82 项前端测试来自此前的本地全工作区，包含本轮生产提交范围之外的邮箱账号测试。
+- 主站前端切至 `codesomething-instabox-edge:0.40.1-b1b7990`。通过源站健康、应用 HTML 和静态资源检查。现场测试学员登录成功，四站进度与正式续学可读。新 `app.html` 的 SHA-256 为 `afc1414ad64d6f0f071149e37f3f0799e2cd38d51ed28abb7167f162176a6f15`。
+- 首次切换时备份脚本因 Windows 换行符退出，主站自动恢复 0.37.0 并通过健康检查。将备份脚本转换为 LF 后重新切换，源站再次通过验证。
+- 上海确认 `release-0401-110-20261129` 与快照 `codesomething-20261129T051832.390718Z.tar.gz` 同批。加密包 SHA-256 为 `2af584fa276c04757830a5c6e33d3728270139ab0d3240b71c89b6a0e5b1f3f3`。快照 SHA-256 为 `fb983c4a89732abce1a8f699593da9cfe89485a1cbb9fba8037f0fd742c42a82`。17 份 SQLite 文件通过完整性和外键检查，6 份 MySQL 文件随在线检查点归档。
+- 发布期间公网按既定休息时段返回 503，附带 `Cache-Control: no-store`。源站已验收，开放时段公网复验另行记录。
