@@ -219,7 +219,7 @@ async function updateAccessLinks() {
       const secondary = group.querySelector<HTMLAnchorElement>('[data-login]')!;
       const member = admin || learner;
       primary.href = admin ? '/admin' : learner ? '/learn' : '/register';
-      primary.textContent = admin ? '进入管理控制台' : learner ? '进入学习工作台' : '凭邀请码注册';
+      primary.textContent = admin ? '进入管理控制台' : learner ? '进入学习工作台' : '用邮箱注册';
       if (member && document.activeElement === secondary) primary.focus({preventScroll: true});
       secondary.hidden = member;
     });

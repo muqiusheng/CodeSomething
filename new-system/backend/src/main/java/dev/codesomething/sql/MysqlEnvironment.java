@@ -38,6 +38,7 @@ public class MysqlEnvironment {
     private final SqlCourse course;
     @Value("${cs.sql.public-identity-root:}") private String configuredIdentityRoot = "";
     @Value("${cs.sql.public-disk-volume-prefix:}") private String diskVolumePrefix = "";
+    @Value("${CS_SQL_LOCAL_COMPOSE_GROUPS:false}") private boolean localComposeGroups;
     private String ownedContainerId;
     private boolean ownedDisk;
     private volatile String state="not_checked",message="请启动或连接教学环境。",version="";
@@ -93,6 +94,7 @@ public class MysqlEnvironment {
             var environment = new MysqlEnvironment(course,docker,value,school,publicSandbox,
                 scope,pool,snapshots,poolActivity,sandboxes);
             environment.diskVolumePrefix = diskVolumePrefix;
+            environment.localComposeGroups = localComposeGroups;
             return environment;
         });
     }
@@ -482,6 +484,11 @@ public class MysqlEnvironment {
                 }
             }
             if(school || publicMode)arguments.add("--skip-log-bin");
+            if (localComposeGroups && (school || container.startsWith("cs-sql-learner-"))) {
+                var project = school ? "codesomething-school" : "codesomething-sql";
+                arguments.addAll(2, List.of("--label=com.docker.compose.project=" + project,
+                    "--label=com.docker.compose.service=" + container));
+            }
             require(command(null,20,()->false,arguments.toArray(String[]::new)));
         } else {owned();if(!running)require(command(null,10,()->false,"start",container));}
         return running;

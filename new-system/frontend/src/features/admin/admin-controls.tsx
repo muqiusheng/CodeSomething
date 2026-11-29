@@ -21,7 +21,7 @@ const stateLabels: Record<string,string> = {
   exited: '已退出', created: '已创建', ROLE_ADMIN: '管理员', ROLE_STUDENT: '学员',
   pending:'待处理',dead:'异常退出',unstarted:'未开始',in_progress:'进行中',completed:'已通关',ok:'运行成功',
   correct:'通过',wrong:'未通过',partial:'部分通过',generating:'生成中',failed:'失败',restarting:'重启中',
-  invite_active:'有效',invite_used:'已用完',invite_expired:'已过期',invite_revoked:'已撤销',
+  verified:'已验证',unverified:'未验证',invite_active:'有效',invite_used:'已用完',invite_expired:'已过期',invite_revoked:'已撤销',
   published:'已发布',draft:'草稿',archived:'已下架',reviewed:'已查看',planned:'已采纳',replied:'已回复',closed:'已关闭',
 };
 export const label = (value: string) => stateLabels[value] || value;

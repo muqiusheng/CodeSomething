@@ -9,6 +9,34 @@ import {TutorConnection} from './TutorConnection';
 import {ThemeSettings} from '../../components/shared/ThemeControls';
 import '../../styles/settings.css';
 
+import {EmailCodeFields} from '../auth/EmailCodeFields';
+import {useAuth} from '../auth/AuthContext';
+import {verifyEmail} from '../../api/auth-api';
+
+function AccountSecurity() {
+  const {user} = useAuth();
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  if (user?.role !== 'ROLE_STUDENT') return null;
+  return <section id="account" tabIndex={-1} className="profile-panel settings-section-anchor">
+    <div className="section-heading"><h2>账号与邮箱安全</h2><span className="text-pill" role="status">{user.emailVerified?'已验证':'未验证'}</span></div>
+    {user.emailVerified ? <p>{user.email}</p> : <>
+      <p>验证邮箱后，可以通过邮件找回密码。</p>
+      <form className="access-fields account-security-form" onSubmit={async event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setBusy(true);setError('');
+        try { await verifyEmail({email:String(data.get('email')),code:String(data.get('code'))}); }
+        catch (e) { setError(e instanceof Error ? e.message : '验证失败。'); }
+        finally {setBusy(false);}
+      }}>
+        <EmailCodeFields purpose="verify-email" boundEmail={user.email?.trim()} disabled={busy}/>
+        {error && <p role="alert">{error}</p>}
+        <button type="submit" className="csx-btn csx-btn-primary" disabled={busy}><InlineSpinner active={busy}/>验证邮箱</button>
+      </form></>}
+  </section>;
+}
+
 function localDuration() {try {const value=localState.getItem('cs-duration');return value&&['30','60','90'].includes(value)?value:'60';} catch {return '60';}}
 
 export function SettingsPage() {
@@ -45,6 +73,7 @@ export function SettingsPage() {
 
   return <div className="page narrow">
     <Link className="back-link" to="/profile">← 个人中心</Link><div className="page-title"><h1>设置</h1></div>
+    <AccountSecurity/>
     <div id="appearance" tabIndex={-1} className="settings-section-anchor"><ThemeSettings/></div>
     <section id="learning" tabIndex={-1} className="profile-panel settings-section-anchor">
       <div className="section-heading"><h2>学习偏好</h2><span className="text-pill">{loading ? '正在连接…' : connected ? '本机数据库' : '浏览器本地'}</span></div>

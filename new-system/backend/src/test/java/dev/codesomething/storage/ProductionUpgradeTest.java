@@ -31,4 +31,20 @@ class ProductionUpgradeTest {
         assertEquals(1, jdbc.queryForObject(
             "SELECT count(*) FROM flyway_schema_history WHERE version='28.1' AND success", Integer.class));
     }
+    @Test
+    void legacySharedMailboxSurvivesMigration(@TempDir Path directory) {
+        var source = new SQLiteDataSource();
+        source.setUrl("jdbc:sqlite:" + directory.resolve("legacy.db"));
+        Flyway.configure().dataSource(source).target("28.1").load().migrate();
+        var jdbc = new JdbcTemplate(source);
+        for (String name : java.util.List.of("first", "second"))
+            jdbc.update("INSERT INTO users(id,username,password_hash,role,status,email,created_at,updated_at) VALUES(?,?, 'old','ROLE_STUDENT','active','Shared@example.test','then','then')", name, name);
+        jdbc.update("INSERT INTO invitation_codes(code,created_by,max_uses,expires_at) VALUES('old','first',2,1)");
+        jdbc.update("INSERT INTO invitation_registrations(code,user_id) VALUES('old','second')");
+        LearningDataSource.migrations(source).migrate();
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM users WHERE email_verified_at IS NULL", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM invitation_registrations WHERE code='old'", Integer.class));
+        assertEquals("ok", jdbc.queryForObject("PRAGMA integrity_check", String.class));
+        assertEquals(0, jdbc.queryForList("PRAGMA foreign_key_check").size());
+    }
 }

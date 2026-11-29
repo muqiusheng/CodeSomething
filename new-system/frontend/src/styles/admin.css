@@ -1000,3 +1000,9 @@ a.admin-kpi-card:hover .admin-kpi-arrow {
 .admin-nudge-history ul { list-style: none; margin: 0; padding: 0; }
 .admin-nudge-history li { padding: 8px 0; border-top: 1px solid var(--admin-border); overflow-wrap: anywhere; }
 .admin-nudge-history li small { display: block; color: var(--admin-muted); }
+
+.admin-registration {display:grid;gap:12px;}
+.admin-registration .admin-form,.admin-mail .admin-form {margin-bottom:0;}
+.admin-registration small {color:var(--admin-muted);}
+.admin-mail .admin-health dd {overflow-wrap:anywhere;}
+.admin-mail-warning {color:var(--admin-error);background:var(--admin-error-soft);padding:10px 12px;border-radius:8px;}

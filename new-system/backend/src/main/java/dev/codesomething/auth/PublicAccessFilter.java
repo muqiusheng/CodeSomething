@@ -34,7 +34,8 @@ class PublicAccessFilter extends OncePerRequestFilter {
     private final boolean dockerOnly;
     private final boolean tutorEnabled;
     private final SlidingWindow logins = new SlidingWindow(5, Duration.ofMinutes(1));
-    private final SlidingWindow registrations = new SlidingWindow(5, Duration.ofMinutes(1));
+    private final SlidingWindow registrations = new SlidingWindow(20, Duration.ofMinutes(1));
+    private final SlidingWindow codeSends = new SlidingWindow(12, Duration.ofMinutes(1));
     private final SlidingWindow refreshes = new SlidingWindow(30, Duration.ofMinutes(1));
     private final SlidingWindow judgments = new SlidingWindow(10, Duration.ofMinutes(1));
     private final SlidingWindow objectiveChecks = new SlidingWindow(120, Duration.ofMinutes(1));
@@ -81,10 +82,11 @@ class PublicAccessFilter extends OncePerRequestFilter {
                 chain.doFilter(request, response);
                 return;
             }
+            if (enabled && post && Set.of(AUTH+"register/code",AUTH+"forgot-password/code",AUTH+"verify-email/code").contains(path)) limit(codeSends,path+":"+ip);
+            if (enabled && post && Set.of(AUTH+"register",AUTH+"forgot-password",AUTH+"verify-email").contains(path)) limit(registrations,path+":"+ip);
             if (enabled && (path.equals("/api/v1/health") || path.equals(AUTH + "config")
-                || post && Set.of(AUTH + "login", AUTH + "register", AUTH + "refresh").contains(path))) {
+                || post && Set.of(AUTH + "login", AUTH + "register", AUTH+"register/code", AUTH+"forgot-password", AUTH+"forgot-password/code", AUTH + "refresh").contains(path))) {
                 if (post && path.equals(AUTH + "login")) limit(logins, ip);
-                if (post && path.equals(AUTH + "register")) limit(registrations, ip);
                 if (post && path.equals(AUTH + "refresh")) limit(refreshes, ip);
                 chain.doFilter(request, response);
                 return;

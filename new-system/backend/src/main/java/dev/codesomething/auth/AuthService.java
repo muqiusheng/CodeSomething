@@ -7,6 +7,7 @@ import dev.codesomething.api.ApiException;
 import dev.codesomething.storage.LearningDataSource;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,7 +29,7 @@ public class AuthService {
     private static final String ISSUER = "codesomething";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public record User(String userId, String username, String email, String role, boolean passwordChangeRequired) {
+    public record User(String userId, String username, String email, String role, boolean passwordChangeRequired, boolean emailVerified) {
         public boolean admin() { return ADMIN.equals(role); }
     }
     record Account(User user, String hash, String status, int failures, long lockedUntil) {}
@@ -40,26 +41,49 @@ public class AuthService {
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder(12);
     private final byte[] signingKey;
     private final String dummyHash;
-    private final boolean inviteRequired;
+    private final EmailCodes codes;
+    private final VerificationMail mail;
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AuthService.class);
+    private final ArrayDeque<Instant> mailFailures = new ArrayDeque<>();
+    private final SlidingWindow mailTestSends = new SlidingWindow(5, Duration.ofMinutes(10));
+    private final SlidingWindow mailTestGlobal = new SlidingWindow(20, Duration.ofMinutes(10));
+
+    public record MailHealth(String mode, boolean configured, String from, String target, int recentFailures24h) {}
+    private final SlidingWindow accountSends = new SlidingWindow(8, java.time.Duration.ofHours(1));
+    private final SlidingWindow accountChecks = new SlidingWindow(20, java.time.Duration.ofMinutes(10));
+    private final java.util.concurrent.ExecutorService resetMail = new java.util.concurrent.ThreadPoolExecutor(
+        1, 1, 0L, java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.ArrayBlockingQueue<>(100),
+        Thread.ofPlatform().daemon().name("reset-mail").factory());
+    public record Quota(int used, int total, int remaining, boolean registrationOpen) {}
+
+    @jakarta.annotation.PreDestroy
+    void stopMail() { resetMail.shutdownNow(); }
 
     public AuthService(LearningDataSource storage,
                        @Value("${cs.public}") boolean publicMode,
                        @Value("${cs.runner.mode}") String runnerMode,
                        @Value("${cs.auth.initial-password}") String initialPassword,
                        @Value("${cs.auth.jwt-secret}") String secret,
-                       @Value("${cs.auth.require-invite}") boolean inviteRequired) {
+                       VerificationMail mail, @Value("${cs.trial.quota-default}") int defaultQuota) {
         jdbc = new JdbcTemplate(storage.primary());
         transactions = new TransactionTemplate(new JdbcTransactionManager(storage.primary()));
-        this.inviteRequired = inviteRequired;
+        this.mail = mail;
         if (!publicMode) {
             if (jdbc.queryForObject("SELECT count(*) FROM users", Integer.class) != 0)
                 throw new IllegalStateException("This database requires CS_PUBLIC=true");
+            codes = null;
             signingKey = null;
             dummyHash = null;
             return;
         }
         if (!"docker_only".equals(runnerMode)) throw new IllegalStateException("CS_PUBLIC requires CS_RUNNER_MODE=docker_only");
         signingKey = decodeSigningKey(secret);
+        codes = new EmailCodes(jdbc, signingKey);
+        if (defaultQuota < 0) throw new IllegalArgumentException("Negative default registration quota");
+        jdbc.update("""
+            INSERT OR IGNORE INTO registration_settings(singleton,quota)
+            SELECT 1,max(?,count(*)) FROM users WHERE role='ROLE_STUDENT' AND deleted_at IS NULL
+            """,defaultQuota);
         dummyHash = passwords.encode(randomToken());
         if (account("id", "admin") == null) {
             validatePassword(initialPassword);
@@ -94,7 +118,7 @@ public class AuthService {
         };
         return jdbc.query(query, (r, i) -> new Account(
             new User(r.getString("id"), r.getString("username"), r.getString("email"), r.getString("role"),
-                r.getInt("password_change_required") != 0),
+                r.getInt("password_change_required") != 0, r.getString("email_verified_at") != null),
             r.getString("password_hash"), r.getString("status"), r.getInt("failed_logins"), r.getLong("locked_until")),
             value).stream().findFirst().orElse(null);
     }
@@ -116,31 +140,202 @@ public class AuthService {
         return issue(account.user());
     }
 
-    synchronized Session register(String username, String password, String email, String invite) {
-        if (username == null || !username.matches("[a-zA-Z0-9_-]{3,32}"))
-            throw ApiException.invalid("username", "用户名须为3至32位字母、数字、下划线或连字符。");
-        if (email == null || email.length() > 254 || !email.strip().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
-            throw ApiException.invalid("email", "请输入有效邮箱。");
-        validatePassword(password);
-        if (inviteRequired && (invite == null || invite.length() > 100 || invite.isBlank()))
-            throw ApiException.invalid("inviteCode", "请输入有效邀请码。");
-        String address = email.strip();
-        String hash = passwords.encode(password);
-        return transactions.execute(status -> {
-            if (inviteRequired && jdbc.update("""
-                UPDATE invitation_codes SET used_count=used_count+1
-                WHERE code=? AND status='active' AND expires_at>? AND used_count<max_uses
-                """, digest(invite.strip()), now()) != 1) throw ApiException.invalid("inviteCode", "邀请码无效或已用完。");
-            if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM users WHERE username=?)", Boolean.class, username)))
-                throw new ApiException(HttpStatus.CONFLICT, "ACCOUNT_EXISTS", "该用户名已被使用。", Map.of());
-            if (jdbc.queryForObject("SELECT count(*) FROM users WHERE email=?", Integer.class, address) >= 3)
-                throw new ApiException(HttpStatus.CONFLICT, "EMAIL_ACCOUNT_LIMIT", "此邮箱已注册3个账号，请使用其他邮箱。", Map.of());
-            String id = UUID.randomUUID().toString(), created = Instant.now().toString();
-            jdbc.update("INSERT INTO users(id,username,email,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)",
-                id, username, address, hash, STUDENT, created, created);
-            if (inviteRequired) jdbc.update("INSERT INTO invitation_registrations(code,user_id) VALUES(?,?)",digest(invite.strip()),id);
-            return issue(new User(id, username, address, STUDENT, false));
+    public Quota quota() {
+        return jdbc.queryForObject("""
+            SELECT coalesce((SELECT quota FROM registration_settings WHERE singleton=1),0) AS quota,
+                   count(*) AS used FROM users WHERE role='ROLE_STUDENT' AND deleted_at IS NULL
+            """,(r,i)-> {
+                int total = r.getInt("quota"), used = r.getInt("used");
+                return new Quota(used,total,Math.max(total-used,0),used<total);
+            });
+    }
+
+    public Quota changeQuota(User actor, Integer total, String ip) {
+        if (!actor.admin()) throw accountManagementDenied("仅管理员可调整名额。");
+        if (total == null || total < 0) throw ApiException.invalid("total","试用名额须为非负整数。");
+        return transactions.execute(tx -> {
+            jdbc.update("UPDATE registration_settings SET quota=? WHERE singleton=1",total);
+            audit(actor.userId(),"trial_quota_updated","registration","1","total="+total,ip);
+            return quota();
         });
+    }
+
+    private static ApiException occupied() {
+        return new ApiException(HttpStatus.CONFLICT,"EMAIL_ACCOUNT_LIMIT","此邮箱已注册账号，每个邮箱仅限注册 1 个账号。",Map.of());
+    }
+
+    private void available(String email) {
+        if (jdbc.queryForObject("SELECT count(*) FROM users WHERE email=? AND deleted_at IS NULL",Integer.class,email)>0) throw occupied();
+        if (!quota().registrationOpen()) throw new ApiException(HttpStatus.CONFLICT,"REGISTRATION_PAUSED","试用名额已满，暂停注册。",Map.of());
+    }
+
+    void sendRegistration(String raw) {
+        String email = EmailCodes.address(raw);
+        deliver(transactions.execute(tx -> {
+            available(email);
+            return codes.issue(codes.reserveSend(email, EmailCodes.REGISTER), null);
+        }));
+    }
+
+    Session register(String username, String password, String raw, String code) {
+        if (username == null || !username.matches("[a-zA-Z0-9_-]{3,32}"))
+            throw ApiException.invalid("username","用户名须为3至32位字母、数字、下划线或连字符。");
+        String email = EmailCodes.address(raw);
+        validatePassword(password);
+        String hash = passwords.encode(password);
+        var result = transactions.execute(tx -> {
+            available(email);
+            if (jdbc.queryForObject("SELECT count(*) FROM users WHERE username=?",Integer.class,username)>0)
+                throw new ApiException(HttpStatus.CONFLICT,"ACCOUNT_EXISTS","该用户名已被使用。",Map.of());
+            if (!codes.consume(EmailCodes.REGISTER,email,null,code)) return null;
+            String id = UUID.randomUUID().toString(), created = Instant.now().toString();
+            jdbc.update("""
+                INSERT INTO users(id,username,email,password_hash,role,status,created_at,updated_at,email_verified_at)
+                VALUES(?,?,?,?,?,'active',?,?,?)
+                """,id,username,email,hash,STUDENT,created,created,created);
+            return issue(new User(id,username,email,STUDENT,false,true));
+        });
+        // Failed guesses must commit their attempt counter before reporting the error.
+        if (result == null) throw EmailCodes.invalid();
+        return result;
+    }
+
+    private User resetTarget(String email) {
+        var ids = jdbc.queryForList("""
+            SELECT id FROM users WHERE email=? AND role='ROLE_STUDENT' AND status='active'
+              AND deleted_at IS NULL AND email_verified_at IS NOT NULL
+            """,String.class,email);
+        return ids.isEmpty() ? null : requireAccount(ids.getFirst());
+    }
+
+    void sendReset(String raw) {
+        String email = EmailCodes.address(raw);
+        var delivery = transactions.execute(tx -> {
+            var reservation = codes.reserveSend(email, EmailCodes.RESET);
+            User user = resetTarget(email);
+            return user == null ? null : codes.issue(reservation, user);
+        });
+        if (delivery != null) {
+            try {
+                resetMail.execute(() -> { try { deliver(delivery); } catch (ApiException ignored) { /* logged by deliver */ } });
+            } catch (java.util.concurrent.RejectedExecutionException full) { invalidateDelivery(delivery, full); }
+        }
+    }
+
+    synchronized void confirmReset(String raw, String code, String password, String ip) {
+        String email = EmailCodes.address(raw);
+        validatePassword(password);
+        if (!accountChecks.allow("reset:"+email)) throw EmailCodes.limited();
+        String hash = passwords.encode(password);
+        boolean ok = transactions.execute(tx -> {
+            User user = resetTarget(email);
+            if (user == null || !codes.consume(EmailCodes.RESET,email,user.userId(),code)) return false;
+            setPassword(user.userId(),hash,false);
+            audit(null,"password_reset_self","user",user.userId(),"",ip);
+            return true;
+        });
+        if (!ok) throw EmailCodes.invalid();
+    }
+
+    private User verificationTarget(String id, String email) {
+        var account = account("id",id);
+        if (account == null || !"active".equals(account.status())) throw unauthorized();
+        var user = account.user();
+        if (!STUDENT.equals(user.role()) || user.passwordChangeRequired())
+            throw new ApiException(HttpStatus.FORBIDDEN,"STUDENT_REQUIRED","仅已完成改密的学员可验证邮箱。",Map.of());
+        if (user.emailVerified()) throw ApiException.invalid("email","邮箱已经验证。");
+        boolean hasEmail = user.email() != null && !user.email().isBlank();
+        if (hasEmail && !user.email().equalsIgnoreCase(email))
+            throw ApiException.invalid("email","请验证当前账号的邮箱。");
+        String condition = hasEmail ? " AND email_verified_at IS NOT NULL" : "";
+        if (jdbc.queryForObject("SELECT count(*) FROM users WHERE email=? AND id<>? AND deleted_at IS NULL"+condition,Integer.class,email,id)>0)
+            throw occupied();
+        return user;
+    }
+
+    void sendVerification(String id, String raw) {
+        String email = EmailCodes.address(raw);
+        deliver(transactions.execute(tx -> {
+            var user = verificationTarget(id,email);
+            var reservation = codes.reserveSend(email, EmailCodes.VERIFY);
+            if (!accountSends.allow(id)) throw EmailCodes.limited();
+            return codes.issue(reservation, user);
+        }));
+    }
+
+    User verify(String id,String raw,String code,String ip) {
+        String email = EmailCodes.address(raw);
+        if (!accountChecks.allow("verify:"+id)) throw EmailCodes.limited();
+        var result = transactions.execute(tx -> {
+            verificationTarget(id,email);
+            if (!codes.consume(EmailCodes.VERIFY,email,id,code)) return null;
+            String at = Instant.now().toString();
+            jdbc.update("UPDATE users SET email=?,email_verified_at=?,updated_at=? WHERE id=?",email,at,at,id);
+            jdbc.update("UPDATE email_codes SET consumed=1 WHERE purpose='register' AND email=? AND consumed=0",email);
+            audit(null, "email_verified", "user", id, "", ip);
+            return requireAccount(id);
+        });
+        if (result == null) throw EmailCodes.invalid();
+        return result;
+    }
+
+    private void deliver(EmailCodes.Delivery delivery) {
+        try { mail.deliver(delivery.letter()); }
+        catch (Exception e) {
+            invalidateDelivery(delivery, e);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,"MAIL_UNAVAILABLE","邮件暂时无法发送，请稍后重试。",Map.of());
+        }
+    }
+
+    private void invalidateDelivery(EmailCodes.Delivery delivery, Exception failure) {
+        recordMailFailure(delivery.reservation().purpose(), failure);
+        try {
+            transactions.executeWithoutResult(tx -> codes.invalidate(delivery));
+        } finally {
+            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+        }
+    }
+
+    private String recordMailFailure(String purpose, Exception failure) {
+        String diagnostic = VerificationMail.diagnostic(failure);
+        synchronized (mailFailures) {
+            Instant now = Instant.now();
+            pruneMailFailures(now);
+            mailFailures.addLast(now);
+        }
+        LOG.warn("Mail delivery failed: purpose={} mode={} exception={} reason={}", purpose, mail.settings().mode(),
+            failure.getClass().getSimpleName(), diagnostic);
+        return diagnostic;
+    }
+
+    private void pruneMailFailures(Instant now) {
+        Instant cutoff = now.minus(Duration.ofDays(1));
+        while (!mailFailures.isEmpty() && !mailFailures.getFirst().isAfter(cutoff)) mailFailures.removeFirst();
+    }
+
+    public MailHealth mailHealth() {
+        var settings = mail.settings();
+        synchronized (mailFailures) {
+            pruneMailFailures(Instant.now());
+            return new MailHealth(settings.mode(), settings.configured(), settings.from(), settings.target(), mailFailures.size());
+        }
+    }
+
+    public Map<String, String> sendMailTest(User actor, String raw, String ip) {
+        if (!actor.admin()) throw accountManagementDenied("仅管理员可发送测试邮件。");
+        String email = EmailCodes.address(raw);
+        if (!mailTestSends.allow(actor.userId()) || !mailTestGlobal.allow("all")) throw EmailCodes.limited();
+        try {
+            mail.deliver(new VerificationMail.Letter(email, "码起步邮件配置测试",
+                "这是一封由码起步管理后台发送的测试邮件。收到此邮件表示收件成功。如非本人操作请忽略。"));
+        } catch (Exception failure) {
+            String diagnostic = recordMailFailure("mail_test", failure);
+            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "MAIL_UNAVAILABLE", diagnostic, Map.of());
+        }
+        String mode = mail.settings().mode();
+        audit(actor.userId(), "mail_test_sent", "mail", null, mode, ip);
+        return Map.of("status", "capture".equals(mode) ? "captured" : "sent");
     }
 
     private Session issue(User user) {
@@ -240,11 +435,13 @@ public class AuthService {
                 throw accountManagementDenied("仅管理员可以删除账号。");
             requireManageableAccount(current.user(), id);
             String deletedAt = Instant.now().toString();
+            jdbc.update("DELETE FROM email_send_requests WHERE purpose='register' AND email=(SELECT email FROM users WHERE id=?)",id);
             jdbc.update("""
-                UPDATE users SET username='deleted:' || id,email=NULL,password_hash='',status='disabled',
+                UPDATE users SET username='deleted:' || id,email=NULL,email_verified_at=NULL,password_hash='',status='disabled',
                     last_seen_at=NULL,password_change_required=0,deleted_at=?,updated_at=?
                 WHERE id=?
                 """, deletedAt, deletedAt, id);
+            jdbc.update("UPDATE email_codes SET consumed=1 WHERE user_id=?",id);
             jdbc.update("DELETE FROM user_tokens WHERE user_id=?", id);
             jdbc.update("DELETE FROM user_activity_hourly WHERE user_id=?", id);
             jdbc.update("UPDATE invitation_codes SET status='disabled' WHERE created_by=?", id);
@@ -262,7 +459,10 @@ public class AuthService {
         return new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ROLE_REQUIRED", message, Map.of());
     }
 
-    private void revoke(String id) { jdbc.update("UPDATE user_tokens SET revoked=1 WHERE user_id=?", id); }
+    private void revoke(String id) {
+        jdbc.update("UPDATE user_tokens SET revoked=1 WHERE user_id=?", id);
+        jdbc.update("UPDATE email_codes SET consumed=1 WHERE user_id=? AND consumed=0",id);
+    }
 
     public synchronized String invite(User actor, int maxUses, int hours, String note, String ip) {
         if (maxUses < 1 || maxUses > 100 || hours < 1 || hours > 720)
@@ -321,7 +521,7 @@ public class AuthService {
             SELECT u.* FROM user_tokens t JOIN users u ON t.user_id=u.id
             WHERE t.id=? AND u.id=? AND t.revoked=0 AND t.expires_at>? AND u.status='active'
             """, (r, i) -> new Principal(new User(r.getString("id"), r.getString("username"), r.getString("email"),
-                r.getString("role"), r.getInt("password_change_required") != 0), session), session, id, now())
+                r.getString("role"), r.getInt("password_change_required") != 0, r.getString("email_verified_at") != null), session), session, id, now())
             .stream().findFirst().orElseThrow(AuthService::unauthorized);
     }
 
@@ -337,6 +537,8 @@ public class AuthService {
 
     @org.springframework.scheduling.annotation.Scheduled(fixedDelay=86_400_000, initialDelay=86_400_000)
     void purgeSessions() {
+        jdbc.update("DELETE FROM email_codes WHERE expires_at<=?",now());
+        jdbc.update("DELETE FROM email_send_requests WHERE requested_at<=?",now()-3600);
         jdbc.update("DELETE FROM user_tokens WHERE expires_at<=?", now());
         jdbc.update("DELETE FROM user_activity_hourly WHERE hour<?", Instant.now().minusSeconds(30L*86400).toString());
     }

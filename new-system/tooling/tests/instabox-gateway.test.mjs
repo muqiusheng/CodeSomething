@@ -152,6 +152,8 @@ test('an in-hours submission reaches the private origin once with its login and 
     const proxy = t.mock.method(globalThis, 'fetch', async (forwarded, options) => {
         assert.equal(forwarded.url, 'https://origin.example.test/api/grade?exercise=4');
         assert.equal(forwarded.method, 'POST');
+        assert.equal(forwarded.headers.get('X-CodeSomething-Client-IP'), '2001:db8::37');
+        assert.equal(forwarded.headers.has('X-Forwarded-For'),false);
         assert.equal(forwarded.headers.get('Authorization'), 'Bearer application-session');
         assert.equal(forwarded.headers.get('Cookie'), '__Host-instabox_port_auth=test-port-token; mode=light');
         assert.equal(forwarded.headers.get('X-CodeSomething-Ingress'), 'test-ingress-token');
@@ -162,6 +164,7 @@ test('an in-hours submission reaches the private origin once with its login and 
     const response = await worker.fetch(new Request(`https://${host}/api/grade?exercise=4`, {
         method: 'POST',
         headers: {
+            'CF-Connecting-IP':'2001:db8::37', 'X-CodeSomething-Client-IP':'192.0.2.11', 'X-Forwarded-For':'192.0.2.12',
             Authorization: 'Bearer application-session',
             Cookie: 'mode=light; __Host-instabox_port_auth=forged',
             'X-CodeSomething-Ingress': 'forged',

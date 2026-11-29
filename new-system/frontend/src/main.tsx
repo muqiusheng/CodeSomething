@@ -210,6 +210,7 @@ if(window.location.hash.startsWith('#ide-handoff=')){
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<AuthProvider><Outlet/></AuthProvider>}>
     <Route path="/login" element={<AccountPage key="login" mode="login"/>}/>
+    <Route path="/forgot-password" element={<AccountPage key="forgot-password" mode="forgot-password"/>}/>
     <Route path="/register" element={<AccountPage key="register" mode="register"/>}/>
     <Route path="/change-password" element={<AccountPage key="password" mode="password"/>}/>
     <Route path="/admin/*" element={<RequireAuth admin><React.Suspense fallback={<PageSkeleton variant="table" className="admin-route-loading" label="正在加载控制台…"/>}><AdminLayout/></React.Suspense></RequireAuth>}/>

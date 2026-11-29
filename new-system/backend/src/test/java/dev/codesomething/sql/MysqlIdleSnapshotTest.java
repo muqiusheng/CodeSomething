@@ -9,11 +9,39 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "CS_RUN_DOCKER_TESTS", matches = "true")
 class MysqlIdleSnapshotTest {
     @TempDir Path data;
+
+    @Test void localSchoolAndLearnerSandboxesUseSeparateDesktopGroups() throws Exception {
+        var pool = new MysqlEnvironment(new SqlCourse("../course-packs"), "docker", "cs-sql-group-test",
+            true, data.toString(), 2);
+        ReflectionTestUtils.setField(pool, "localComposeGroups", true);
+        var key = MysqlEnvironment.digest(data.toString()).substring(0, 24);
+        var school = pool.schoolInstance(key);
+        var learner = pool.learnerInstance(key);
+        try {
+            school.start();
+            learner.start();
+            assertDesktopGroup(school, "codesomething-school");
+            assertDesktopGroup(learner, "codesomething-sql");
+        } finally {
+            remove(school);
+            remove(learner);
+        }
+    }
+
+    private static void assertDesktopGroup(MysqlEnvironment environment, String project) throws Exception {
+        var status = environment.status();
+        assertEquals("ready", status.status(), status.message());
+        var labels = tools.jackson.databind.json.JsonMapper.builder().build()
+            .readTree(docker("inspect", "--format", "{{json .Config.Labels}}", status.container()));
+        assertEquals(project, labels.path("com.docker.compose.project").asText());
+        assertEquals(status.container(), labels.path("com.docker.compose.service").asText());
+    }
 
     @Test void manualReleaseRejectsBusySandboxAndRestoresDataAfterRemoval() throws Exception {
         var pool = new MysqlEnvironment(new SqlCourse("../course-packs"), "docker", "cs-sql-release-test",

@@ -6,10 +6,11 @@ export type User = {
   email: string | null;
   role: 'ROLE_ADMIN' | 'ROLE_STUDENT';
   passwordChangeRequired: boolean;
+  emailVerified: boolean;
 };
 
 type Session = User & {token: string; expiresIn: number};
-type Config = {enabled: boolean; inviteRequired: boolean};
+type Config = {enabled: boolean; registrationOpen: boolean};
 type AccessState = {loading: boolean; config?: Config; user: User | null; error?: string};
 
 let state: AccessState = {loading: true, user: null};
@@ -70,7 +71,7 @@ export function initializeAccess() {
   return initialization ??= (async () => {
     try {
       const response = await fetch(prefix + '/config', {cache: 'no-store', signal: AbortSignal.timeout(6000)});
-      const config = response.status===404 ? {enabled:false,inviteRequired:false} : await json<Config>(response);
+      const config = response.status===404 ? {enabled:false,registrationOpen:false} : await json<Config>(response);
       update({config, user: null, loading: true});
       if (config.enabled) {
         setStorageOwner('guest');
@@ -138,4 +139,19 @@ export async function logout() {
   update({...state, user: null});
   notifyTabs();
   window.location.replace('/login');
+}
+
+export async function accountRequest<T>(path: string, body: Record<string,string>) {
+  return json<T>(await apiFetch(prefix + '/' + path, {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body), cache:'no-store', signal:AbortSignal.timeout(20000)}));
+}
+
+export async function verifyEmail(body: Record<string,string>) {
+  const user = await accountRequest<User>('verify-email', body);
+  if (state.user?.userId === user.userId) update({...state,user});
+}
+
+export async function refreshRegistration() {
+  const config = await json<Config>(await fetch(prefix+'/config',{cache:'no-store',signal:AbortSignal.timeout(6000)}));
+  update({...state,config});
 }

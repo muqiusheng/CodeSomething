@@ -16,6 +16,7 @@ import {DataState, Pager, Status, formatNumber, formatTime, useAdminData} from '
 import {percent, type Mistake, type Paper} from './AdminSchool';
 
 export type Overview = {
+  registration:{used:number;total:number;remaining:number;registrationOpen:boolean};
   registered: number;
   activeToday: number;
   active7Days: number;
@@ -55,6 +56,7 @@ export type Health = {
   diskFreeBytes: number;
   mysqlPoolLimit: number;
   mysqlPool?: {active: number; normal: number; peak: number; idleMinutes: number};
+  mail?: {mode: 'smtp'|'https'|'capture'|'disabled'; configured: boolean; from: string; target: string; recentFailures24h: number};
   tutor: {status: string; message?: string; latencyMs?: string; recentErrors?: number};
 };
 
@@ -104,7 +106,7 @@ export function AdminOverview() {
           <div className="admin-stat-item">
             <dt><UsersRound size={15} className="tone-primary" aria-hidden="true"/>注册学员</dt>
             <dd>{formatNumber(data.registered)}</dd>
-            <span className="admin-stat-sub">今日新增 {formatNumber(data.newToday ?? 0)} · 今日活跃 {formatNumber(data.activeToday)}</span>
+            <span className="admin-stat-sub">今日新增 {formatNumber(data.newToday ?? 0)} · 今日活跃 {formatNumber(data.activeToday)}{data.registration && <> · 名额 {data.registration.used}/{data.registration.total}{!data.registration.registrationOpen && ' · 暂停注册'}</>}</span>
           </div>
           <div className="admin-stat-item">
             <dt><GraduationCap size={15} className="tone-success" aria-hidden="true"/>课内实验通关</dt>

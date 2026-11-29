@@ -11,6 +11,37 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PublicAccessTest {
+    @Test void mailHealthAndTestingAreRestrictedAndAudited() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            String learner = token(register(app, "mail-test-learner"));
+            String healthPath = "/admin/system/health", sendPath = "/admin/system/mail-test";
+            String email = "test-inbox@example.test", body = "{\"email\":\"" + email + "\"}";
+            assertEquals(401, request(app, "GET", healthPath, null, null, null).statusCode());
+            assertEquals(403, request(app, "GET", healthPath, null, learner, null).statusCode());
+            assertEquals(401, request(app, "POST", sendPath, body, null, null).statusCode());
+            assertEquals(403, request(app, "POST", sendPath, body, learner, null).statusCode());
+            var state = adminJson(app, healthPath, admin).path("mail");
+            assertEquals(5, state.size());
+            assertEquals("capture", state.path("mode").asText());
+            assertTrue(state.path("configured").asBoolean());
+            assertEquals("", state.path("from").asText());
+            assertEquals("", state.path("target").asText());
+            assertEquals(0, state.path("recentFailures24h").asInt(-1));
+            assertEquals(400, request(app, "POST", sendPath, "{\"email\":\"a..b@qq.com\"}", admin, null).statusCode());
+            for (int count = 0; count < 5; count++) {
+                var response = request(app, "POST", sendPath, body, admin, null);
+                assertEquals(200, response.statusCode(), response.body());
+                assertEquals("captured", json.readTree(response.body()).path("status").asText());
+            }
+            assertEquals(429, request(app, "POST", sendPath, body, admin, null).statusCode());
+            var inbox = (dev.codesomething.auth.VerificationMail.Capture) app.getBean(dev.codesomething.auth.VerificationMail.class);
+            assertEquals("码起步邮件配置测试", inbox.latest(email).subject());
+            var audit = adminJson(app, "/admin/audit?action=mail_test_sent", admin);
+            assertEquals(5, audit.path("total").asInt());
+            assertFalse(audit.toString().contains(email));
+        }
+    }
     @Test void snapshotPruningPreservesJobsAndProtectsPendingAndSharedSource() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
@@ -54,7 +85,7 @@ class PublicAccessTest {
     @Test void scheduledSnapshotSweepUsesDefaultDayAndScansLearnerDatabases() throws Exception {
         try (var app = start("--cs.admin.snapshot-initial-delay-ms=100", "--cs.admin.snapshot-interval-ms=500")) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            token(register(app, "scheduled-prune", invite(app, admin)));
+            token(register(app,"scheduled-prune"));
             String owner = adminJson(app, "/admin/users?keyword=scheduled-prune", admin)
                 .path("items").get(0).path("id").asText();
             var storage = app.getBean(dev.codesomething.storage.LearningDataSource.class);
@@ -88,9 +119,9 @@ class PublicAccessTest {
         try (var app = start()) {
             String unread = "/api/v1/nudges/unread";
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            var registration = register(app, "nudge-target", invite(app, admin));
+            var registration = register(app,"nudge-target");
             String learner = token(registration);
-            String second = token(register(app, "nudge-second", invite(app, admin)));
+            String second = token(register(app,"nudge-second"));
             String target = adminJson(app, "/admin/users?keyword=nudge-target", admin)
                 .path("items").get(0).path("id").asText();
             String send = "/admin/users/" + target + "/nudge";
@@ -122,8 +153,8 @@ class PublicAccessTest {
             assertEquals(401,request(app,"GET",path,null,null,null).statusCode());
             String admin=token(login(app,"admin","Initial-Admin-Password-92"));
             assertEquals(403,request(app,"GET",path,null,admin,null).statusCode());
-            String first=token(register(app,"tour-first",invite(app,admin)));
-            String second=token(register(app,"tour-second",invite(app,admin)));
+            String first=token(register(app,"tour-first"));
+            String second=token(register(app,"tour-second"));
             var defaults=adminJson(app,path,first);
             assertEquals(0,defaults.path("homeTourVersion").asInt(-1));
             assertEquals("",defaults.path("lastSeenChangelog").asText());
@@ -155,7 +186,7 @@ class PublicAccessTest {
 
     ConfigurableApplicationContext start(String... extra) {
         var args=new java.util.ArrayList<>(java.util.List.of("--server.port=0", "--cs.data-directory=" + data, "--cs.runner.enabled=false",
-                "--cs.public=true", "--cs.runner.mode=docker_only", "--cs.auth.require-invite=true",
+                "--cs.public=true", "--cs.runner.mode=docker_only", "--cs.mail.mode=capture",
                 "--cs.course-directory=" + Path.of("../course-packs").toAbsolutePath(),
                 "--cs.auth.initial-password=Initial-Admin-Password-92",
                 "--cs.auth.jwt-secret=" + signingKey));
@@ -187,8 +218,8 @@ class PublicAccessTest {
         var firstPassword = "Acceptance-Student-92";
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String first = token(register(app, "bookmark-one", invite(app, admin)));
-            String second = token(register(app, "bookmark-two", invite(app, admin)));
+            String first = token(register(app,"bookmark-one"));
+            String second = token(register(app,"bookmark-two"));
             assertEquals(401, request(app, "GET", root, null, null, null).statusCode());
             assertEquals(401, request(app, "POST", root, bookmark, null, null).statusCode());
             assertEquals(403, request(app, "GET", root, null, admin, null).statusCode());
@@ -216,8 +247,8 @@ class PublicAccessTest {
     @Test void labGradingPreservesDraftWhenMysqlIsUnavailableAndDoesNotExposeRules() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String first = token(register(app, "lab-grade-one", invite(app, admin)));
-            String second = token(register(app, "lab-grade-two", invite(app, admin)));
+            String first = token(register(app,"lab-grade-one"));
+            String second = token(register(app,"lab-grade-two"));
             String lab = "/api/school/courses/database-systems/labs/lab-03-single-query";
             String input = """
                 {"revision":0,"questionId":"q02","drafts":{"q02":"SELECT Sno FROM student;"}}
@@ -249,8 +280,8 @@ class PublicAccessTest {
     @Test void schoolExamKeepsDraftsReportsAndMistakesInsideTheLearnerScope() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String first = token(register(app, "exam-student-one", invite(app, admin)));
-            String second = token(register(app, "exam-student-two", invite(app, admin)));
+            String first = token(register(app,"exam-student-one"));
+            String second = token(register(app,"exam-student-two"));
             String root = "/api/school/courses/database-systems/exams";
             String paper = root + "/exam-lab-01";
             assertEquals(401, request(app, "GET", root, null, null, null).statusCode());
@@ -370,7 +401,7 @@ class PublicAccessTest {
     @Test void publicLimitsLoginByAddressAndJudgeRequestsByAccount() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String student = token(register(app, "rate-student", invite(app, admin)));
+            String student = token(register(app,"rate-student"));
             for (int attempt = 0; attempt < 4; attempt++)
                 assertEquals(401, login(app, "unknown", "wrong-password").statusCode());
             var deniedLogin = login(app, "admin", "Initial-Admin-Password-92");
@@ -390,8 +421,8 @@ class PublicAccessTest {
     @Test void schoolExamCanAbandonDraftsReopenAndReviewObjectiveQuestionsWithoutUsingSqlQuota() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String learner = token(register(app, "exam-draft-owner", invite(app, admin)));
-            String other = token(register(app, "exam-draft-neighbor", invite(app, admin)));
+            String learner = token(register(app,"exam-draft-owner"));
+            String other = token(register(app,"exam-draft-neighbor"));
             String course = "/api/school/courses/database-systems";
             String exams = course + "/exams";
             String paper = exams + "/exam-lab-01";
@@ -445,7 +476,7 @@ class PublicAccessTest {
     @Test void schoolExamPreservesAnswersFromAnOlderMockRevisionForExplicitDiscard() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String learner = token(register(app, "exam-legacy-draft", invite(app, admin)));
+            String learner = token(register(app,"exam-legacy-draft"));
             String course = "/api/school/courses/database-systems/exams";
             String paper = course + "/exam-mock-01";
             String start = """
@@ -502,7 +533,7 @@ class PublicAccessTest {
     @Test void administratorsAndLearnersHaveSeparateApiScopes() throws Exception {
         try (var app = start()) {
             String bootstrap = token(login(app, "admin", "Initial-Admin-Password-92"));
-            var learnerResponse = register(app, "scope-learner", invite(app, bootstrap));
+            var learnerResponse = register(app,"scope-learner");
             String learner = token(learnerResponse);
             String learnerId = json.readTree(learnerResponse.body()).path("userId").asText();
             assertEquals(200, request(app,"GET","/profiles/me/preferences",null,learner,null).statusCode());
@@ -511,14 +542,14 @@ class PublicAccessTest {
             assertEquals(403, denied.statusCode(), denied.body());
             assertEquals("STUDENT_REQUIRED",json.readTree(denied.body()).path("code").asText());
 
-            var delegateResponse = register(app, "scope-delegate", invite(app, bootstrap));
+            var delegateResponse = register(app,"scope-delegate");
             String delegateId = json.readTree(delegateResponse.body()).path("userId").asText();
             assertEquals(200,request(app,"PATCH","/admin/users/"+delegateId+"/role","{\"role\":\"ROLE_ADMIN\"}",bootstrap,null).statusCode());
             assertEquals(401,request(app,"GET","/auth/me",null,token(delegateResponse),null).statusCode());
             String delegate = token(login(app,"scope-delegate","Acceptance-Student-92"));
             assertEquals(200,request(app,"GET","/admin/users",null,delegate,null).statusCode());
             assertEquals(403,request(app,"PATCH","/admin/users/"+learnerId+"/role","{\"role\":\"ROLE_ADMIN\"}",delegate,null).statusCode());
-            var peerResponse = register(app, "scope-peer", invite(app, bootstrap));
+            var peerResponse = register(app,"scope-peer");
             String peerId = json.readTree(peerResponse.body()).path("userId").asText();
             assertEquals(200,request(app,"PATCH","/admin/users/"+peerId+"/role","{\"role\":\"ROLE_ADMIN\"}",bootstrap,null).statusCode());
             assertEquals(403,request(app,"PATCH","/admin/users/"+peerId+"/status","{\"status\":\"disabled\"}",delegate,null).statusCode());
@@ -539,7 +570,7 @@ class PublicAccessTest {
     @Test void deletingAnAccountRevokesAccessAndAllowsFreshRegistration() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            var registration = register(app, "removed-student", invite(app, admin));
+            var registration = register(app,"removed-student");
             String student = token(registration);
             String id = json.readTree(registration.body()).path("userId").asText();
             String accountUrl = "/admin/users/" + id;
@@ -557,56 +588,62 @@ class PublicAccessTest {
             assertEquals(200, request(app, "GET", "/admin/school", null, admin, null).statusCode());
             var audit = request(app, "GET", "/admin/audit?action=user_deleted", null, admin, null);
             assertEquals(id, json.readTree(audit.body()).path("items").path(0).path("target_id").asText());
-            var replacement = register(app, "removed-student", invite(app, admin));
+            var replacement = register(app,"removed-student");
             assertEquals(200, replacement.statusCode(), replacement.body());
             assertNotEquals(id, json.readTree(replacement.body()).path("userId").asText());
         }
     }
 
-    @Test void emailAllowsThreeAccountsAndRejectedRegistrationPreservesInvitation() throws Exception {
+    @Test void verifiedRegistrationOwnsOneSeatAndMailbox() throws Exception {
         try (var app = start()) {
-            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
             String email = "shared@example.test";
-            token(register(app, "existing-student", email, invite(app, admin)));
-            token(register(app, "second-student", "SHARED@example.test", invite(app, admin)));
-            token(register(app, "third-student", email, invite(app, admin)));
-            String unusedInvite = invite(app, admin);
-
-            var emailLimit = register(app, "new-student", email, unusedInvite);
-            assertEquals(409, emailLimit.statusCode(), emailLimit.body());
-            assertEquals("EMAIL_ACCOUNT_LIMIT", json.readTree(emailLimit.body()).path("code").asText());
-
-            var registered = register(app, "new-student", unusedInvite);
-            assertEquals(200, registered.statusCode(), registered.body());
+            String code = emailCode(app,email);
+            var first = register(app,"first-learner",email,code);
+            token(first);
+            assertTrue(json.readTree(first.body()).path("emailVerified").asBoolean());
+            var duplicate = register(app,"another-learner","SHARED@example.test",code);
+            assertEquals(409,duplicate.statusCode(),duplicate.body());
+            assertEquals("EMAIL_ACCOUNT_LIMIT",json.readTree(duplicate.body()).path("code").asText());
+            assertEquals(409,sendCode(app,"register","SHARED@example.test",null).statusCode());
+            String admin = token(login(app,"admin","Initial-Admin-Password-92"));
+            assertEquals(1,adminJson(app,"/admin/registration",admin).path("used").asInt());
         }
     }
 
-    @Test void duplicateUsernameReportsConflictAndPreservesInvitation() throws Exception {
+    @Test void duplicateUsernamePreservesCode() throws Exception {
         try (var app = start()) {
-            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            token(register(app, "existing-student", invite(app, admin)));
-            String unusedInvite = invite(app, admin);
-            var duplicate = register(app, "EXISTING-STUDENT", "other@example.test", unusedInvite);
-            assertEquals(409, duplicate.statusCode(), duplicate.body());
-            assertEquals("ACCOUNT_EXISTS", json.readTree(duplicate.body()).path("code").asText());
-            token(register(app, "new-student", unusedInvite));
+            token(register(app,"existing-student"));
+            String email = "other@example.test", code = emailCode(app,email);
+            var duplicate = register(app,"EXISTING-STUDENT",email,code);
+            assertEquals(409,duplicate.statusCode(),duplicate.body());
+            assertEquals("ACCOUNT_EXISTS",json.readTree(duplicate.body()).path("code").asText());
+            token(register(app,"new-student",email,code));
         }
     }
 
-    private String invite(ConfigurableApplicationContext app, String admin) throws Exception {
-        var response=request(app,"POST","/admin/invitations","{\"maxUses\":1,\"hours\":1}",admin,null);
-        assertEquals(200,response.statusCode(),response.body());
-        String code = json.readTree(response.body()).path("code").asText();
-        assertTrue(code.matches("[A-Za-z0-9_-]{8}"));
-        return code;
+    HttpResponse<String> sendCode(ConfigurableApplicationContext app,String purpose,String email,String token) throws Exception {
+        return request(app,"POST","/auth/"+purpose+"/code",json.writeValueAsString(java.util.Map.of("email",email)),token,null);
+    }
+
+    String emailCode(ConfigurableApplicationContext app,String email) throws Exception {
+        var sent=sendCode(app,"register",email,null);
+        assertEquals(200,sent.statusCode(),sent.body());
+        return captured(app,email);
+    }
+
+    String captured(ConfigurableApplicationContext app,String email) {
+        var mail=(dev.codesomething.auth.VerificationMail.Capture)app.getBean(dev.codesomething.auth.VerificationMail.class);
+        var matcher=java.util.regex.Pattern.compile(" [0-9]{6}").matcher(mail.latest(email).body());
+        assertTrue(matcher.find());
+        return matcher.group().strip();
     }
 
     @Test void registrationAndPasswordChangeRequireAtLeastNineCharacters() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
-            String code = invite(app, admin);
+            String code = emailCode(app,"short-password@example.test");
             var registration = new java.util.HashMap<>(java.util.Map.of("username", "short-password-student",
-                "email", "short-password@example.test", "inviteCode", code, "password", "Abcd1234"));
+                "email", "short-password@example.test", "code", code, "password", "Abcd1234"));
             assertEquals(400, request(app, "POST", "/auth/register", json.writeValueAsString(registration), null, null).statusCode());
             registration.put("password", "abcdabcda");
             String student = token(request(app, "POST", "/auth/register", json.writeValueAsString(registration), null, null));
@@ -644,13 +681,14 @@ class PublicAccessTest {
         return request(app, "POST", "/auth/login", json.writeValueAsString(java.util.Map.of("username", username, "password", password)), null, null);
     }
 
-    HttpResponse<String> register(ConfigurableApplicationContext app,String username,String invite) throws Exception {
-        return register(app, username, username + "@example.test", invite);
+    HttpResponse<String> register(ConfigurableApplicationContext app,String username) throws Exception {
+        String email = username+"@example.test";
+        return register(app, username,email,emailCode(app,email));
     }
 
-    HttpResponse<String> register(ConfigurableApplicationContext app, String username, String email, String invite) throws Exception {
+    HttpResponse<String> register(ConfigurableApplicationContext app, String username, String email, String code) throws Exception {
         return request(app, "POST", "/auth/register", json.writeValueAsString(java.util.Map.of(
-            "username",username,"password","Acceptance-Student-92","email",email,"inviteCode",invite)), null, null);
+            "username",username,"password","Acceptance-Student-92","email",email,"code",code)), null, null);
     }
 
     @Test void adminOverviewCountsTheBootstrapAdministratorSeparately() throws Exception {
@@ -771,7 +809,7 @@ class PublicAccessTest {
     @Test void adminExportsReportsThroughABackgroundArchive() throws Exception {
         try(var app=start()) {
             String admin=token(login(app,"admin","Initial-Admin-Password-92"));
-            var account=json.readTree(register(app,"report-student",invite(app,admin)).body());
+            var account=json.readTree(register(app,"report-student").body());
             String owner=account.path("userId").asText();
             String lab="lab-03-single-query";
             var definition=json.readTree(java.nio.file.Files.readString(Path.of("../course-packs/school/database-systems/labs/"+lab+".json")));
@@ -880,13 +918,13 @@ class PublicAccessTest {
         return new org.springframework.jdbc.core.JdbcTemplate(sqlite);
     }
 
-    private tools.jackson.databind.JsonNode adminJson(ConfigurableApplicationContext app,String path,String admin) throws Exception {
+    tools.jackson.databind.JsonNode adminJson(ConfigurableApplicationContext app,String path,String admin) throws Exception {
         var response=request(app,"GET",path,null,admin,null);
         assertEquals(200,response.statusCode(),response.body());
         return json.readTree(response.body());
     }
 
-    private tools.jackson.databind.JsonNode awaitAdmin(ConfigurableApplicationContext app,String path,String admin,
+    tools.jackson.databind.JsonNode awaitAdmin(ConfigurableApplicationContext app,String path,String admin,
             java.util.function.Predicate<tools.jackson.databind.JsonNode> condition) throws Exception {
         var deadline=java.time.Instant.now().plusSeconds(8);
         var result=adminJson(app,path,admin);
@@ -947,12 +985,11 @@ class PublicAccessTest {
         new org.springframework.jdbc.core.JdbcTemplate(sqlite).update("UPDATE learner_preferences SET daily_minutes=90");
         try (var app = start()) {
             String admin = token(login(app,"admin","Initial-Admin-Password-92"));
-            String invite = json.readTree(request(app,"POST","/admin/invitations","{\"maxUses\":2,\"hours\":1}",admin,null).body()).path("code").asText();
-            assertEquals(400,register(app,"guest","invalid-code").statusCode());
-            var registered = register(app,"student-one",invite);
+            assertEquals(400,register(app,"guest","guest@example.test","invalid-code").statusCode());
+            var registered = register(app,"student-one");
             String student = token(registered);
-            String second = token(register(app,"student-two",invite));
-            assertEquals(400,register(app,"student-three",invite).statusCode());
+            String second = token(register(app,"student-two"));
+            assertEquals(400,register(app,"student-three","student-three@example.test","000000").statusCode());
             assertEquals(403,request(app,"GET","/admin/users",null,student,null).statusCode());
             assertEquals(403,request(app,"POST","/workspace-previews","{}",student,null).statusCode());
             assertEquals(200,request(app,"GET","/admin/analytics/overview",null,admin,null).statusCode());
@@ -1020,8 +1057,7 @@ class PublicAccessTest {
     @Test void supplementalQuestionsRespectPublicationAndRevision() throws Exception {
         try(var app=start()) {
             String admin=token(login(app,"admin","Initial-Admin-Password-92"));
-            String invite=json.readTree(request(app,"POST","/admin/invitations","{\"maxUses\":1,\"hours\":1}",admin,null).body()).path("code").asText();
-            String student=token(register(app,"quiz-student",invite));
+            String student=token(register(app,"quiz-student"));
             String draft="""
                 {"topic":"sql","prompt":"Which clause filters rows?","options":["ORDER BY","SELECT","GROUP BY","LIMIT","OFFSET","WHERE"],
                  "answer":5,"explanation":"WHERE filters input rows.","status":"draft","revision":0}
@@ -1068,14 +1104,14 @@ class PublicAccessTest {
             var creation=request(app,"POST","/admin/invitations","{\"maxUses\":2,\"hours\":1,\"note\":\"数据库实验\"}",admin,null);
             assertEquals(200,creation.statusCode(),creation.body());
             String code=json.readTree(creation.body()).path("code").asText();
-            String student=token(register(app,"invite-linked",code));
+            String student=token(register(app,"invite-linked"));
             var invitation=adminJson(app,"/admin/invitations?status=active",admin).get(0);
             String id=invitation.path("id").asText();
             assertEquals("数据库实验",invitation.path("note").asText());
-            assertEquals("invite-linked",invitation.path("registered").get(0).asText());
+            assertEquals(0,invitation.path("registered").size());
             assertEquals(403,request(app,"DELETE","/admin/invitations/"+id,null,student,null).statusCode());
             assertEquals(204,request(app,"DELETE","/admin/invitations/"+id,null,admin,null).statusCode());
-            assertEquals(400,register(app,"invite-blocked",code).statusCode());
+            assertEquals(400,register(app,"invite-blocked","blocked@example.test",code).statusCode());
             assertEquals(200,login(app,"invite-linked","Acceptance-Student-92").statusCode());
             assertEquals(id,adminJson(app,"/admin/invitations?status=revoked",admin).get(0).path("id").asText());
             var csv=request(app,"GET","/admin/audit/export?action=invite_revoked&operator=admin&keyword="+id,null,admin,null);
@@ -1090,8 +1126,7 @@ class PublicAccessTest {
         try(var app=start("--cs.tutor.public-enabled=true","--cs.tutor.binary=node",
             "--cs.tutor.arguments=[\""+fixture+"\"]")) {
             String admin=token(login(app,"admin","Initial-Admin-Password-92"));
-            String invite=json.readTree(request(app,"POST","/admin/invitations","{\"maxUses\":1,\"hours\":1}",admin,null).body()).path("code").asText();
-            String student=token(register(app,"tutor-student",invite));
+            String student=token(register(app,"tutor-student"));
             var created=request(app,"POST","/tutor/requests","""
                 {"courseId":"http-json-basics","courseVersion":"1.1.0","stageId":"json","level":"concept",
                  "question":"How does JSON represent false?","includeLesson":true,"idempotencyKey":"public-tutor"}
@@ -1099,7 +1134,7 @@ class PublicAccessTest {
             assertEquals(200,created.statusCode(),created.body());
             String route="/tutor/requests/"+json.readTree(created.body()).path("id").asText();
             assertEquals(403,request(app,"GET",route+"/events",null,admin,null).statusCode());
-            String anotherStudent=token(register(app,"other-tutor-student",invite(app,admin)));
+            String anotherStudent=token(register(app,"other-tutor-student"));
             assertEquals(404,request(app,"GET",route+"/events",null,anotherStudent,null).statusCode());
             var stream=request(app,"GET",route+"/events",null,student,null);
             assertEquals(200,stream.statusCode(),stream.body());

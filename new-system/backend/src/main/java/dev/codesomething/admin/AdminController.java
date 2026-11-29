@@ -31,7 +31,7 @@ public class AdminController {
     private static final Set<String> GRADED = Set.of("passed", "compile_error", "business_error", "sql_error");
     private static final Set<String> ERRORS = Set.of(
         "compile_error", "business_error", "timed_out", "timeout", "environment_error", "sql_error", "output_limit", "cleanup_failed");
-    private static final String USER_COLUMNS = "id,username,email,role,status,created_at,last_seen_at,password_change_required,completed_count AS completed";
+    private static final String USER_COLUMNS = "id,username,email,email_verified_at,(SELECT count(*)>1 FROM users other WHERE other.email=users.email AND other.deleted_at IS NULL) AS duplicate_email,role,status,created_at,last_seen_at,password_change_required,completed_count AS completed";
     private final LearningDataSource storage;
     private final JdbcTemplate accounts;
     private final AuthService auth;
@@ -68,7 +68,7 @@ public class AdminController {
     Page users(@RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="20") int size,
                @RequestParam(defaultValue="") String keyword, @RequestParam(defaultValue="") String role,
                @RequestParam(defaultValue="") String status,@RequestParam(defaultValue="registered") String sort,
-               @RequestParam(defaultValue="") String window) {
+               @RequestParam(defaultValue="") String window, @RequestParam(required=false) Boolean emailVerified) {
         page(page,size);
         if (keyword.length()>254) throw ApiException.invalid("keyword", "检索词过长。");
         String where = """
@@ -78,6 +78,7 @@ public class AdminController {
                 AND (?='' OR (?='new-today' AND created_at>=?) OR (?<>'new-today' AND
                     EXISTS(SELECT 1 FROM user_activity_hourly a WHERE a.user_id=users.id AND a.hour>=?)))
             """;
+        if (emailVerified != null) where += emailVerified ? " AND email_verified_at IS NOT NULL" : " AND email_verified_at IS NULL";
         int days=switch(window) {
             case "", "new-today", "active-today" -> 0;
             case "active-7" -> 6;
@@ -206,6 +207,17 @@ public class AdminController {
         auth.revokeInvitation(actor(request),id,request.getRemoteAddr());
     }
 
+    record RegistrationInput(Integer total) {}
+    @GetMapping("/registration")
+    AuthService.Quota registration(HttpServletRequest request) {
+        actor(request);
+        return auth.quota();
+    }
+    @PatchMapping("/registration")
+    AuthService.Quota registration(@RequestBody RegistrationInput input,HttpServletRequest request) {
+        return auth.changeQuota(actor(request),input.total(),request.getRemoteAddr());
+    }
+
     @GetMapping("/analytics/overview")
     Map<String,Object> overview() {
         return accounts.execute((ConnectionCallback<Map<String,Object>>) connection ->
@@ -226,6 +238,7 @@ public class AdminController {
         }
         var result=new LinkedHashMap<String,Object>();
         result.putAll(analytics.overview(db));
+        result.put("registration",auth.quota());
         result.put("administrators",administrators);result.put("submissions",submissions);
         result.put("passed",passed);result.put("graded",graded);result.put("pending",pending);
         result.put("passRate",graded==0?null:(double)passed/graded);result.put("errors",errors);
@@ -402,7 +415,14 @@ public class AdminController {
         return Map.of("docker",index.docker(),"database",Map.of("bytes",disk.bytes(),"walBytes",disk.walBytes(),
             "journalMode",accounts.queryForObject("PRAGMA journal_mode",String.class)),
             "diskFreeBytes",freeSpace(storage.database("admin")),"tutor",tutorHealth,"mysqlPoolLimit",pool.peak(),
-            "mysqlPool",Map.of("active",index.mysqlActive(),"normal",pool.normal(),"peak",pool.peak(),"idleMinutes",sql.publicPoolIdleMinutes()));
+            "mail",auth.mailHealth(),"mysqlPool",Map.of("active",index.mysqlActive(),"normal",pool.normal(),"peak",pool.peak(),"idleMinutes",sql.publicPoolIdleMinutes()));
+    }
+
+    record MailTestRequest(String email) {}
+
+    @PostMapping("/system/mail-test")
+    Map<String,String> mailTest(@RequestBody MailTestRequest input, HttpServletRequest request) {
+        return auth.sendMailTest(actor(request), input.email(), request.getRemoteAddr());
     }
 
     @PostMapping("/system/tutor-probe")

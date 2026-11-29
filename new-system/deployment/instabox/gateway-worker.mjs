@@ -36,6 +36,11 @@ export default {
         const cookies = (forwarded.headers.get('Cookie') ?? '').split(';').map(cookie => cookie.trim())
             .filter(cookie => cookie && !cookie.startsWith(portCookie));
         forwarded.headers.delete('Host');
+        forwarded.headers.delete('Forwarded');
+        forwarded.headers.delete('X-Forwarded-For');
+        forwarded.headers.delete('X-CodeSomething-Client-IP');
+        const clientIp = request.headers.get('CF-Connecting-IP');
+        if (clientIp) forwarded.headers.set('X-CodeSomething-Client-IP', clientIp);
         forwarded.headers.set('Cookie', [portCookie + env.INSTABOX_PORT_TOKEN, ...cookies].join('; '));
         forwarded.headers.set('X-CodeSomething-Ingress', env.CS_INGRESS_TOKEN);
 

@@ -12,7 +12,7 @@ import {AdminNudgeDialog, type NudgeRecord, type NudgeTarget} from './AdminNudge
 import {type Overview} from './AdminOverview';
 
 type UserRow = {id: string; username: string; email: string | null; role: string; status: string; completed: number;
-  last_seen_at: string | null; created_at:string; password_change_required:number;schoolCompleted:number;schoolRequired:number;
+  email_verified_at:string|null; duplicate_email:number; last_seen_at: string | null; created_at:string; password_change_required:number;schoolCompleted:number;schoolRequired:number;
   examCount:number;examBestScore:number|null;examRecentScore:number|null;bookmarkCount:number};
 type SchoolProgress = {labId: string; title: string; courseId: string; completed: number; required: number;
   optionalCompleted:number;lastPracticeAt?:string;lastPassedAt?:string};
@@ -20,16 +20,14 @@ type Profile = {profile: {
   summary?: {completed: number; total: number; courses: {courseId: string; completed: number; total: number}[]};
   knowledge?: {skill: {stageId: string; courseId: string; title: string; name?: string}; state: string; reason: string}[];
 }; account:UserRow; school: SchoolProgress[];exams:ExamAttempt[];mistakes:Mistake[];bookmarks:{category:string;count:number}[]};
-type Invitation = {id: string; used_count: number; max_uses: number; status: string; expires_at: number;note:string;registered:string[]};
-const inviteStates:Record<string,string>={active:'有效',used:'已用完',expired:'已过期',revoked:'已撤销'};
 const courses: Record<string,string> = {'http-json-basics':'HTTP / JSON','sql-foundations':'SQL','boot-foundations':'Spring Boot','task-manager':'项目 A','collaboration':'项目 B'};
 
 export function AdminUsers() {
   const {user} = useAuth();
   const initialAdmin = user?.userId === 'admin';
-  const {filters, applied, page, pageSize, setPage, setFilter, apply, reset:resetFilters} = useAdminFilters({keyword:'', role:'', status:'',sort:'',window:''});
+  const {filters, applied, page, pageSize, setPage, setFilter, apply, reset:resetFilters} = useAdminFilters({keyword:'', role:'', status:'',emailVerified:'',sort:'',window:''});
   const [parameters, setParameters] = useSearchParams();
-  const inviting = parameters.get('invite') === '1';
+  const registrationOpen = parameters.get('registration') === '1';
   const [secret, setSecret] = useState<{title: string; value: string} | null>(null);
   const [copyStatus,setCopyStatus] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -55,11 +53,11 @@ export function AdminUsers() {
     },{replace:true});
   }
 
-  function setInviting(open: boolean) {
+  function setRegistrationOpen(open: boolean) {
     setParameters(previous => {
       const next = new URLSearchParams(previous);
-      if (open) next.set('invite', '1');
-      else next.delete('invite');
+      if (open) next.set('registration', '1');
+      else next.delete('registration');
       return next;
     }, {replace: true});
   }
@@ -101,7 +99,7 @@ export function AdminUsers() {
   }
 
   return <>
-    <div className="admin-heading"><h1>用户管理</h1><button className="csx-btn csx-btn-primary" type="button" onClick={() => setInviting(true)}><Ticket size={16} aria-hidden="true"/>邀请码管理</button></div>
+    <div className="admin-heading"><h1>用户管理</h1><button className="csx-btn csx-btn-primary" type="button" onClick={() => setRegistrationOpen(true)}><Ticket size={16} aria-hidden="true"/>注册与试用名额</button></div>
     {summary.data && <dl className="admin-inline-summary" aria-label="用户活跃统计">
       <AdminSummaryMetric label="注册学员" value={formatNumber(summary.data.registered)} icon={Users}/>
       <AdminSummaryMetric label="今日新增" value={formatNumber(summary.data.newToday ?? 0)} icon={UserPlus} tone="success"/>
@@ -117,6 +115,8 @@ export function AdminUsers() {
         <SearchFilter label="用户名或邮箱" placeholder="按名称或邮箱搜索…" name="keyword" maxLength={254} value={filters.keyword} onChange={event => setFilter('keyword',event.target.value)}/>
         <label>角色<select className="csx-select" name="role" value={filters.role} onChange={event => apply({role:event.target.value})}><option value="">全部角色</option><option value="ROLE_STUDENT">学员</option><option value="ROLE_ADMIN">管理员</option></select></label>
         <label>状态<select className="csx-select" name="status" value={filters.status} onChange={event => apply({status:event.target.value})}><option value="">全部状态</option><option value="active">正常</option><option value="disabled">已冻结</option></select></label>
+        <label>邮箱验证<select className="csx-select" name="emailVerified" value={filters.emailVerified} onChange={event=>apply({emailVerified:event.target.value})}>
+          <option value="">全部邮箱</option><option value="true">已验证</option><option value="false">未验证</option></select></label>
         <label>排序<select className="csx-select" value={filters.sort} onChange={event=>apply({sort:event.target.value})}>
           <option value="">最近注册</option><option value="active">最近活跃</option><option value="school">课内进度</option><option value="outside">课外通关数</option>
         </select></label>
@@ -134,7 +134,7 @@ export function AdminUsers() {
         <tbody>{users.data.items.map(row => {
           const freezing = row.status === 'active';
           return <tr key={row.id}>
-            <th scope="row">{row.username}{row.password_change_required ? <span className="admin-inline-pill">待改密</span> : null}<small>{row.email || '—'}</small></th>
+            <th scope="row">{row.username}{row.password_change_required ? <span className="admin-inline-pill">待改密</span> : null}<small>{row.email || '—'} · {emailStatus(row)}</small></th>
             <td>{label(row.role)}</td><td><Status value={row.status}/></td>
             <td>{row.schoolRequired ? row.schoolCompleted+' / '+row.schoolRequired : '—'}</td>
             <td>{row.completed}</td><td>{row.examCount ?? 0} 次<small>最高 {row.examBestScore ?? '—'} · 最近 {row.examRecentScore ?? '—'}</small></td>
@@ -176,7 +176,7 @@ export function AdminUsers() {
       <DataState loading={!profile.data} error={profile.error} retry={profile.refresh}/>
       {profile.data && <>
         {current && <dl className="admin-facts">
-          <div><dt>邮箱</dt><dd>{current.email||'—'}</dd></div>
+          <div><dt>邮箱</dt><dd>{current.email||'—'}</dd></div><div><dt>邮箱验证</dt><dd>{emailStatus(current)}</dd></div>
           <div><dt>注册时间</dt><dd>{formatTime(current.created_at)}</dd></div>
           <div><dt>最近活跃</dt><dd>{formatTime(current.last_seen_at)}</dd></div>
           <div><dt>待改密</dt><dd>{current.password_change_required?'是':'否'}</dd></div>
@@ -207,7 +207,7 @@ export function AdminUsers() {
       setNudge(null);
       nudges.refresh();
     }}/>}
-    {inviting && <InvitationDialog onClose={() => setInviting(false)}/>}
+    {registrationOpen && <RegistrationDialog onSaved={()=>{summary.refresh();users.refresh();}} onClose={() => setRegistrationOpen(false)}/>}
     {confirmation && <ConfirmAction confirmation={confirmation} onClose={() => setConfirmation(null)}/>}
     {secret && <Modal open title={secret.title} description="请复制并通过私密渠道交给学员。关闭后无法再次查看。" className="admin-dialog" onOpenChange={open => {if (!open) setSecret(null);}}>
       <output className="admin-token">{secret.value}</output>
@@ -247,75 +247,35 @@ function CourseCoverage({progress}: {progress: {courseId:string;completed:number
   </div>;
 }
 
-function InvitationDialog({onClose}: {onClose: () => void}) {
-  const [status,setStatus] = useState('');
-  const entries = useAdminData<Invitation[]>('/invitations'+query({status}));
-  const [confirmation,setConfirmation] = useState<Confirmation|null>(null);
+function emailStatus(row:UserRow) {
+  return label(row.email_verified_at ? 'verified' : 'unverified') + (row.duplicate_email ? ' · 历史重复邮箱' : '');
+}
+
+function RegistrationDialog({onClose,onSaved}: {onClose:()=>void;onSaved:()=>void}) {
+  const {data,error,refresh} = useAdminData<Overview['registration']>('/registration');
+  const [pending,setPending] = useState(false);
+  const [failure,setFailure] = useState('');
   const [notice,setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [invitation, setInvitation] = useState<{code: string; link: string} | null>(null);
-  const [copyStatus, setCopyStatus] = useState('');
-  const privateSite = window.location.hostname === 'learn.maqibu.online';
-
-  async function generate(event: FormEvent<HTMLFormElement>) {
+  async function save(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setBusy(true);setError('');setInvitation(null);setCopyStatus('');
+    const total=Number(new FormData(event.currentTarget).get('total'));
+    setPending(true);setFailure('');setNotice('');
     try {
-      const result = await adminWrite<{code:string}>('/invitations','POST',{maxUses: Number(data.get('maxUses')), hours: Number(data.get('hours')),note:data.get('note')});
-      const link = new URL('/register', window.location.origin);
-      link.hash = new URLSearchParams({invite: result.code}).toString();
-      setInvitation({code: result.code, link: link.href});
-      entries.refresh();
-    } catch (failure) {setError(message(failure));}
-    finally {setBusy(false);}
+      await adminWrite('/registration','PATCH',{total});
+      refresh();onSaved();setNotice('已保存试用名额。');
+    } catch (e) { setFailure(message(e)); }
+    finally {setPending(false);}
   }
-
-  async function copyInvitation(value: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopyStatus(`已复制${label}。`);
-    } catch {
-      setCopyStatus(`请选中上方的${label}手动复制。`);
-    }
-  }
-
-  return <><Modal open={!confirmation} title="邀请码管理" description={privateSite ? '此处生成上海个人入口的邀请。给同学发邀请请前往公开试用站。' : '设置邀请码的使用次数和有效期限。'} className="admin-dialog admin-profile-modal" onOpenChange={open => {if (!open) onClose();}}>
-    {privateSite && <p><a className="csx-btn csx-btn-primary" href="https://try.maqibu.online/admin/users?invite=1">去公开试用站创建邀请</a></p>}
-    <form className="admin-form" onSubmit={generate}>
-      <label>可使用次数<input className="csx-input" name="maxUses" type="number" min={1} max={100} defaultValue={1} required/></label>
-      <label>有效时长（小时）<input className="csx-input" name="hours" type="number" min={1} max={720} defaultValue={72} required/></label>
-      <label>备注<input className="csx-input" name="note" maxLength={200}/></label>
-      <button className={privateSite ? 'csx-btn csx-btn-outline' : 'csx-btn csx-btn-primary'} disabled={busy} type="submit"><InlineSpinner active={busy}/>{busy ? '正在生成…' : privateSite ? '创建个人入口邀请' : '创建邀请码'}</button>
-    </form>
-    {error && <p role="alert">{error}</p>}
-    {invitation && <div>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
-        <label>邀请码<input className="csx-input w-full" value={invitation.code} readOnly onFocus={event => event.currentTarget.select()}/></label>
-        <label>邀请链接<input className="csx-input w-full" type="url" value={invitation.link} readOnly onFocus={event => event.currentTarget.select()}/></label>
-      </div>
-      <div className="admin-tools mt-2">
-        <button className="csx-btn csx-btn-outline" type="button" onClick={() => copyInvitation(invitation.code, '邀请码')}>复制邀请码</button>
-        <button className="csx-btn csx-btn-outline" type="button" onClick={() => copyInvitation(invitation.link, '邀请链接')}>复制邀请链接</button>
-      </div>
-      <p role="status">{copyStatus || '请在关闭前保存邀请码或链接。'}</p>
+  return <Modal open title="注册与试用名额" description="冻结学员仍占用名额，删除学员后释放名额。" className="admin-dialog" onOpenChange={open=>{if(!open)onClose();}}>
+    <DataState loading={!data} error={error} retry={refresh}/>
+    {data && <div className="admin-registration">
+      <p>已占 {data.used} / {data.total} · 剩余 {data.remaining} · {data.registrationOpen?'开放注册':'暂停注册'}</p>
+      <form className="admin-form" onSubmit={save}>
+        <label>全站试用名额<input className="csx-input" name="total" type="number" min="0" max="2147483647" step="1" required defaultValue={data.total}/></label>
+        <button className="csx-btn csx-btn-primary" type="submit" disabled={pending}><InlineSpinner active={pending}/>保存名额</button>
+      </form>
+      <small>总名额小于或等于已占名额时，注册立即暂停。</small>
     </div>}
-    <div className="admin-form"><label>邀请码状态<select className="csx-select" value={status} onChange={event=>setStatus(event.target.value)}>
-      <option value="">全部状态</option>{Object.entries(inviteStates).map(([key,title])=><option key={key} value={key}>{title}</option>)}
-    </select></label>{status&&<button type="button" className="csx-btn csx-btn-ghost" onClick={()=>setStatus('')}>重置筛选</button>}</div>
-    <AdminNotice text={notice} onClose={()=>setNotice('')}/>
-    <DataState loading={!entries.data} error={entries.error} retry={entries.refresh}/>
-    {entries.data && (entries.data.length ? <TableFrame name="邀请码记录"><table className="csx-table admin-data-table">
-      <thead><tr><th scope="col">编号与备注</th><th scope="col">状态</th><th scope="col">已用 / 上限</th><th scope="col">到期时间</th><th scope="col">注册学员</th><th scope="col">操作</th></tr></thead>
-      <tbody>{entries.data.map(entry => <tr key={entry.id}>
-        <td>{entry.id}<small>{entry.note||'—'}</small></td><td><Status value={'invite_'+entry.status}/></td>
-        <td>{entry.used_count} / {entry.max_uses}</td><td>{formatTime(new Date(entry.expires_at * 1000).toISOString())}</td>
-        <td>{entry.registered?.join('、')||'—'}</td><td>{entry.status==='active' && <button className="csx-btn csx-btn-sm" type="button" onClick={()=>setConfirmation({
-          title:'撤销邀请码',description:'撤销后，尚未使用的名额将失效，已注册账号仍可使用。',confirmLabel:'确认撤销',
-          action:async()=>{await adminDelete('/invitations/'+entry.id);entries.refresh();setNotice('邀请码已撤销。');},
-        })}>撤销</button>}</td>
-      </tr>)}</tbody>
-    </table></TableFrame> : <p>暂无邀请码记录。</p>)}
-  </Modal>{confirmation && <ConfirmAction confirmation={confirmation} onClose={()=>setConfirmation(null)}/>}</>;
+    {failure && <p role="alert">{failure}</p>}<p role="status">{notice}</p>
+  </Modal>;
 }

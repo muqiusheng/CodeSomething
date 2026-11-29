@@ -39,3 +39,6 @@
 @media (width <= 768px) { .settings-refined { padding: var(--space-6) var(--space-4); }.connection-heading { align-items: flex-start; gap: var(--space-3); }.settings-section-title { gap: var(--space-3); }.settings-section-title h2 { font-size: 16px; }.connection-provider { flex-direction: column; align-items: stretch; gap: var(--space-4); }.connection-model { max-width: 100%; text-align: left; justify-items: start; }.connection-footer { flex-wrap: wrap; gap: var(--space-4); }.connection-footer .button { min-height: 44px; }.motion-options { grid-template-columns: 1fr; gap: var(--space-3); }.motion-option { min-height: 78px; padding: var(--space-4) var(--space-3); }.settings-symbol { width: 36px; height: 36px; }.connection-badge { font-size: 11px; padding: var(--space-2); } }
 @media(prefers-reduced-motion:reduce) { .motion-option { transition: none; } }
 html[data-motion=reduce] .motion-option { transition: none; }
+
+#account .account-security-form { display: grid; max-width: 28rem; gap: .75rem; }
+#account :is(input, button) { min-height: 44px; }

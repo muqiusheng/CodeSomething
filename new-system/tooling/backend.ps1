@@ -1,4 +1,4 @@
-param([ValidateSet('test','package','run')][string]$Action='test',[switch]$SkipTests,[string]$TestName)
+param([ValidateSet('test','package','run')][string]$Action='test',[switch]$SkipTests,[string]$TestName,[string]$BuildDirectory)
 $ErrorActionPreference='Stop'
 $systemRoot=Split-Path $PSScriptRoot -Parent
 $jdkCandidates=@($env:CS_JAVA_HOME,'C:/Program Files (x86)/jdk/jdk21')
@@ -18,9 +18,13 @@ if(-not $env:CS_IDEA_EXECUTABLE){
     if(Test-Path -LiteralPath $candidate){$env:CS_IDEA_EXECUTABLE=$candidate}
 }
 $arguments=@('-B','-ntp','-s',(Join-Path $PSScriptRoot 'maven-settings.xml'),"-Dmaven.repo.local=$(Join-Path $runtimeDirectory 'maven-repository')",'-f',(Join-Path $systemRoot 'backend/pom.xml'))
-if($Action -eq 'run'){$arguments+='spring-boot:run'}else{$arguments+=$Action}
+if($Action -eq 'run'){
+    if(-not $env:CS_SQL_LOCAL_COMPOSE_GROUPS){$env:CS_SQL_LOCAL_COMPOSE_GROUPS='true'}
+    $arguments+='spring-boot:run'
+}else{$arguments+=$Action}
 if($SkipTests){$arguments+='-DskipTests'}
 if($TestName){$arguments+="-Dtest=$TestName"}
+if($BuildDirectory){$arguments+="-Dcs.build.directory=$([IO.Path]::GetFullPath($BuildDirectory))"}
 Push-Location $systemRoot
 try { & (Join-Path $mavenDirectory 'bin/mvn.cmd') @arguments; $resultCode=$LASTEXITCODE } finally { Pop-Location }
 exit $resultCode

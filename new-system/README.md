@@ -16,7 +16,9 @@
 
 ## 本机 Docker Desktop 项目组
 
-`codesomething-local` 统一管理本机验收网页、后端和两个按需练习库。已有本机设置存放在 Git 忽略的 `runtime/local-compose/settings.env`，三个数据卷按原名作为外部卷挂载。
+`codesomething-local` 管理本机验收网页、后端、SQL 和 Boot 练习库。旧版 `cs-sql-coding-first` 随 `sql-archive` 配置按需启动，沿用原数据卷。本机设置存放在 Git 忽略的 `runtime/local-compose/settings.env`，数据卷按原名作为外部卷挂载。
+
+Docker Desktop 中，课内隔离库显示在 `codesomething-school` 组，按学员建立的课外 SQL 隔离库显示在 `codesomething-sql` 组。使用本机后端启动脚本或本机 Compose 运行包含此改动的后端时，新实例会自动带上分组标签。隔离库的启停和回收由应用管理。
 
 在仓库根目录运行以下命令：
 

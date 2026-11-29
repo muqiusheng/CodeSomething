@@ -78,8 +78,8 @@ class InteractiveLearningApiTest {
             call("GET", ROOT + "/state", null, null, 401);
             String admin = call("POST","/api/v1/auth/login","{\"username\":\"admin\",\"password\":\""+PASSWORD+"\"}",null,200).path("token").asText();
             call("GET",ROOT+"/state",null,admin,403);
-            var a=register("learner-a");
-            var b=register("learner-b");
+            var a=register(app,"learner-a");
+            var b=register(app,"learner-b");
             String token=a.path("token").asText();
             call("PATCH",ROOT+"/unlock-mode","{\"mode\":\"open\"}",token,200);
             assertEquals("open",call("GET",ROOT+"/state",null,token,200).at("/profile/mode").asText());
@@ -89,9 +89,12 @@ class InteractiveLearningApiTest {
         }
     }
 
-    private JsonNode register(String username) throws Exception {
+    private JsonNode register(ConfigurableApplicationContext app,String username) throws Exception {
+        String email=username+"@example.test";
+        call("POST","/api/v1/auth/register/code",json.writeValueAsString(java.util.Map.of("email",email)),null,200);
+        String code=new PublicAccessTest().captured(app,email);
         return call("POST","/api/v1/auth/register",
-            "{\"username\":\""+username+"\",\"email\":\""+username+"@example.test\",\"password\":\""+PASSWORD+"\"}",null,200);
+            "{\"username\":\""+username+"\",\"email\":\""+username+"@example.test\",\"code\":\""+code+"\",\"password\":\""+PASSWORD+"\"}",null,200);
     }
     private JsonNode state() throws Exception { return call("GET",ROOT+"/state",null,null,200); }
     private static String record(int revision,int step,int misses,int hints,boolean passed) {
@@ -104,7 +107,7 @@ class InteractiveLearningApiTest {
         new java.security.SecureRandom().nextBytes(secret);
         var app = new SpringApplicationBuilder(CodeSomethingApplication.class).run("--server.port=0",
             "--cs.data-directory="+directory,"--cs.course-directory="+Path.of("../course-packs").toAbsolutePath(),
-            "--cs.public="+publicMode,"--cs.runner.mode="+(publicMode ? "docker_only" : "local_first"),"--cs.runner.enabled=false","--cs.auth.require-invite=false",
+            "--cs.public="+publicMode,"--cs.runner.mode="+(publicMode ? "docker_only" : "local_first"),"--cs.runner.enabled=false","--cs.mail.mode=capture",
             "--cs.auth.initial-password="+PASSWORD,"--cs.auth.jwt-secret="+Base64.getEncoder().encodeToString(secret));
         base=URI.create("http://127.0.0.1:"+app.getEnvironment().getProperty("local.server.port"));
         return app;

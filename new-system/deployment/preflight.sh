@@ -15,7 +15,6 @@ esac
 : "${CS_TLS_DIRECTORY:?Set the TLS directory}"
 : "${CS_PUBLIC_HOST:?Set the public HTTPS hostname}"
 : "${CS_JWT_SECRET:?Set the JWT signing key}"
-[ "${CS_INVITE_REQUIRED:-true}" = true ]
 [ -S "$CS_RUNNER_DOCKER_SOCKET" ]
 [ -d "$CS_PROD_DATA_DIRECTORY" ] && [ -w "$CS_PROD_DATA_DIRECTORY" ]
 [ "$(realpath "$CS_PROD_DATA_DIRECTORY")" = "$CS_PROD_DATA_DIRECTORY" ]
@@ -26,7 +25,35 @@ import binascii
 import os
 import re
 import sys
+from unicodedata import category
 
+from urllib.parse import urlsplit
+mode = os.environ.get("CS_MAIL_MODE", "disabled")
+name = os.environ.get("CS_MAIL_FROM_NAME", "码起步").strip()
+if any(category(char) == "Cc" for char in name):
+    raise SystemExit("Invalid CS_MAIL_FROM_NAME")
+quota = os.environ.get("CS_TRIAL_QUOTA_DEFAULT", "50")
+if not re.fullmatch(r"[0-9]{1,10}", quota) or int(quota) > 2147483647:
+    raise SystemExit("Invalid CS_TRIAL_QUOTA_DEFAULT")
+if mode == "smtp":
+    if os.environ.get("CS_MAIL_PORT", "587") not in ("465", "587"):
+        raise SystemExit("SMTP requires TLS on port 465 or 587")
+    required = ("CS_MAIL_FROM", "CS_MAIL_HOST", "CS_MAIL_USERNAME", "CS_MAIL_PASSWORD")
+elif mode == "https":
+    try:
+        url = urlsplit(os.environ.get("CS_MAIL_API_URL", ""))
+        valid_url = url.scheme == "https" and url.hostname and url.username is None
+    except ValueError:
+        valid_url = False
+    if not valid_url:
+        raise SystemExit("Set an HTTPS mail API endpoint")
+    required = ("CS_MAIL_FROM", "CS_MAIL_API_TOKEN")
+elif sys.argv[1] == "--private" and mode in ("disabled","capture"):
+    required = ()
+else:
+    raise SystemExit("Configure CS_MAIL_MODE=smtp or https for production")
+if any(not os.environ.get(key, "").strip() for key in required):
+    raise SystemExit("Missing mail provider configuration")
 host = os.environ["CS_PUBLIC_HOST"]
 if sys.argv[1] != "--private" and not re.fullmatch(r"(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9]", host):
     raise SystemExit("CS_PUBLIC_HOST must be a fully qualified DNS name")

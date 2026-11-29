@@ -1,0 +1,9 @@
+# Attach only the main application to a separately provisioned, filtered mail network.
+services:
+  backend:
+    networks:
+      mail-egress: {}
+networks:
+  mail-egress:
+    external: true
+    name: ${CS_MAIL_EGRESS_NETWORK:?Set the firewall-restricted mail egress network}

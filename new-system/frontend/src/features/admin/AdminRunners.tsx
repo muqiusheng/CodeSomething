@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {adminWrite, query} from '../../api/admin-api';
 import {AdminNotice, ConfirmAction, DataState, Status, TableFrame, formatTime, label, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
@@ -14,6 +14,45 @@ function activity(container: Container) {
   if (container.idleSeconds < 60) return '空闲不到 1 分钟';
   const minutes = Math.floor(container.idleSeconds / 60);
   return minutes < 60 ? `已空闲 ${minutes} 分钟` : `已空闲 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟`;
+}
+
+function MailHealth({mail, onTest}: {mail: NonNullable<Health['mail']>; onTest: () => void}) {
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState('');
+  const [error, setError] = useState('');
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = new FormData(event.currentTarget).get('email');
+    setSending(true);
+    setResult('');
+    setError('');
+    try {
+      const response = await adminWrite<{status: 'sent'|'captured'}>('/system/mail-test', 'POST', {email});
+      setResult(response.status === 'captured' ? '测试邮件已在本机捕获。' : '邮件服务已接受测试邮件，请检查收件箱和垃圾邮件。');
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setSending(false);
+      onTest();
+    }
+  }
+  const mode = {smtp: 'SMTP', https: 'HTTPS', capture: '本机捕获', disabled: '未启用'}[mail.mode];
+  return <section className="admin-card admin-mail">
+    <div className="admin-section-heading"><h2>邮件服务</h2></div>
+    {!mail.configured && <p className="admin-mail-warning" role="alert">邮件服务未启用，注册与找回密码暂无法发信</p>}
+    <dl className="admin-facts admin-health">
+      <div><dt>发信模式</dt><dd>{mode}</dd></div>
+      {mail.from && <div><dt>发件地址</dt><dd>{mail.from}</dd></div>}
+      {mail.target && <div><dt>服务地址</dt><dd>{mail.target}</dd></div>}
+      <div><dt>近 24 小时失败</dt><dd>{mail.recentFailures24h} 次</dd></div>
+    </dl>
+    {mail.configured && <form className="admin-form" onSubmit={send}>
+      <label>测试收件邮箱<input type="email" name="email" required maxLength={254} className="csx-input"/></label>
+      <button type="submit" className="csx-btn" disabled={sending}>{sending ? '正在发送…' : '发送测试邮件'}</button>
+    </form>}
+    {error && <p className="admin-mail-warning" role="alert">{error}</p>}
+    {result && <p role="status">{result}</p>}
+  </section>;
 }
 
 export function AdminRunners() {
@@ -48,6 +87,7 @@ export function AdminRunners() {
         <div><dt>SQLite WAL</dt><dd>{size(health.data.database.walBytes)}</dd></div>
       </dl>}
     </section>
+    {health.data?.mail && <MailHealth mail={health.data.mail} onTest={health.refresh}/>}
     <section className="admin-card admin-list">
       <div className="admin-section-heading admin-list-heading"><h2>隔离容器</h2><button type="button" className="csx-btn" disabled={!containers.data?.length} onClick={() => setConfirmation({
         title:'回收孤儿容器', description:'回收没有运行中作业的评测容器，以及已停止的无主 MySQL 容器。', action:async () => {

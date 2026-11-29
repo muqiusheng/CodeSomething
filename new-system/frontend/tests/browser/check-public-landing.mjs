@@ -25,7 +25,7 @@ function go(path, selector) {
 }
 function checked(description) { report.checks.push(description); }
 const sizes = [[1440,900],[1024,768],[768,1024],[390,844],[320,720]];
-const headings = ['为什么这样学','从零到独立作品','编码工作台闭环','常见问题'];
+const headings = ['从实验练习到考前复盘','课外探索 · 按兴趣选学','常见问题','如何注册试用账号？'];
 
 try {
   const response = await fetch(base + '/');
@@ -51,7 +51,7 @@ try {
   assert.deepEqual((await (await fetch(base + '/sitemap.xml')).text()).match(/<loc>(.*?)<\/loc>/g), ['<loc>https://try.maqibu.online/</loc>']);
   if (dev) {
     assert.match(await (await fetch(dev + '/')).text(), /接口数据沙盒/);
-    for (const path of ['/learn','/path','/projects','/school','/reviews','/portfolio','/profile','/settings','/login','/register','/change-password','/admin/overview']) {
+    for (const path of ['/learn','/path','/projects','/school','/reviews','/portfolio','/profile','/settings','/login','/register','/forgot-password','/change-password','/admin/overview']) {
       const app = await fetch(dev + path);
       assert.equal(app.status, 200);
       assert.match(await app.text(), /<div id="root"><\/div>/);
@@ -90,7 +90,7 @@ try {
   const disabled = evaluate("(" + (() => ({
     loaded: typeof window.csAppearance,
     heading: document.querySelector('h1').textContent,
-    route: document.querySelectorAll('#route li').length,
+    route: document.querySelectorAll('#route [data-stage]').length,
     faq: document.querySelectorAll('#faq details').length,
     answerVisible: document.querySelector('#faq details').open,
     sandboxDisabled: document.querySelector('[data-status]').disabled,
@@ -101,8 +101,8 @@ try {
     assertions: document.querySelectorAll('.landing-assertions li').length,
   })) + ")()");
   assert.deepEqual(disabled, {
-    loaded:'undefined',heading:'从零做出可运行的 Java 后端作品',route:5,faq:4,answerVisible:true,sandboxDisabled:true,
-    exhibits:4,outputs:5,runDisabled:true,resultVisible:'visible',assertions:3,
+    loaded:'undefined',heading:'完成课内实验， 做好考前复习',route:5,faq:4,answerVisible:true,sandboxDisabled:true,
+    exhibits:0,outputs:5,runDisabled:true,resultVisible:'visible',assertions:3,
   });
   browser('screenshot', '--full', join(output, 'javascript-disabled.png'));
   await send('Emulation.setScriptExecutionDisabled', {value: false});
@@ -110,6 +110,7 @@ try {
   checked('JavaScript disabled in Chromium, original HTML and native FAQ work');
 
   go('/', '#intro-title');
+  browser('click','.landing-project-details > summary');
   browser('wait', '[data-status="200"]:enabled');
   browser('set','viewport','1440','900');
   browser('click','.landing-theme-toggle');
@@ -271,12 +272,13 @@ try {
     assert.equal(url.searchParams.get('redirect'),page);
   }
   assert.equal((await fetch(base+'/api/v1/profiles/me/preferences')).status,401);
-  go('/register#invite=TEST', '[name=inviteCode]');
-  assert.equal(browser('get','value','[name=inviteCode]'),'TEST');
+  go('/register', '[name=code]');
+  assert.equal(evaluate("document.querySelector('[name=email]').type"),'email');
+  assert.equal(evaluate("document.querySelector('[name=inviteCode]')"),null);
   browser('click','.access-wordmark');
   browser('wait','#intro-title');
   assert.equal(new URL(browser('get','url')).pathname,'/');
-  checked('Protected pages and business API, invite fragment autofill and account brand link');
+  checked('Protected pages and business API, email registration fields and account brand link');
 
   const password = process.env.CS_LANDING_TEST_ADMIN_PASSWORD;
   if (password) {
@@ -289,10 +291,17 @@ try {
       return result.json();
     };
     const admin = await api('auth/login',{username:'admin',password});
-    const {code} = await api('admin/invitations',{maxUses:1,hours:1},admin.token);
+    assert.equal(admin.role,'ROLE_ADMIN');
     const username = 'landing_qa_' + Date.now();
     const studentPassword = 'Landing-Isolated-Student-92';
-    await api('auth/register',{username,email:username+'@example.test',inviteCode:code,password:studentPassword});
+    const email=username+'@example.test';
+    await api('auth/register/code',{email});
+    const mailbox=new URL(process.env.CS_QA_MAILBOX_URL);
+    assert.equal(mailbox.hostname,'127.0.0.1');
+    const letter=await fetch(new URL('/mail/'+email,mailbox),{headers:{Authorization:'Bearer '+process.env.CS_QA_MAILBOX_KEY}});
+    assert.ok(letter.ok);
+    const code=(await letter.text()).match(/\b\d{6}\b/)[0];
+    await api('auth/register',{username,email,code,password:studentPassword});
     function login(redirect, name, secret, destination, selector, landingTarget) {
       browser('cookies','clear');
       go('/login?redirect='+encodeURIComponent(redirect),'.access-panel');
@@ -301,8 +310,13 @@ try {
       browser('click','form button[type=submit]');
       browser('wait',selector);
       assert.equal(new URL(browser('get','url')).pathname,destination);
-      go('/', '.landing-header [data-register][href="'+landingTarget+'"]');
-      assert.equal(new URL(browser('get','url')).pathname,'/');
+      if (landingTarget==='/learn') {
+        go('/','.topbar');
+        assert.equal(new URL(browser('get','url')).pathname,'/learn');
+      } else {
+        go('/', '.landing-header [data-register][href="/admin"]');
+        assert.equal(new URL(browser('get','url')).pathname,'/');
+      }
     }
     login('/projects',username,studentPassword,'/projects','.topbar','/learn');
     login('/',username,studentPassword,'/learn','.home-hero','/learn');
