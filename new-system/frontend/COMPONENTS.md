@@ -136,3 +136,8 @@ LeiBox实时检索code editor workspace及“编辑器”，仅匹配画布缩�
 ## 2026年11月20日工作台交互调优
 
 WorkspaceDivider 用指针捕获和 requestAnimationFrame 更新尺寸，从实际面板取初始值，并支持键盘、双击重置。ProjectFileDrawer 在宽屏调整独立目录列，在窄栏及手机从标签栏下方展开，由同一个项目文件图标收放。ProjectOpenFiles 使用可取消的原生滚轮事件，在标签确实可以沿该方向滚动时转换为横移。共享 CodeEditor 为各文件管理 Monaco Model 和 ViewState，切换项目或卸载时清理模型，程序同步不会将磁盘内容记成网页手工修改。
+
+
+## 基础闯关学院（前端 0.38.0）
+
+学院页面与六种 React 题型位于 `src/features/learning/interactive/`。定位、闯关和跳级复用 `StepExercise`；题库、判分与 SQL 表格沿用 `catalog.ts` 和 `engine.ts`。读取复用学员分区缓存，写入复用 `apiFetch`。路线锁定弹窗使用已有 Radix Modal，界面使用 Lucide、原生按钮、输入框和主题令牌。样式集中于 `src/styles/interactive-learning.css`。验收命令与图片见[本地验收记录](../docs/acceptance/interactive-foundations/README.md)。

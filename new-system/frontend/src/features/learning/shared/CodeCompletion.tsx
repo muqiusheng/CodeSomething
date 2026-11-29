@@ -1,11 +1,11 @@
-import {useState} from 'react';
+import {useState,type ReactNode} from 'react';
 import {NextLessonAction} from './NextLessonAction';
 import {PartyPopper} from 'lucide-react';
 import {chapterTitles,learningRequest,refreshLearning,type CheckJob} from '../../../api/learning-api';
 import {useLearningProgress} from '../../../hooks/useLearningProgress';
 import '../../../styles/practice-steps.css';
 
-export function CodeCompletion({job,token,context,nextHref,nextLabel,onComplete,beforeComplete,disabled=false}:{job:CheckJob|null;token?:string;context:{courseId:string;courseVersion:string;stageId:string};nextHref?:string;nextLabel?:string;onComplete?:()=>void;beforeComplete?:()=>Promise<void>;disabled?:boolean}){
+export function CodeCompletion({job,token,context,nextHref,nextLabel,onComplete,beforeComplete,disabled=false,supplement}:{job:CheckJob|null;token?:string;context:{courseId:string;courseVersion:string;stageId:string};nextHref?:string;nextLabel?:string;onComplete?:()=>void;beforeComplete?:()=>Promise<void>;disabled?:boolean;supplement?:ReactNode}){
  const [savedJob,setSavedJob]=useState<string>(),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const {progress}=useLearningProgress(`/learning/progress/${context.courseId}/${context.courseVersion}`);
  const recorded=progress?.courseId===context.courseId&&progress.courseVersion===context.courseVersion&&progress.completions.some(c=>c.stageId===context.stageId);
@@ -40,6 +40,7 @@ export function CodeCompletion({job,token,context,nextHref,nextLabel,onComplete,
   <div role="status"><h3>{title}</h3><p>{detail}</p></div>
   {error&&<p role="alert">{error}</p>}
   {!nextHref&&!done&&fresh&&<button type="button" className="button primary" disabled={!token||busy||disabled} onClick={()=>void finish()}>{busy?'正在保存…':'完成本关编码'}</button>}
+  {ready&&supplement}
   {ready&&nextHref&&<NextLessonAction success href={nextHref} label={nextLabel} disabled={disabled||busy||!done&&!token} beforeNavigate={done?undefined:finish}/>}
  </section>;
 }

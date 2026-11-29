@@ -51,3 +51,41 @@ test('SQL WHERE filters before ORDER BY and LIMIT',()=>{
  const result=filterRows([{id:1,title:'a',completed:false},{id:2,title:'b',completed:true},{id:3,title:'c',completed:false}], '0', 'DESC', 1);
  assert.deepEqual(result.map(row=>[row.id,row.reason]),[[3,'命中'],[1,'超出 LIMIT'],[2,'不满足 WHERE']]);
 });
+
+import {serializeAnswer,emptyAnswer} from '../../src/features/learning/interactive/answers.ts';
+import {progressCommand,synchronize} from '../../src/features/learning/interactive/progress-sync.ts';
+
+test('skip payload uses the selected id, exact fill text and one-based bug line',()=>{
+ const values=modules.map(m=>m.challenge.map(s=>serializeAnswer(s,{
+  ...emptyAnswer(),choice:s.answer,line:s.line,values:[s.slots?.[0].answers[0]]
+ })));
+ assert.equal(gradeFill(modules[1].challenge[0],['COMPLETED = 0']).correct,true);
+ assert.deepEqual(values,[['missed','5:boolean','application/json; charset=utf-8'],['completed = 0','three','3:where']]);
+});
+
+test('records preserve the latest revision and monotone in-step diagnostics',()=>{
+ const record={action:'record',step:0,passed:false,misses:0,hints:2};
+ const state={progress:{one:{revision:5,steps:[{misses:3,hints:1}]}}};
+ assert.deepEqual(progressCommand(state,'one',record),{...record,revision:5,misses:3});
+ assert.deepEqual(progressCommand(state,'new',{action:'restart'}),{revision:0,action:'restart'});
+});
+
+test('conflict and server lock read authoritative state without resubmitting the answer',async()=>{
+ const latest={progress:{one:{revision:9}}};
+ for(const code of ['PROGRESS_CHANGED','LESSON_LOCKED']){
+  let writes=0,reads=0;
+  const res=await synchronize(async()=>{writes++;throw {code}},async()=>{reads++;return latest});
+  assert.equal(res.state,latest);assert.ok(res.issue);assert.equal(writes,1);assert.equal(reads,1);
+ }
+ await assert.rejects(synchronize(async()=>{throw Error('offline')},async()=>latest),/offline/);
+ assert.deepEqual(await synchronize(async()=>latest,()=>assert.fail()),{state:latest,issue:''});
+});
+
+test('guided mode still sequences the optional interactive lessons',()=>{
+ const state={profile:{mode:'guided'},progress:{},unlocks:{}};
+ assert.equal(lessonAvailable(lessons[0],state),true);
+ assert.equal(lessonAvailable(lessons[1],state),false);
+ assert.equal(lessonAvailable(lessons[3],state),false);
+ assert.equal(lessonAvailable(lessons[3],{...state,unlocks:{http:'skip_quiz'}}),true);
+ assert.equal(lessonAvailable(lessons[3],{...state,profile:{mode:'open'}}),true);
+});

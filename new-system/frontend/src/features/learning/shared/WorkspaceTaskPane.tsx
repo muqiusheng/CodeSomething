@@ -1,6 +1,6 @@
 import {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 
-export function WorkspaceTaskPane({className = '', children}: {className?: string; children: ReactNode}) {
+export function WorkspaceTaskPane({className = '', children, foldable=true}: {className?: string; children: ReactNode; foldable?:boolean}) {
  const id = useId();
  const [folded, setFolded] = useState(false);
  const pane = useRef<HTMLElement>(null);
@@ -19,8 +19,8 @@ export function WorkspaceTaskPane({className = '', children}: {className?: strin
  }
 
  return <section ref={pane} className={`workspace-task-pane ${className}`} data-folded={folded} aria-label="任务与教学">
-  <button type="button" className="btn button secondary workspace-task-fold" aria-expanded={!folded}
-   aria-controls={id} onClick={toggle}>{folded ? '展开任务与教学' : '收起任务与教学'}</button>
+  {foldable&&<button type="button" className="btn button secondary workspace-task-fold" aria-expanded={!folded}
+   aria-controls={id} onClick={toggle}>{folded ? '展开任务与教学' : '收起任务与教学'}</button>}
   <div className="workspace-task-content" id={id}>{children}</div>
  </section>;
 }

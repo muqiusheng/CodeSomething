@@ -10,27 +10,28 @@ function run(...args){
 const open=path=>run('open',base+path);
 const ev=code=>JSON.parse(run('eval',code));
 const directory='[aria-label="本项目课次"]';
+function expandDirectory(){wait('#project-lessons > summary');run('focus','#project-lessons > summary');run('press','Enter');wait(directory);}
 const wait=(...args)=>run('wait',...args,'--timeout','12000');
 
 try{
  open('/path');
- wait('--text','后端入门实验室');
- assert.equal(ev(`document.querySelectorAll('.phase-list .phase').length`),7);
+ wait('--text','从零做网站');
+ assert.equal(ev(`document.querySelectorAll('.website-stations > li').length`),5);
  for(const width of [390,1280]){
   run('set','viewport',String(width),'900');
   assert.ok(ev('document.documentElement.scrollWidth<=innerWidth'));
  }
- const phase='[aria-labelledby="phase-1"]';
+ const phase='[aria-labelledby="website-station-sql-foundations"]';
  run('focus',`${phase} button[aria-expanded]`);
  run('press','Enter');
- wait('--fn',`document.querySelector('${phase} .curriculum').textContent.includes('连接与建模')`);
+ wait('--fn',`document.querySelector('${phase} .journey-directory')?.textContent.includes('MySQL 与 SQL')`);
  run('focus',`${phase} a[href="/learn/journey/15"]`);
  run('press','Enter');
  wait('--fn',"document.querySelector('.journey-article h1')?.textContent === '连接并执行第一条 SQL'");
  open('/path');
  run('find','role','button','click','--name','展开全部','--exact');
- wait('--fn',"document.querySelectorAll('.path-journey-lessons li a').length===90");
- console.log('PASS original path cards and chapter overview remain with all 90 added lessons and keyboard entry');
+ wait('--fn',"document.querySelectorAll('.website-stations .journey-directory li a').length===90");
+ console.log('PASS five station map preserves all 90 journey lessons and keyboard entry');
 
  open('/projects');
  run('find','role','button','click','--name','基础项目','--exact');
@@ -66,7 +67,7 @@ try{
  open('/projects');
  wait(originalDirectory);
  run('click',originalDirectory);
- wait(directory);
+ expandDirectory();
  assert.equal(ev('location.pathname+location.hash'),'/projects/boot-foundations');
  assert.ok(ev(`document.querySelector('[aria-label="分章学习目录"] h2').textContent==='项目开发路线'`));
  assert.ok(ev(`Array.from(document.links).some(a=>a.textContent==='进入学习'&&a.pathname.startsWith('/learn/boot-foundations/1.0/'))`));
@@ -75,7 +76,7 @@ try{
  const projects=[['backend-foundations',20,'01'],['sql-foundations',8,'15'],['boot-foundations',16,'23'],['task-manager',16,'39'],['collaboration',22,'49'],['independent',8,'65']];
  for(const [project,count,first] of projects){
   open('/projects/'+project);
-  wait(directory);
+  expandDirectory();
   assert.equal(ev(`document.querySelectorAll('${directory} li a').length`),count,project);
   assert.equal(ev(`document.querySelector('${directory} ol a').pathname`),'/learn/journey/'+first,project);
  }

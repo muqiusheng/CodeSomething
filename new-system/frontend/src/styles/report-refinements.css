@@ -59,10 +59,10 @@ html[data-theme=dark] .foundation-lesson .tabs button[data-state=active]{color:v
 .sql-reading-pane .sql-teaching,.sql-reading-pane .sql-report{padding-top:0;}
 .sql-code-pane{padding:var(--space-4) var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);}
 .sql-code-pane .sql-editor-heading{margin:0;gap:var(--space-3);font-size:13px;flex-wrap:wrap;}
-.sql-code-pane>.text-button{align-self:flex-start;min-height:36px;}
-.sql-code-pane #sql-current-code{flex:1;min-height:200px;display:flex;flex-direction:column;}
+.sql-code-pane>:not(#sql-current-code){flex-shrink:0;}
+.sql-code-pane #sql-current-code{flex:1 0 auto;min-height:320px;display:flex;flex-direction:column;}
 .sql-code-pane .code-editor-shell:not([open]){flex:1;min-height:0;display:flex;flex-direction:column;margin:0;width:100%;}
-.sql-code-pane .code-editor-shell:not([open]) .code-editor-area{height:auto;min-height:160px;flex:1;resize:none;}
+.sql-code-pane .code-editor-shell:not([open]) .code-editor-area{height:auto;min-height:280px;flex:1;resize:none;}
 .sql-code-pane .sql-actions{margin-top:var(--space-1);gap:var(--space-2);}
 .sql-code-pane .sql-meta{font-size:12px;margin:0;}
 .sql-workbench .sql-position{margin:var(--space-1) 0 0;font-size:11px;min-height:18px;}
@@ -80,7 +80,7 @@ html[data-theme=dark] .foundation-lesson .tabs button[data-state=active]{color:v
  .sql-pane-switch button[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-ink);}
  .sql-workspace{display:block;}
  .sql-workspace[data-pane=reading]>.sql-code-pane,.sql-workspace[data-pane=code]>.sql-reading-pane{display:none;}
- .sql-code-pane #sql-current-code{flex:none;height:clamp(240px,43dvh,400px);}
+ .sql-code-pane #sql-current-code{flex:none;height:clamp(320px,43dvh,400px);}
  .sql-code-pane{padding:var(--space-4);}
  .sql-reading-pane [role=tabpanel]{padding:var(--space-4) var(--space-4);}
 }

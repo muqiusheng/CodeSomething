@@ -182,3 +182,10 @@ html[data-motion=reduce] :is(#root,.mobile-nav-slot) {transition:none;}
     border-top: 1px solid var(--border);
   }
 }
+
+@media (width <= 420px) {
+ .app > .topbar {height:auto;min-height:56px;flex-wrap:wrap;column-gap:4px}
+ .app > .topbar .header-left {flex:1 0 auto;min-width:0}
+ .app > .topbar .header-right {width:auto;margin-left:auto;border-top:0}
+ .shell-title strong {white-space:normal;overflow:visible;overflow-wrap:anywhere}
+}

@@ -1,9 +1,11 @@
 import {useState} from 'react';
 import {CheckCircle2,Code2,ArrowRight,Globe,AlertCircle} from 'lucide-react';
+import {MiniWebPreview} from './MiniWebPreview';
 import {reportResponses} from './report-responses';
 import '../../../styles/run-experience.css';
-export function RunExperience({assertions,stale=false,smokeOnly=false}:{assertions:{name:string;actual:string;passed:boolean}[];stale?:boolean;smokeOnly?:boolean}){
+export function RunExperience({assertions,stale=false,smokeOnly=false,previewPolicy}:{assertions:{name:string;actual:string;passed:boolean}[];stale?:boolean;smokeOnly?:boolean;previewPolicy?:string}){
  const responses=reportResponses(assertions);const [selected,setSelected]=useState(0),[raw,setRaw]=useState(false);
+ if(previewPolicy)return <MiniWebPreview policy={previewPolicy} assertions={assertions} stale={stale}/>;
  if(!responses.length)return null;
  const current=responses[Math.min(selected,responses.length-1)];
  const rows=Array.isArray(current.data)?current.data:current.data&&typeof current.data==='object'&&Array.isArray((current.data as Record<string,unknown>).items)?(current.data as {items:unknown[]}).items:[current.data];

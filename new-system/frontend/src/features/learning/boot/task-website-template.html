@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的任务</title>
+  <style>
+    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+    body { max-width: 47rem; margin: 2rem auto; padding: 0 1rem; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    form, .row, li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    form, .row { margin: .9rem 0; }
+    input, button, select { font: inherit; min-height: 2.25rem; }
+    input:not([type=checkbox]) { width: 11rem; max-width: 100%; }
+    button { padding-inline: .6rem; }
+    ul { padding: 0; list-style: none; }
+    li { border-top: 1px solid GrayText; padding: .7rem 0; }
+    li label { flex: 1 1 10rem; overflow-wrap: anywhere; }
+    #error { color: light-dark(#91202c, #ff9aa4); overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>我的任务</h1>
+  <!-- ① 画面骨架 -->
+  <fieldset id="controls" aria-label="任务操作">
+    <form id="add-form">
+      <label for="title">新任务标题</label>
+      <input id="title" autocomplete="off">
+      <button>添加任务</button>
+    </form>
+    <div class="row">
+      <label for="filter">完成状态</label>
+      <select id="filter">
+        <option value="">全部</option>
+        <option value="false">待完成</option>
+        <option value="true">已完成</option>
+      </select>
+      <button id="reload" type="button">刷新列表</button>
+    </div>
+    <ul id="tasks" aria-label="任务列表"></ul>
+    <div class="row">
+      <button id="previous" type="button" disabled>上一页</button>
+      <span id="page-info" role="status"></span>
+      <button id="next" type="button" disabled>下一页</button>
+    </div>
+    <form id="lookup-form">
+      <label for="task-id">查找任务编号</label>
+      <input id="task-id" type="number" min="1" step="1" required>
+      <button>查找</button>
+    </form>
+  </fieldset>
+  <p id="feedback" role="status"></p>
+  <p id="error" role="alert"></p>
+  <script>
+    const byId = id => document.getElementById(id);
+    const controls = byId('controls');
+    const tasks = byId('tasks');
+    const filter = byId('filter');
+    const title = byId('title');
+    const errorBox = byId('error');
+    const feedback = byId('feedback');
+    const size = 5;
+    let page = 0;
+
+    // ② 读取、筛选、翻页并渲染
+    async function loadTasks(target = page, showNewest = false) {
+      const query = new URLSearchParams({page: String(target), size: String(size)});
+      if (filter.value) query.set('completed', filter.value);
+      const result = await request('/api/tasks?' + query);
+      const paged = !Array.isArray(result);
+      const rows = paged ? result.items : result;
+      const lastPage = paged ? Math.max(0, Math.ceil(result.total / result.size) - 1) : 0;
+      // 删除末页最后一条后，回到还有数据的那页。
+      if (paged && (result.page > lastPage || (showNewest && result.page !== lastPage))) return loadTasks(lastPage);
+      page = paged ? result.page : 0;
+      filter.disabled = !paged;
+      byId('previous').disabled = !paged || page === 0;
+      byId('next').disabled = !paged || page >= lastPage;
+      byId('page-info').textContent = paged
+        ? '第 ' + (page + 1) + ' / ' + (lastPage + 1) + ' 页 · 共 ' + result.total + ' 条'
+        : '共 ' + rows.length + ' 条 · 分页接口完成后可筛选和翻页';
+      tasks.replaceChildren(...rows.map(taskRow));
+      if (!rows.length) {
+        const empty = document.createElement('li');
+        empty.textContent = '这里还没有任务。';
+        tasks.append(empty);
+      }
+    }
+
+    function taskRow(task) {
+      const row = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = task.completed;
+      checkbox.addEventListener('change', () => {
+        const completed = checkbox.checked;
+        checkbox.checked = task.completed;
+        run(() => updateTask(task, task.title, completed));
+      });
+      label.append(checkbox, ' ' + task.title);
+      const edit = document.createElement('button');
+      edit.textContent = '改标题';
+      edit.setAttribute('aria-label', '修改任务 ' + task.id + ' 的标题');
+      edit.addEventListener('click', () => {
+        const newTitle = window.prompt('修改任务标题', task.title);
+        if (newTitle !== null) run(() => updateTask(task, newTitle, task.completed));
+      });
+      const remove = document.createElement('button');
+      remove.textContent = '删除';
+      remove.setAttribute('aria-label', '删除任务 ' + task.id);
+      remove.addEventListener('click', () => {
+        if (window.confirm('删除「' + task.title + '」？')) run(() => deleteTask(task.id));
+      });
+      row.append(label, edit, remove);
+      return row;
+    }
+
+    // ③ 新增任务，成功后重新读取
+    byId('add-form').addEventListener('submit', event => {
+      event.preventDefault();
+      run(async () => {
+        await send('/api/tasks', 'POST', {title: title.value, completed: false});
+        title.value = '';
+        filter.value = '';
+        await loadTasks(0, true);
+        feedback.textContent = '任务已写入数据库。';
+      });
+    });
+
+    // ④ 更新、删除、按编号查询，并显示接口错误
+    async function updateTask(task, newTitle, completed) {
+      await send('/api/tasks/' + task.id, 'PUT', {title: newTitle, completed});
+      await loadTasks();
+      feedback.textContent = '任务已更新。';
+    }
+
+    async function deleteTask(id) {
+      await request('/api/tasks/' + id, {method: 'DELETE'});
+      await loadTasks();
+      feedback.textContent = '任务已删除。';
+    }
+
+    byId('lookup-form').addEventListener('submit', event => {
+      event.preventDefault();
+      run(async () => {
+        const id = byId('task-id').value;
+        const task = await request('/api/tasks/' + encodeURIComponent(id));
+        feedback.textContent = '任务 ' + task.id + '：' + task.title;
+      });
+    });
+
+    function send(url, method, data) {
+      return request(url, {
+        method,
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data),
+      });
+    }
+
+    async function request(url, options) {
+      let response;
+      try {
+        response = await fetch(url, options);
+      } catch {
+        throw new Error('连不上后端，请确认 Spring Boot 已启动，并从它的地址打开此页。');
+      }
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        const fallback = response.status === 404 ? '找不到这条任务。'
+          : response.status === 400 ? '请检查任务标题和输入格式。' : '请求失败，请查看后端运行日志。';
+        const message = typeof problem?.message === 'string' && problem.message.trim()
+          ? problem.message : fallback;
+        throw new Error('HTTP ' + response.status + '：' + message);
+      }
+      if (response.status === 204) return;
+      return response.json();
+    }
+
+    async function run(action) {
+      controls.disabled = true;
+      errorBox.textContent = '';
+      feedback.textContent = '';
+      try {
+        await action();
+      } catch (error) {
+        errorBox.textContent = error.message;
+      } finally {
+        controls.disabled = false;
+      }
+    }
+
+    filter.addEventListener('change', () => run(() => loadTasks(0)));
+    byId('previous').addEventListener('click', () => run(() => loadTasks(page - 1)));
+    byId('next').addEventListener('click', () => run(() => loadTasks(page + 1)));
+    byId('reload').addEventListener('click', () => run(() => loadTasks()));
+    run(() => loadTasks(0));
+  </script>
+</body>
+</html>

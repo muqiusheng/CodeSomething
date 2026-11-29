@@ -4,10 +4,10 @@ import {javaPractice, webPractice, collaborationPractice} from './electives.ts';
 
 type Reference = readonly [label: string, url: string];
 export const milestoneLabels = [
- 'Milestone 0.1 · 骨架起步',
- 'Milestone 0.2 · 网络连通',
- 'Milestone 0.3 · REST契约',
- 'Milestone 0.4 · 数据持久',
+ '写下第一段 Java',
+ '让浏览器拿到响应',
+ '用 Spring Boot 写接口',
+ '把接口接到数据库',
 ] as const;
 
 type Module = {name: string; count: number; goal: string; references: readonly Reference[]};

@@ -31,8 +31,8 @@ function DirectoryBranch({entry,prefix,view,onView,epoch}:{entry:LocalDirectory;
  const [open,setOpen]=useState(false);
  return <li><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary data-support={isSupportEntry(entry.name)||undefined}><FolderOpen size={14} aria-hidden="true"/><span>{entry.name}</span></summary>{open&&<Directory root={entry} prefix={prefix+entry.name+'/'} {...{view,onView,epoch}}/>}</details></li>;
 }
-export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,verifyRef,practiceFooter,guide}:ComponentProps<typeof BrowserWorkspace>&{practiceFooter?:ReactNode;guide:ReactNode}){
- const [resultsOpen,setResultsOpen]=useState(false);
+export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,verifyRef,practiceFooter,guide,onConnected,modeControl,onContinue}:ComponentProps<typeof BrowserWorkspace>&{practiceFooter?:ReactNode;guide:ReactNode;onConnected?:()=>void}){
+ const [resultsOpen,setResultsOpen]=useState(Boolean(modeControl)&&context.courseId==='task-manager');
  const mobileView=useWorkspaceView();
  const resultPanel=useRef<HTMLDivElement>(null);
  const runButton=useRef<HTMLButtonElement>(null);
@@ -65,7 +65,7 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
  const report=useMemo(()=>job?{...job,stale:job.stale||stale,freshness:stale?'changed' as const:job.freshness}:null,[job,stale]);
  useEffect(()=>{onJobChange?.(report,context.courseVersion+context.stageId,token,submissionId)},[report,context.courseVersion,context.stageId,token,submissionId,onJobChange]);
  useEffect(()=>{if(error)alert.current?.focus()},[error]);
- useEffect(()=>{let active=true;void recallDirectory(storageKey).then(async handle=>{if(!handle||!active)return;setRoot(handle);activeRoot.current=handle;if(await handle.queryPermission({mode:'readwrite'})==='granted'){if(!active)return;setAuthorized(true);setStatus('已记住上次工程，正在核对文件。');await refresh(handle)}else if(active)setStatus('已记住工程 '+handle.name+'，点击“重新授权”恢复读写。')}).catch(()=>{if(active)setReadIssue('原工程暂时无法读取，请重新选择项目目录；未保存修改继续保留。')});return()=>{active=false}},[storageKey]);
+ useEffect(()=>{let active=true;void recallDirectory(storageKey).then(async handle=>{if(!handle||!active)return;setRoot(handle);activeRoot.current=handle;if(await handle.queryPermission({mode:'readwrite'})==='granted'){if(!active)return;setAuthorized(true);onConnected?.();setStatus('已记住上次工程，正在核对文件。');await refresh(handle)}else if(active)setStatus('已记住工程 '+handle.name+'，点击“重新授权”恢复读写。')}).catch(()=>{if(active)setReadIssue('原工程暂时无法读取，请重新选择项目目录；未保存修改继续保留。')});return()=>{active=false}},[storageKey]);
  useEffect(()=>{let active=true;setJob(null);setSubmissionId(undefined);setReportKey('');if(practiceOnly)return;try{const raw=sessionState.getItem(resultKey);if(raw){const saved=JSON.parse(raw);setResultsOpen(true);setReportKey(saved.selectionKey);setSubmissionId(saved.submissionId);void learningRequest<CheckJob>('/jobs/'+saved.jobId,undefined,token).then(value=>{if(active)setJob(value)}).catch(()=>{})}}catch{}return()=>{active=false}},[resultKey,token,practiceOnly]);
  useEffect(()=>{if(!job||!checking(job))return;let active=true;const timer=setTimeout(()=>void learningRequest<CheckJob>('/jobs/'+job.id,undefined,token).then(value=>{if(active)setJob(value)}).catch(e=>{if(active)setError(e.message)}),1000);return()=>{active=false;clearTimeout(timer)}},[job,token]);
  useEffect(()=>{
@@ -156,9 +156,10 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
   const entries=await listDirectory(handle);if(entries.some(e=>e.name==='new-system')&&entries.some(e=>e.name==='PRODUCT.md')||entries.some(e=>e.name==='package.json')&&JSON.parse(await readText(handle,'package.json')).name==='codesomething-frontend')throw new Error('这是网站自身的工程目录。请在网站目录之外创建并选择学习项目。');
   setBusy(true);activeRoot.current=handle;stamp.current='';setRoot(handle);setAuthorized(true);setBuffers({});setMissing(new Set());setCheckIssue('');setDiscarded(undefined);setDiskCopy(undefined);setView('');setCurrentKey('');setStatus('正在核对新工程目录。');
   try{await rememberDirectory(storageKey,handle)}catch{setError('工程可读写，但记忆根目录失败；请检查浏览器存储设置。')}
+  onConnected?.();
   await refresh(handle);
  }catch(e){if((e as Error).name==='AbortError')setStatus(root?'已取消选择，原工程连接保持。':'已取消选择目录，可以继续阅读，准备好后再连接。');else {setStatus(root?'新目录未连接，原工程保持。':'工程尚未连接，请按提示重试。');setError((e as Error).message)}}finally{setBusy(false)}}
- async function authorize(){if(!root)return;setError('');try{if(await root.requestPermission({mode:'readwrite'})!=='granted')throw new Error('尚未获得工程读写权限，请点击重新授权。');setAuthorized(true);await refresh(root);setStatus('已恢复工程读写。')}catch(e){setError((e as Error).message)}}
+ async function authorize(){if(!root)return;setError('');try{if(await root.requestPermission({mode:'readwrite'})!=='granted')throw new Error('尚未获得工程读写权限，请点击重新授权。');setAuthorized(true);onConnected?.();await refresh(root);setStatus('已恢复工程读写。')}catch(e){setError((e as Error).message)}}
  async function open(path:string){
   if(!root||!authorized||busy)return;
   const sequence=++openSequence.current,handle=root;
@@ -238,9 +239,11 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
   }
  },[runPassed]);
  const completionAction=(report||automaticPractice)&&<CodeCompletion context={context} job={report} token={token}
-  nextHref={nextHref} nextLabel={nextLabel} beforeComplete={verifyBeforeComplete} disabled={busy||checking(job)||dirtyMissing||!!checkIssue}/>;
+  nextHref={nextHref} nextLabel={nextLabel} beforeComplete={verifyBeforeComplete}
+  supplement={modeControl&&onContinue?<button type="button" className="text-button" onClick={onContinue}>补充巩固（可选）</button>:undefined} disabled={busy||checking(job)||dirtyMissing||!!checkIssue}/>;
  return <section className="folder-project-workspace" data-passed={report?.status==='passed'&&!report.stale||undefined} aria-label="本地工程工作区">
   <header className="folder-workspace-toolbar">
+  {modeControl}
   <p className="folder-toolbar-status" role="status" title={[root&&(root.bridge?'本机服务连接':'浏览器授权连接'),status,readAt].filter(Boolean).join(' · ')}>
    <span className="project-sync-dot" data-state={error||readIssue?'error':dirty.length?'dirty':busy?'busy':authorized?'synced':'offline'} aria-hidden="true"/>
    <strong>{root?.name||'工程工作区'}</strong><span className="sr-only"> · {status} {dirty.length?'有未保存修改':''}</span>

@@ -485,3 +485,84 @@ html[data-motion=reduce] [data-workspace-view] :is(.workspace-task-pane,.folder-
  }
  .coding-app .foundation-lesson :is(.guided-coding-layout,.web-task-layout)>.workspace-task-pane[data-folded=true] {padding-top:40px}
 }
+
+.http-workspace-switcher {min-width:0;min-height:0;display:flex;flex-direction:column}
+.workspace-source-modes {display:flex;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-2);flex:none}
+.workspace-source-modes button[aria-pressed=true] {background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary-ink)}
+.http-workspace-switcher>.browser-workspace {margin:0;min-width:0}
+.http-workspace-trial {font-size:13px;margin:0 8px 8px;flex:none;color:var(--text-secondary)}
+.http-workspace-trial a {text-decoration:underline;text-underline-offset:3px}
+.copyable-code {min-width:0;max-width:100%}
+.copyable-code-tools {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);font-size:12px}
+.copyable-code-tools button {display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px}
+.copyable-code pre {max-width:100%;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.copyable-code pre code {white-space:inherit}
+@media (width > 768px) {
+ .coding-app .http-workspace-switcher>.browser-workspace {display:flex;flex-direction:column;flex:1;min-height:0}
+ .coding-app .http-workspace-switcher>.folder-project-workspace {flex:1;min-height:0}
+}
+@media (width < 640px) {
+ [data-workspace-view=code] .http-workspace-switcher .browser-workspace>.workspace-results:not([data-floating]),
+ [data-workspace-view=report] .http-workspace-switcher .browser-workspace>:not(.workspace-results,.workspace-error),
+ [data-workspace-view=report] .http-workspace-switcher>:is(.workspace-source-modes,.http-workspace-trial) {display:none}
+}
+
+/* HTTP and Boot use the same proportions as the SQL workbench. */
+.workshop-layout .workspace-source-modes {display:inline-flex;flex-wrap:wrap;gap:0;padding:2px;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--surface-muted)}
+.workshop-layout .workspace-source-modes button {min-height:40px;padding:0 9px;border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600}
+.workshop-layout .workspace-source-modes button[aria-pressed=true] {border-color:var(--border-strong);background:var(--surface);color:var(--text)}
+.workshop-layout .workspace-source-modes button:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.workshop-layout .workspace-toolbar,.workshop-layout .folder-workspace-toolbar {gap:8px}
+.workshop-layout .workspace-toolbar .workspace-status {margin:0;padding:0;font-size:12px}
+.workshop-layout .workspace-toolbar .workspace-status span:last-child:not(:first-of-type) {display:none}
+.workshop-layout .workspace-primary-actions {margin-left:auto}
+.workshop-layout .workspace-results[data-floating] {padding-bottom:30px}
+.workshop-layout .workspace-results[data-floating] .workspace-output {min-height:0}
+.workshop-layout .code-completion .text-button {justify-self:start;min-height:44px}
+@media (width > 768px) {
+ .coding-app :is(.boot-content,.web-task-layout,.guided-coding-layout).workshop-layout {
+  --task-min-size:min(320px,42%);
+  --reading-width:clamp(var(--task-min-size),var(--brief-width,42%),58%);
+ }
+ .coding-app .workshop-layout .http-workspace-switcher {flex:1;min-height:0}
+ .coding-app .workshop-layout .browser-workspace[data-unified] {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+ }
+ .coding-app .workshop-layout .browser-workspace[data-unified]>.code-editor-shell:not([open]) {flex:1 0 auto}
+ .coding-app .workshop-layout .browser-workspace[data-unified]>.code-editor-shell:not([open]) .code-editor-area {min-height:280px}
+ .coding-app .foundation-lesson .workshop-layout {grid-template-rows:minmax(0,1fr)}
+ .coding-app .workshop-layout .browser-workspace[data-unified],
+ .coding-app .workshop-layout .folder-project-workspace {
+  --dock-min-size:130px;
+  --results-dock-height:45%;
+ }
+ .coding-app .workshop-layout .browser-workspace[data-unified]>.workspace-results[data-expanded=true]:not([data-floating]) {
+  height:clamp(130px,var(--results-dock-height),60%);min-height:0;
+ }
+ .coding-app .workshop-layout .browser-workspace[data-unified]>.dock-divider {flex:none}
+ .coding-app .workshop-layout>.workspace-task-pane {padding-inline:clamp(14px,1.6vw,24px)}
+}
+@media (width < 640px) {
+ .workshop-layout[data-workspace-view=report] .browser-workspace>.workspace-results:not([data-floating]) .workspace-output {overflow:visible;max-height:none}
+}
+
+@media (width >= 1024px) {
+ .coding-app .workshop-layout .http-workspace-switcher {padding:0;margin:0}
+ .coding-app .workshop-layout .http-workspace-switcher>.browser-workspace {margin:0}
+ .coding-app .workshop-layout .workspace-primary-actions {gap:8px}
+}
+@media (1024px <= width <= 1180px) {
+ .workshop-layout .workspace-toolbar .workspace-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+.workshop-layout .practice-current .practice-file {flex-wrap:wrap;overflow-wrap:normal}
+
+@media (640px < width <= 1180px) {
+ .project-library .project-grid:not(.project-list) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .project-library .project-grid:not(.project-list) .project-card {display:block}
+ .project-library .project-grid:not(.project-list) .project-art {height:auto;min-height:0}
+}
+.project-library .artifact-heading > span:first-child {display:flex;align-items:center;gap:6px;min-width:0}
+.project-library .artifact-heading svg {flex:none}

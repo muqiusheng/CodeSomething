@@ -1,4 +1,5 @@
 import {PageSkeleton} from '../../components/shared/LoadingState';
+import {AcademyProfileCard} from '../learning/interactive/AcademyOverview';
 import {Tabs,TabsContent,TabsList,TabsTrigger} from '../../components/ui/tabs';
 import {useScopedRead} from '../../hooks/useScopedRead';
 import {learningRequest} from '../../api/learning-api';
@@ -76,7 +77,7 @@ export function LearnerProfile() {
     {school.data ? <><SchoolProgressList courses={classCourses}/><SchoolReviewRadar courses={classCourses} detail/></>
       : !school.error && <PageSkeleton variant="cards" label="正在整理课内进度…"/>}
    </TabsContent>
-   <TabsContent value="outside" className="study-section">
+   <TabsContent value="outside" className="study-section"><AcademyProfileCard/>
     <section className="card study-panel">
      <header className="section-heading"><h2>独立作品</h2><Link className="inline-action" to="/portfolio">作品档案<ArrowRight size={15} aria-hidden="true"/></Link></header>
      {works.error ? <p role="alert">{works.error} <button className="text-button" onClick={works.reload}>重试</button></p>

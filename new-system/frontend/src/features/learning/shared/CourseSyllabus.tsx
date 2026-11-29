@@ -10,22 +10,27 @@ import '../../../styles/practice-steps.css';
 
 export function ProjectLessonDirectory({courseId}:{courseId:string}){
  const selection=modulesForCourse(courseId);
- const section=useRef<HTMLElement>(null);
+ const section=useRef<HTMLDetailsElement>(null);
  const {hash}=useLocation();
  useEffect(()=>{
   if(hash!=='#project-lessons')return;
-  const frame=requestAnimationFrame(()=>section.current?.scrollIntoView({block:'start'}));
+  const frame=requestAnimationFrame(()=>{
+   const details=section.current;
+   if(!details)return;
+   details.open=true;
+   details.scrollIntoView({block:'start'});
+  });
   return ()=>cancelAnimationFrame(frame);
  },[hash]);
  if(!selection.length)return null;
  const lessons=selection.flatMap(index=>groupedLessons[index]);
  const mainCount=lessons.filter(lesson=>!lesson.elective).length;
  const practiceCount=lessons.length-mainCount;
- return <section id="project-lessons" ref={section} className="course-syllabus project-journey" aria-label="项目学习过程">
-  <h2>项目学习过程</h2>
+ return <details id="project-lessons" ref={section} className="course-syllabus project-journey">
+  <summary>按逐课细步查看</summary>
   <p>{mainCount} 节主线{practiceCount>0&&` · ${practiceCount} 节补练`} · 按课次在同一个工程里推进</p>
   <JourneyDirectory selection={selection} label="本项目课次"/>
- </section>;
+ </details>;
 }
 
 export function CourseSyllabus({courseId,route}:{courseId:string;route:(stage:string)=>string}){

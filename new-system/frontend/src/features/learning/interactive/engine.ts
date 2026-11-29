@@ -4,7 +4,9 @@ const unit = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[\p{L}\p{N}_$]+|==|!=|<=|>=|&&
 const tokens = (answer:string) => (answer.match(unit) || []).join('\u0000');
 export function gradeFill(step:Fill, values:readonly string[]) {
  const diagnostics = step.slots.map((slot,index)=>{
-  const normalize=slot.literal?(value:string)=>value.trim():tokens;
+  // The SQL skip endpoint normalizes the single completed = 0 condition.
+  const normalize=slot.compactSqlCondition?(value:string)=>value.replace(/\s+/g,'').toLowerCase():
+    slot.literal?(value:string)=>value.trim():tokens;
   const actual=normalize(values[index]||'');
   if(slot.answers.some(answer=>normalize(answer)===actual))return '';
   const misconception=Object.entries(slot.misconceptions||{}).find(([key])=>normalize(key)===actual);

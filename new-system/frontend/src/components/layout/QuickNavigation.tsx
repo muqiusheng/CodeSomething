@@ -2,11 +2,11 @@
 import {useState,useEffect,useRef} from 'react';
 import {useNavigate,useLocation} from 'react-router-dom';
 import {Command} from 'cmdk';
-import {Bookmark,Search,ArrowUpRight,BookOpen,GraduationCap,Home,Folder,Compass,RotateCcw,Trophy,Settings,UserRound,MessageSquarePlus} from 'lucide-react';
+import {Bookmark,Search,ArrowUpRight,GraduationCap,Home,Folder,Compass,RotateCcw,Trophy,Settings,UserRound,MessageSquarePlus} from 'lucide-react';
 import {Modal} from '../ui/modal';
 import {BookOpenCheck} from 'lucide-react';
 import {useOnboarding} from '../../features/onboarding/OnboardingProvider';
-const destinations=[['首页','/learn',Home,'学习 工作台 home'],['课内实验','/school',GraduationCap,'课内实战 校园 课程作业 数据库原理 school'],['复习与错题','/reviews',RotateCcw,'备考 考试 review'],['我的收藏','/bookmarks',Bookmark,'稍后再看 书签 收藏 bookmarks'],['留言板','/feedback',MessageSquarePlus,'反馈 建议 留言 管理员 feedback'],['课外项目库','/projects',Folder,'课外探索 projects'],['拓展路线','/path',Compass,'学习路径 path'],['HTTP / JSON 基础','/projects/backend-foundations',BookOpen,'http 后端入门 基础 章节'],['SQL 项目','/projects/sql-foundations',BookOpen,'mysql sql 数据库 查询'],['独立作品','/portfolio',Trophy,'portfolio'],['个人中心','/profile',UserRound,'学习画像 profile'],['设置','/settings',Settings,'settings']] as const;
+const destinations=[['首页','/learn',Home,'学习 工作台 home'],['课内实验','/school',GraduationCap,'课内实战 校园 课程作业 数据库原理 school'],['复习与错题','/reviews',RotateCcw,'备考 考试 review'],['我的收藏','/bookmarks',Bookmark,'稍后再看 书签 收藏 bookmarks'],['留言板','/feedback',MessageSquarePlus,'反馈 建议 留言 管理员 feedback'],['从零做网站','/path',Compass,'课外探索 学习路径 建站 HTTP Java SQL'],['项目库','/projects',Folder,'课外项目 实战 projects'],['独立作品','/portfolio',Trophy,'portfolio'],['个人中心','/profile',UserRound,'学习画像 profile'],['设置','/settings',Settings,'settings']] as const;
 export function QuickNavigation(){const [open,setOpen]=useState(false);const onboarding=useOnboarding();const navigate=useNavigate();const location=useLocation();const trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{function key(e:KeyboardEvent){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[data-onboarding-tour][open]')){e.preventDefault();setOpen(previous=>!previous)}}document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[]);
  useEffect(()=>setOpen(false),[location.pathname]);

@@ -20,7 +20,7 @@ export function LearningSupport({courseId,stageId}:{courseId:string;stageId:stri
  <pre tabIndex={0} role="region" aria-label="本节代码或数据示例"><code>{'浏览器：GET /api/tasks/1\nJava处理器：准备body并发送响应\n响应状态：200\nContent-Type: application/json; charset=utf-8\n正文：{"id":1,"title":"学习 HTTP","completed":false}'}</code></pre>
  <p>JSON是数据格式。id是数字，title是字符串，completed是布尔值；Java里的body变量是装着这段JSON的字符串。中文编码为UTF-8字节后再发送，所以响应长度使用bytes.length。响应头描述正文格式；状态码描述处理结果；正文承载具体数据。</p>
  <h3>预测一次</h3><p>把地址的8080改成8090，原Java程序仍只监听8080，会直接读到另一条任务吗？</p>
- <div className="primer-actions"><button className="button secondary" onClick={()=>setPrediction('不会。端口选择服务；要查其他任务，应保持端口并修改路径中的资源编号。8090没有服务时通常连接失败。')}>查看解释</button><button className="button secondary" onClick={()=>setClosed(true)}>已经理解，开始动手</button></div>
+ <div className="primer-actions"><button className="button secondary" onClick={()=>setPrediction('不会。端口选择服务；要查其他任务，应保持端口并修改路径中的资源编号。8090没有服务时通常连接失败。')}>查看解释</button><button className="button secondary" onClick={()=>setClosed(true)}>收起起步讲解</button></div>
  <p>先在IDE建最小启动文件，接着按下方小节写出响应。启动配置可暂时模仿，处理器中的路径、数据和响应由你亲手加入。后续章节会继续细讲这些内容；安装和排错按实际所需时间进行。</p>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/jdk.httpserver/com/sun/net/httpserver/HttpExchange.html" target="_blank" rel="noreferrer">JDK21请求响应文档</a>
  </>:<>
@@ -79,39 +79,6 @@ public class TaskController {
  <a href="https://spring.io/guides/gs/relational-data-access/" target="_blank" rel="noreferrer">Spring JDBC官方示例</a> <button className="text-button" onClick={()=>setClosed(true)}>收起讲解，继续当前小节</button>
  </>}{prediction&&<p className="primer-feedback" role="status">{prediction}</p>}
  </section>;
-}
-
-export function FrontendBridge(){
- return <details className="learning-primer"><summary>可选实践 用自己的页面调用当前Java接口</summary>
- <p>在当前Boot工程的src/main/resources/static中新建tasks.html，保留已有Java代码。从http://localhost:你的端口/tasks.html访问；这样页面与接口同源。JavaScript负责浏览器交互，Java负责接口和业务，它们通过HTTP传JSON。</p>
- <h3>先做一个按钮和输出位置</h3><p>HTML定义结构，button产生点击，p显示结果；事件监听函数在点击后执行。把下面内容写入tasks.html，启动已有工程后点“读取任务”。</p>
- <pre tabIndex={0} role="region" aria-label="本节代码或数据示例"><code>{`<!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><title>我的任务页面</title>
-<button id="load">读取任务</button><p id="result" role="status"></p>
-<script>
-const result = document.querySelector('#result');
-document.querySelector('#load').addEventListener('click', async () => {
-  result.textContent = '正在读取…';
-  try {
-    const response = await fetch('/api/tasks/1');
-    if (!response.ok) throw new Error('请求失败：' + response.status);
-    const task = await response.json();
-    result.textContent = task.title;
-  } catch (error) { result.textContent = error.message; }
-});
-</script></html>`}</code></pre>
- <p>await等待响应与JSON读取；返回404时fetch仍可正常返回Response，因此要检查response.ok。用textContent展示文字，避免把接口数据作为HTML执行。</p>
- <h3>再加表单与独立变化</h3><p>在已经完成新增接口后，加入form、带label的title输入和submit按钮；监听submit并event.preventDefault()，读输入值，再调用下面的请求。把响应JSON的id与title显示到页面，最后刷新列表核对。</p>
- <pre tabIndex={0} role="region" aria-label="本节代码或数据示例"><code>{`const response = await fetch('/api/tasks', {
-  method: 'POST', headers: {'Content-Type': 'application/json'},
-  body: JSON.stringify({title: titleInput.value, completed: false})
-});
-if (!response.ok) throw new Error('新增失败：' + response.status);
-const created = await response.json();`}</code></pre>
- <p>独立任务：把固定编号改成有标签的数字输入，支持读取一个存在与一个不存在的任务；加入提交期间禁用与结束后恢复按钮。打开开发者工具Network核对URL、方法、状态和JSON。若使用不同端口，先识别跨域错误，再按自己接口所需的来源和方法配置CORS；本练习优先同源。</p>
- <p>页面联调验收：读取、创建、失败提示均可演示。部署验收另做：停止并重启后页面和接口可访问，数据保留；按日志定位失败。Vue之前先完成HTML、事件、对象、JSON与异步请求练习，再核对所用Vue/Vite版本与锁文件。</p>
- <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" rel="noreferrer">MDN Fetch教程</a>
- </details>;
 }
 
 export function TransferPractice({courseId,stageId}:{courseId:string;stageId:string}){

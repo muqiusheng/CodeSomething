@@ -43,7 +43,7 @@ export const placement=[javaCheck,httpCheck,sqlCheck] satisfies Step[];
 const jsonBug:Bug={
  kind:'bug',id:'json-type',title:'为什么未完成的任务被划掉？',tag:'JSON 布尔类型',
  prompt:'定位类型错误，再修正文档中的 completed。',
- symptom:'HTTP 200 · 任务卡被划掉。前端记录：typeof task.completed === "string"。',
+ symptom:'请求成功，但任务被划掉了：网页收到的是带引号的文字 "false"，而不是表示未完成的 false。',
  code:jsonCode,line:4,guidance:'响应能解析，重点看 completed 的值。字段名和字符串继续保留引号。',
  choices:choices(['boolean','把 "false" 改成 false'],['rename','把 completed 改名为 done','前端按 completed 读取，改名会丢失约定。'],['numeric','把 "false" 改成 0','JSON 契约要求 boolean。0 是合法数字，但类型不符。']),
  answer:'boolean',corrected:'  "completed": false',result:'HTTP 200 · 前端读取到 false，任务卡保持未完成',
@@ -223,7 +223,7 @@ export const modules:Module[]=[
  {id:'http',title:'HTTP 与 JSON 实战前哨',description:'跟着一条请求往返，把路径判断、状态码与任务 JSON 接起来。',bridge:httpBridge,bridgeTitle:'Java 任务接口工作台',
   challenge:[requestCheck,{...httpCheck,id:'skip-http-json'},mediaCheck]},
  {id:'sql',title:'SQL 数据思维预演',description:'用同一张 tasks 表看见筛选、排序、分页和更新范围。',bridge:sqlBridge,bridgeTitle:'任务数据实验室',
-  challenge:[{...sqlCheck,id:'skip-sql-where'},sortCheck,{...(lessons[3].steps[3] as Bug),id:'skip-sql-update'}]}
+  challenge:[{...sqlCheck,id:'skip-sql-where',slots:sqlCheck.slots.map(slot=>({...slot,compactSqlCondition:true}))},sortCheck,{...(lessons[3].steps[3] as Bug),id:'skip-sql-update'}]}
 ];
 
 export const academyPath='/learn/foundations';

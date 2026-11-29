@@ -11,3 +11,10 @@
 
 /* Compact chapter navigation keeps the current task beside its code. */
 .sql-chapter-select{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-3) 0}.sql-chapter-select select{max-width:100%;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-3)}.sql-environment-details{margin:0 0 var(--space-3)}.sql-environment-details>summary{min-height:44px;align-content:center}.sql-page .code-completion{margin:var(--space-3) 0 var(--space-6)}.sql-page .sql-task>details{margin:var(--space-2) 0}.sql-page .sql-editor-heading{margin-top:var(--space-4)}#sql-current-code{scroll-margin-top:90px}
+
+.sql-source-modes { padding:2px; background:var(--surface-muted); gap:2px; }
+.sql-source-modes button { padding:0 10px; min-height:40px; color:var(--text); font-size:13px; }
+.sql-source-modes button.active { border-color:var(--border-strong); font-weight:600; }
+.sql-code-pane > .sql-environment { flex:none; gap:8px; margin:0; padding:10px 12px; border-color:var(--primary-border); }
+.sql-code-pane > .sql-environment .sql-actions { flex-shrink:1; }
+.sql-code-pane > .sql-upload { align-self:flex-start; }

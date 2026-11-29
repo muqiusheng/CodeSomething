@@ -9,7 +9,9 @@ export function WorkspaceDivider({dock = false}: {dock?: boolean}) {
  function limits(parent: HTMLElement) {
   const size = dock ? parent.clientHeight : parent.clientWidth;
   const style = getComputedStyle(parent);
-  const min = parseFloat(style.getPropertyValue(dock ? '--dock-min-size' : '--task-min-size'));
+  const min = parseFloat(style.getPropertyValue(dock ? '--dock-min-size' : '--task-min-size')) || 120;
+  const unified=parent.matches('[data-unified], .workshop-layout');
+  if(unified&&!dock)return {min,max:Math.max(min,size*.58)};
   return {min, max: Math.max(min, dock ? size * .6 : Math.max(size * .32, size - 688))};
  }
  function current(element: HTMLDivElement) {

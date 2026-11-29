@@ -2,6 +2,7 @@ import {useId,useLayoutEffect,useRef,useState,type KeyboardEvent,type PointerEve
 import {ArrowUpRight,GripHorizontal,Minimize2} from 'lucide-react';
 
 type Props={
+ expandLabel?:string;
  open:boolean;
  onOpenChange:(open:boolean)=>void;
  status:string;
@@ -15,7 +16,7 @@ type Props={
 
 const keyboardOffsets=new Map([['ArrowLeft',[-24,0]],['ArrowRight',[24,0]],['ArrowUp',[0,-24]],['ArrowDown',[0,24]]]);
 
-export function WorkspaceResults({open,onOpenChange,status,output,dock,reportVisible,onFloatChange,divider,children}:Props){
+export function WorkspaceResults({open,onOpenChange,status,output,dock,reportVisible,onFloatChange,divider,children,expandLabel}:Props){
  const id=useId();
  const [floating,setFloating]=useState(false);
  const panel=useRef<HTMLElement>(null);
@@ -105,7 +106,7 @@ export function WorkspaceResults({open,onOpenChange,status,output,dock,reportVis
       {reportVisible&&<span className="workspace-results-mobile-title">运行结果</span>}</>}
     <button ref={modeButton} type="button" className="btn btn-ghost workspace-results-mode"
      aria-label={floating?'还原运行结果':'放大运行结果'} title={floating?'还原运行结果':'放大运行结果'} onClick={toggleMode}>
-     {floating?<Minimize2 size={15} aria-hidden="true"/>:<ArrowUpRight size={15} aria-hidden="true"/>}{floating?'还原':'放大'}
+     {floating?<Minimize2 size={15} aria-hidden="true"/>:<ArrowUpRight size={15} aria-hidden="true"/>}{floating?'还原':expandLabel||'放大'}
     </button>
    </header>
    <div ref={output} id={id} className="workspace-output" role="region" aria-label="本次运行结果"

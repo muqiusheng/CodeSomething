@@ -1,3 +1,4 @@
+import {ChapterGuidance} from '../shared/ChapterGuidance';
 import {LearningSupport} from '../shared/LearningSupport';
 import {CourseResources} from '../shared/CourseResources';
 import {useState} from 'react';
@@ -9,6 +10,7 @@ import {JsonExplorer} from './JsonExplorer';
 export function ChapterTeaching({chapter,onPractice}:{chapter:Chapter;onPractice:()=>void}){
  const [title,setTitle]=useState('学习 HTTP');const [completed,setCompleted]=useState(false);
  return <div className="chapter-teaching"><LearningSupport key={chapter.stageId} courseId="http-json-basics" stageId={chapter.stageId}/><div className="chapter-goal"><Lightbulb size={19} aria-hidden="true"/><div><span>本章目标</span><p>{chapter.goal}</p></div></div>
+ <ChapterGuidance key={chapter.stageId+'-guide'} stage={chapter.stageId} section="lesson"/>
  {chapter.concepts.map((concept,index)=><section className="concept-block" key={concept.title}><div className="concept-heading"><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h2>{concept.title}</h2></div><div className="concept-content"><p>{concept.body}</p>{concept.items&&<ul className="concept-facts">{concept.items.map(item=><li key={item}><span aria-hidden="true"/><span>{item}</span></li>)}</ul>}{concept.example&&<pre className="concept-code"><code>{concept.example}</code></pre>}{concept.caption&&<p className="concept-caption">{concept.caption.replace("隔离运行器仍待接入。","功能结果请以本次检查报告为准。")}</p>}</div></section>)}
  {chapter.interactive==='json'?<section className="chapter-playground"><h2>动手改一份数据</h2><p>点选字段查看解释，再修改标题与完成状态。</p><JsonExplorer title={title} completed={completed} onChange={(nextTitle,nextCompleted)=>{setTitle(nextTitle);setCompleted(nextCompleted)}}/></section>:chapter.interactive&&<HttpAnatomy kind={chapter.interactive}/>}
  <CourseResources courseId="http-json-basics" stageId={chapter.stageId}/>
