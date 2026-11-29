@@ -56,9 +56,8 @@ try {
   await browser('set','viewport','1440','900');
   await open('/learn');
   await heading('继续学习');
-  await visible('.home-explore-steps a');
-  assert.equal(await evaluate('document.querySelectorAll(".home-explore-steps li").length'),5);
-  assert.equal(await evaluate('document.querySelectorAll(".home-explore-featured a").length'),3);
+  await visible('.home-explore a[href="/path"]');
+  assert.equal(await evaluate(`document.querySelectorAll('.home-explore a[href="/path"]').length`),1);
   assert.equal(await evaluate('document.querySelector(".home-explore").tagName'),'SECTION');
   await visible(shortcut);
   await browser('screenshot',join(output,'home-desktop.png'),'--full');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
@@ -12,10 +12,7 @@ const evidence=join(system,'docs/acceptance/experience-refinement');
 const temporaryRoot=resolve(tmpdir());
 const scratch=await mkdtemp(join(temporaryRoot,'maqibu-experience-'));
 const javaHome=process.env.CS_JAVA_HOME||'C:/Program Files (x86)/jdk/jdk21';
-const pom=await readFile(join(system,'backend/pom.xml'),'utf8');
-const backendVersion=pom.match(/<artifactId>codesomething-backend<\/artifactId>\s*<version>([^<]+)<\/version>/)?.[1];
-assert.ok(backendVersion,'无法读取后端版本');
-const jar=process.env.CS_EXPERIENCE_JAR||join(system,'backend/target/codesomething-backend-'+backendVersion+'.jar');
+const jar=process.env.CS_EXPERIENCE_JAR||join(system,'backend/target/codesomething-backend-0.12.0.jar');
 const puppeteer=createRequire(import.meta.url)(process.env.CS_PUPPETEER_CORE||
  'D:/Document/codex/杂项/skill-workbench/video-browser-runtime/node_modules/hyperframes/node_modules/puppeteer-core');
 const backend='http://127.0.0.1:5688';

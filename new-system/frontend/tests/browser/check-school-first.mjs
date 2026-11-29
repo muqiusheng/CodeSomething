@@ -110,7 +110,7 @@ try {
   await open('/projects/sql-foundations');
   await wait('!!document.querySelector("#main h1")');
   await open('/path');
-  await text('课外拓展路线');
+  await text('从零做网站');
   await open('/');
   await text('做好考前复习');
   assert.equal(await evaluate('document.querySelector("meta[property^=og][property$=title]").content'), '码起步 · 课内实验与考前复习');
