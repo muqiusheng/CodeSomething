@@ -285,3 +285,17 @@ R4.1构建余项：Gradle9.2.1官方SHA-256/Wrapper生成/项目配置/本机SDK
 2026-11-26 公网网关停站冷却页完成本地验收。网关测试 8/8 通过；1440×900、390×844 各验证浅深主题，含倒计时归零手动进入、零额外 HTTP 请求、降温和 16 道热身题。截图见 new-system/docs/acceptance/gateway-cooldown，Cloudflare 待确认后发布。
 
 2026-11-26 前端 0.37.0、后端 0.11.0、V28.1 已上线，功能提交 b5d0069。公网学员、留言与导览、SQL 10/10、远程 Java 唯一通过结果、31 个公网资源核对通过。上海同批备份已隔离恢复，详见 docs/实施追踪.md 本次发布记录。
+
+2026-11-28 基础闯关学院完成本地验收。四课六题型、定位与跳级、课外入口及旧草稿确认恢复已接通。前端 68 项、后端专项 30 项、生产构建和真实 Chromium 流程通过。记录见 new-system/docs/acceptance/interactive-foundations/README.md。
+
+2026-11-28 基础闯关学院界面精修。旧草稿恢复、定位微测、六题型、吸底栏与拓展前哨完成本地验收。73 项前端单测、30 项后端专项、生产构建和真实 Chromium 全流程通过。实测数值和截图见 new-system/docs/acceptance/interactive-foundations/README.md。
+
+2026-11-28 课外探索第 1 批本地验收完成。「从零做网站」成为主入口，交付待办网站透视镜、五站成长地图、6 项真实能力状态及账号续学。7 个项目目录直达，旧微练地址可用。前端 76 项及生产构建、后端 3 项专项、两种尺寸 8 组 Chromium 验证通过。证据见 new-system/docs/acceptance/website-path/README.md。
+
+2026-11-28 课外探索第 2 批前端 0.39.0 完成本地验收。HTTP 默认网页写、IDEA 双向切换和同文件续写，新增由真实 HTTP/Boot 响应驱动的迷你网页，12 章补厚与 7 处可选互动。前端 79 项及构建通过，后端专项 62 项通过、5 项按条件跳过。Chromium 检查 1440×900、1024×768、390×844 浅深模式，真实运行 HTTP 和 Boot，证据见 new-system/docs/acceptance/coding-workspace/README.md。待发布。
+
+2026-11-28 第 2 批精修，前端 0.39.1。HTTP/Boot 统一编辑模式、42:58 与 55:45 工作区、内嵌真实结果、820px 微演练和 12 章逐行讲义。本地前端 79 项及构建通过，后端专项 51 通过、1 跳过。证据见 new-system/docs/acceptance/coding-workspace-refinement/README.md。待发布。
+
+2026-11-28 第 3 批收官，前端 0.40.0 通过本地验收。项目 A 六关双模式工作区、逐行拆解、三套微演练、真实报告预览及装上真网页工坊完成。真实 Spring Boot + MySQL 验证浏览器 CRUD、筛选分页、重启持久和 400/404。能力墙显示平台记录及按账号的浏览器自查。前端 82 项和构建通过，后端两组 51 项与 46 项通过，4 项 Docker 策略测试按条件跳过。三尺寸浅深色、真网页响应和验收截图见 new-system/docs/acceptance/task-website/README.md。待发布。
+
+2026-11-29 前端 0.40.1 真实体验精修完成本地验收。980×900、1440×900、390×844 四站代码区均至少 280px，12 组预览零续学写入、无 409。SQL 默认直接写、教学环境启动露出，修正微演练、项目 A 查询教学、目录导航、透视镜和工坊。前端 82 项及构建通过，后端专项 28 通过、3 按环境开关跳过。验收见 new-system/docs/acceptance/experience-refinement/README.md。待发布。
