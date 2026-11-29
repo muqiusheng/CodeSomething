@@ -33,4 +33,19 @@
 - 主站前端切至 `codesomething-instabox-edge:0.40.1-b1b7990`。通过源站健康、应用 HTML 和静态资源检查。现场测试学员登录成功，四站进度与正式续学可读。新 `app.html` 的 SHA-256 为 `afc1414ad64d6f0f071149e37f3f0799e2cd38d51ed28abb7167f162176a6f15`。
 - 首次切换时备份脚本因 Windows 换行符退出，主站自动恢复 0.37.0 并通过健康检查。将备份脚本转换为 LF 后重新切换，源站再次通过验证。
 - 上海确认 `release-0401-110-20261129` 与快照 `codesomething-20261129T051832.390718Z.tar.gz` 同批。加密包 SHA-256 为 `2af584fa276c04757830a5c6e33d3728270139ab0d3240b71c89b6a0e5b1f3f3`。快照 SHA-256 为 `fb983c4a89732abce1a8f699593da9cfe89485a1cbb9fba8037f0fd742c42a82`。17 份 SQLite 文件通过完整性和外键检查，6 份 MySQL 文件随在线检查点归档。
-- 发布期间公网按既定休息时段返回 503，附带 `Cache-Control: no-store`。源站已验收，开放时段公网复验另行记录。
+- 发布期间公网按既定休息时段返回 503，附带 `Cache-Control: no-store`。源站已验收，开放时段的实测结果见下方。
+
+## 14:00 开放后公网复验
+
+2026年11月29日北京时间 14:07:08–14:07:27，使用 Chromium 154.0.8037.57、980×900 视口和现有专用测试学员。通过 Cloudflare 公网域名登录，从首页进入「从零做网站」，按第 1–4 站的项目入口进入工作台，通过章目录打开后续预览。第 4 站也打开了「装上真网页」。
+
+| 站点 | 网页代码区高度 | 后续预览 | 续学写入 PUT | 409 | 截图 |
+| --- | ---: | --- | ---: | ---: | --- |
+| HTTP | 280px | `transfer` | 0 | 0 | [工作台](public-20261129/public-station-1-workbench-980.png) · [预览](public-20261129/public-station-1-preview-980.png) |
+| SQL | 284px | `sql-read` | 0 | 0 | [工作台](public-20261129/public-station-2-workbench-980.png) · [预览](public-20261129/public-station-2-preview-980.png) |
+| Spring Boot | 280px | `boot-http` | 0 | 0 | [工作台](public-20261129/public-station-3-workbench-980.png) · [预览](public-20261129/public-station-3-preview-980.png) |
+| 项目 A | 280px | `a-create` | 0 | 0 | [工作台](public-20261129/public-station-4-workbench-980.png) · [预览](public-20261129/public-station-4-preview-980.png) |
+
+四站侧栏默认收起。HTTP、Boot 和项目 A 的任务栏实测为 365px，SQL 为 372px。切换 Java 工作台的结果栏后，代码区仍至少有 280px。预览中切换课程页签，四站均持续显示预览提示，正式续学章节和修订号与进入预览前一致。全程未观察到 409。登录前的会话探测收到一次预期的 401，随后登录成功。
+
+[学员首页](public-20261129/public-home-980.png) · [从零做网站](public-20261129/public-path-980.png) · [装上真网页](public-20261129/public-station-4-website-980.png) · [测量和网络摘要](public-20261129/public-results.json)

@@ -1,0 +1,101 @@
+{
+  "width": 980,
+  "height": 900,
+  "startedAt": "2026-11-29T06:07:08.823Z",
+  "site": "https://try.maqibu.online",
+  "stations": [
+    {
+      "station": 1,
+      "name": "HTTP",
+      "workbench": {
+        "editorHeight": 280,
+        "taskWidth": 365,
+        "pageWidth": 980,
+        "sidebarExpanded": "false",
+        "editorHeightAfterToggle": 439,
+        "path": "/learn/http-json/1.1/workspace"
+      },
+      "preview": {
+        "path": "/learn/http-json/1.1/transfer",
+        "requiredStage": "run-server",
+        "formalRevisionUnchanged": true,
+        "sessionPuts": 0,
+        "conflicts": 0,
+        "observedApiRequests": 4
+      }
+    },
+    {
+      "station": 2,
+      "name": "SQL",
+      "workbench": {
+        "editorHeight": 284,
+        "taskWidth": 372,
+        "pageWidth": 970,
+        "sidebarExpanded": "false",
+        "path": "/learn/sql/1.0/db-connect"
+      },
+      "preview": {
+        "path": "/learn/sql/1.0/sql-read",
+        "requiredStage": "db-connect",
+        "formalRevisionUnchanged": true,
+        "sessionPuts": 0,
+        "conflicts": 0,
+        "observedApiRequests": 3
+      }
+    },
+    {
+      "station": 3,
+      "name": "Spring Boot",
+      "workbench": {
+        "editorHeight": 280,
+        "taskWidth": 365,
+        "pageWidth": 980,
+        "sidebarExpanded": "false",
+        "editorHeightAfterToggle": 449,
+        "path": "/learn/boot-foundations/1.0/boot-start"
+      },
+      "preview": {
+        "path": "/learn/boot-foundations/1.0/boot-http",
+        "requiredStage": "boot-start",
+        "formalRevisionUnchanged": true,
+        "sessionPuts": 0,
+        "conflicts": 0,
+        "observedApiRequests": 4
+      }
+    },
+    {
+      "station": 4,
+      "name": "项目 A",
+      "workbench": {
+        "editorHeight": 280,
+        "taskWidth": 365,
+        "pageWidth": 980,
+        "sidebarExpanded": "false",
+        "editorHeightAfterToggle": 378,
+        "path": "/learn/task-manager/1.0/a-read"
+      },
+      "preview": {
+        "path": "/learn/task-manager/1.0/a-create",
+        "requiredStage": "a-read",
+        "formalRevisionUnchanged": true,
+        "sessionPuts": 0,
+        "conflicts": 0,
+        "observedApiRequests": 5
+      }
+    }
+  ],
+  "browser": "Chrome/154.0.8037.57",
+  "cloudflareHealth": 200,
+  "cloudflare": true,
+  "testLearnerSignedIn": true,
+  "allConflicts": 0,
+  "complete": true,
+  "finishedAt": "2026-11-29T06:07:27.951Z",
+  "httpErrors": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    }
+  ]
+}
