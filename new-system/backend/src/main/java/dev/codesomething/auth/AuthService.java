@@ -4,6 +4,7 @@ import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.*;
 import com.nimbusds.jwt.*;
 import dev.codesomething.api.ApiException;
+import dev.codesomething.media.MediaService;
 import dev.codesomething.storage.LearningDataSource;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
@@ -29,7 +30,8 @@ public class AuthService {
     private static final String ISSUER = "codesomething";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public record User(String userId, String username, String email, String role, boolean passwordChangeRequired, boolean emailVerified) {
+    public record User(String userId, String username, String email, String role, boolean passwordChangeRequired,
+                       boolean emailVerified, String avatarUrl) {
         public boolean admin() { return ADMIN.equals(role); }
     }
     record Account(User user, String hash, String status, int failures, long lockedUntil) {}
@@ -38,6 +40,7 @@ public class AuthService {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
+    private final MediaService media;
     private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder(12);
     private final byte[] signingKey;
     private final String dummyHash;
@@ -64,10 +67,11 @@ public class AuthService {
                        @Value("${cs.runner.mode}") String runnerMode,
                        @Value("${cs.auth.initial-password}") String initialPassword,
                        @Value("${cs.auth.jwt-secret}") String secret,
-                       VerificationMail mail, @Value("${cs.trial.quota-default}") int defaultQuota) {
+                       VerificationMail mail, @Value("${cs.trial.quota-default}") int defaultQuota, MediaService media) {
         jdbc = new JdbcTemplate(storage.primary());
         transactions = new TransactionTemplate(new JdbcTransactionManager(storage.primary()));
         this.mail = mail;
+        this.media = media;
         if (!publicMode) {
             if (jdbc.queryForObject("SELECT count(*) FROM users", Integer.class) != 0)
                 throw new IllegalStateException("This database requires CS_PUBLIC=true");
@@ -111,24 +115,50 @@ public class AuthService {
     }
 
     Account account(String field, String value) {
+        return accounts(field, value).stream().findFirst().orElse(null);
+    }
+
+    private List<Account> accounts(String field, String value) {
         String query = switch (field) {
             case "id" -> "SELECT * FROM users WHERE id=? AND deleted_at IS NULL";
             case "username" -> "SELECT * FROM users WHERE username=? AND deleted_at IS NULL";
+            case "email" -> """
+                SELECT * FROM users WHERE email COLLATE NOCASE=? AND deleted_at IS NULL
+                ORDER BY email_verified_at IS NOT NULL DESC LIMIT 2
+                """;
             default -> throw new IllegalArgumentException("Invalid account lookup");
         };
         return jdbc.query(query, (r, i) -> new Account(
-            new User(r.getString("id"), r.getString("username"), r.getString("email"), r.getString("role"),
-                r.getInt("password_change_required") != 0, r.getString("email_verified_at") != null),
+            readUser(r),
             r.getString("password_hash"), r.getString("status"), r.getInt("failed_logins"), r.getLong("locked_until")),
-            value).stream().findFirst().orElse(null);
+            value);
     }
 
-    synchronized Session login(String username, String password, String ip) {
-        if (username == null || username.length() > 32 || password == null || password.getBytes(StandardCharsets.UTF_8).length > 72)
+    private static User readUser(java.sql.ResultSet row) throws java.sql.SQLException {
+        return new User(row.getString("id"), row.getString("username"), row.getString("email"), row.getString("role"),
+            row.getInt("password_change_required") != 0, row.getString("email_verified_at") != null,
+            MediaService.url(row.getString("avatar_asset_id")));
+    }
+
+    private Account loginAccount(String identifier) {
+        if (identifier.indexOf('@') < 0) return account("username", identifier);
+
+        var matches = accounts("email", identifier);
+        if (matches.isEmpty()) return null;
+        Account first = matches.getFirst();
+        if (matches.size() == 1 || (first.user().emailVerified() && !matches.get(1).user().emailVerified())) return first;
+        throw new ApiException(HttpStatus.CONFLICT, "AMBIGUOUS_EMAIL",
+            "该邮箱关联了多个历史账号，无法确定唯一已验证账号。请先使用用户名登录并在设置中完成邮箱验证。", Map.of());
+    }
+
+    synchronized Session login(String rawIdentifier, String password, String ip) {
+        String identifier = rawIdentifier == null ? "" : rawIdentifier.strip();
+        if (identifier.isEmpty() || identifier.length() > 254 || password == null || password.getBytes(StandardCharsets.UTF_8).length > 72)
             throw unauthorized();
-        Account account = account("username", username.strip());
-        boolean matches = passwords.matches(password, account == null ? dummyHash : account.hash());
-        if (account == null || !"active".equals(account.status())) throw unauthorized();
+        Account account = loginAccount(identifier);
+        boolean active = account != null && "active".equals(account.status());
+        boolean matches = passwords.matches(password, active ? account.hash() : dummyHash);
+        if (!active) throw unauthorized();
         if (account.lockedUntil() > now()) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "ACCOUNT_LOCKED", "登录次数过多，请在15分钟后重试。", Map.of());
         if (!matches) {
             int failures = account.lockedUntil() == 0 ? account.failures() + 1 : 1;
@@ -141,7 +171,11 @@ public class AuthService {
     }
 
     public Quota quota() {
-        return jdbc.queryForObject("""
+        return quota(jdbc);
+    }
+
+    public Quota quota(JdbcTemplate database) {
+        return database.queryForObject("""
             SELECT coalesce((SELECT quota FROM registration_settings WHERE singleton=1),0) AS quota,
                    count(*) AS used FROM users WHERE role='ROLE_STUDENT' AND deleted_at IS NULL
             """,(r,i)-> {
@@ -177,9 +211,8 @@ public class AuthService {
         }));
     }
 
-    Session register(String username, String password, String raw, String code) {
-        if (username == null || !username.matches("[a-zA-Z0-9_-]{3,32}"))
-            throw ApiException.invalid("username","用户名须为3至32位字母、数字、下划线或连字符。");
+    Session register(String rawUsername, String password, String raw, String code) {
+        String username = registrationUsername(rawUsername);
         String email = EmailCodes.address(raw);
         validatePassword(password);
         String hash = passwords.encode(password);
@@ -193,11 +226,27 @@ public class AuthService {
                 INSERT INTO users(id,username,email,password_hash,role,status,created_at,updated_at,email_verified_at)
                 VALUES(?,?,?,?,?,'active',?,?,?)
                 """,id,username,email,hash,STUDENT,created,created,created);
-            return issue(new User(id,username,email,STUDENT,false,true));
+            return issue(new User(id,username,email,STUDENT,false,true,null));
         });
         // Failed guesses must commit their attempt counter before reporting the error.
         if (result == null) throw EmailCodes.invalid();
         return result;
+    }
+
+    private static String registrationUsername(String raw) {
+        String username = raw == null ? "" : raw.strip();
+        int length = username.codePointCount(0, username.length());
+        if (length < 2 || length > 32 || username.codePoints().anyMatch(AuthService::disallowedUsernameCharacter))
+            throw ApiException.invalid("username", "用户名须为2至32个字符，支持中英文、数字及常见可见符号，不能包含@、空格或其他不可见字符。");
+        return username;
+    }
+
+    private static boolean disallowedUsernameCharacter(int character) {
+        if (character == '@' || Character.isWhitespace(character) || Character.isSpaceChar(character)) return true;
+        return switch (Character.getType(character)) {
+            case Character.CONTROL, Character.FORMAT, Character.SURROGATE, Character.PRIVATE_USE, Character.UNASSIGNED -> true;
+            default -> false;
+        };
     }
 
     private User resetTarget(String email) {
@@ -435,12 +484,13 @@ public class AuthService {
                 throw accountManagementDenied("仅管理员可以删除账号。");
             requireManageableAccount(current.user(), id);
             String deletedAt = Instant.now().toString();
+            deleteAvatar(id, avatarId(id));
             jdbc.update("DELETE FROM email_send_requests WHERE purpose='register' AND email=(SELECT email FROM users WHERE id=?)",id);
             jdbc.update("""
                 UPDATE users SET username='deleted:' || id,email=NULL,email_verified_at=NULL,password_hash='',status='disabled',
-                    last_seen_at=NULL,password_change_required=0,deleted_at=?,updated_at=?
+                    last_seen_at=NULL,password_change_required=0,avatar_asset_id=NULL,avatar_updated_at=?,deleted_at=?,updated_at=?
                 WHERE id=?
-                """, deletedAt, deletedAt, id);
+                """, deletedAt, deletedAt, deletedAt, id);
             jdbc.update("UPDATE email_codes SET consumed=1 WHERE user_id=?",id);
             jdbc.update("DELETE FROM user_tokens WHERE user_id=?", id);
             jdbc.update("DELETE FROM user_activity_hourly WHERE user_id=?", id);
@@ -448,6 +498,25 @@ public class AuthService {
             audit(actor.userId(), "user_deleted", "user", id, "", ip);
             stopLearningJobs.run();
         });
+    }
+
+    User updateAvatar(String id, MediaService.Image image) {
+        return transactions.execute(status -> {
+            String previous = avatarId(id);
+            String replacement = image == null ? null : media.save("avatar", id, image).id();
+            if (jdbc.update("UPDATE users SET avatar_asset_id=?,avatar_updated_at=? WHERE id=? AND status='active' AND deleted_at IS NULL",
+                replacement, Instant.now().toString(), id) != 1) throw unauthorized();
+            deleteAvatar(id, previous);
+            return requireAccount(id);
+        });
+    }
+
+    private String avatarId(String id) {
+        return jdbc.queryForObject("SELECT avatar_asset_id FROM users WHERE id=?", String.class, id);
+    }
+
+    private void deleteAvatar(String owner, String asset) {
+        if (asset != null) jdbc.update("DELETE FROM media_assets WHERE id=? AND kind='avatar' AND owner_id=?", asset, owner);
     }
 
     private void requireManageableAccount(User actor, String id) {
@@ -520,8 +589,7 @@ public class AuthService {
         return jdbc.query("""
             SELECT u.* FROM user_tokens t JOIN users u ON t.user_id=u.id
             WHERE t.id=? AND u.id=? AND t.revoked=0 AND t.expires_at>? AND u.status='active'
-            """, (r, i) -> new Principal(new User(r.getString("id"), r.getString("username"), r.getString("email"),
-                r.getString("role"), r.getInt("password_change_required") != 0, r.getString("email_verified_at") != null), session), session, id, now())
+            """, (r, i) -> new Principal(readUser(r), session), session, id, now())
             .stream().findFirst().orElseThrow(AuthService::unauthorized);
     }
 

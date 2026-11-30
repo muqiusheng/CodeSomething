@@ -22,7 +22,10 @@ class PublicAccessFilter extends OncePerRequestFilter {
     static final String PRINCIPAL = PublicAccessFilter.class.getName() + ".principal";
     private static final String AUTH_ROOT = "/api/v1/auth";
     private static final String AUTH = AUTH_ROOT + "/";
+    private static final String AVATAR = AUTH + "avatar";
     private static final String ADMIN = "/api/v1/admin";
+    private static final String MEDIA = "/api/v1/media";
+    private static final Pattern PUBLIC_MEDIA = Pattern.compile(MEDIA + "/[0-9a-f-]{36}");
     private static final String WORKSPACE_HEADER = "X-CS-Workspace-Authorization";
     private static final Pattern PRIVATE_JAVA = Pattern.compile(
         "/api/v1/internal/java-judge/(?:claim|[0-9a-f-]{36}/result)");
@@ -43,6 +46,7 @@ class PublicAccessFilter extends OncePerRequestFilter {
     private final SlidingWindow environments = new SlidingWindow(20, Duration.ofMinutes(1));
     private final SlidingWindow blockedAudit = new SlidingWindow(5, Duration.ofMinutes(1));
     private final SlidingWindow feedbackPosts = new SlidingWindow(10, Duration.ofMinutes(10));
+    private final SlidingWindow avatarUploads = new SlidingWindow(10, Duration.ofMinutes(10));
     private final JsonMapper json = JsonMapper.builder().build();
 
     PublicAccessFilter(AuthService auth, ExamCatalog exams, @Value("${cs.public}") boolean enabled, @Value("${cs.runner.mode}") String runnerMode,
@@ -57,7 +61,9 @@ class PublicAccessFilter extends OncePerRequestFilter {
     @Override protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws ServletException, IOException {
         String path = request.getRequestURI();
-        if (!enabled && !dockerOnly) {
+        boolean disabledAvatar = !enabled && (path.equals(AVATAR) || path.equals(AVATAR + "/"))
+            && Set.of("POST", "DELETE").contains(request.getMethod());
+        if (!enabled && !dockerOnly && !under(path, MEDIA) && !disabledAvatar) {
             chain.doFilter(request, response);
             return;
         }
@@ -67,6 +73,18 @@ class PublicAccessFilter extends OncePerRequestFilter {
             return;
         }
         try {
+            if (disabledAvatar) throw AuthController.authDisabled();
+            if (under(path, MEDIA)) {
+                response.setHeader("Cache-Control", "no-store");
+                if (!Set.of("GET", "HEAD").contains(request.getMethod())) {
+                    response.setHeader("Allow", "GET, HEAD");
+                    throw new ApiException(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "此接口只提供图片读取。", Map.of());
+                }
+                if (!PUBLIC_MEDIA.matcher(path).matches())
+                    throw new ApiException(HttpStatus.NOT_FOUND, "MEDIA_NOT_FOUND", "图片不存在。", Map.of());
+                chain.doFilter(request, response);
+                return;
+            }
             if (!path.matches("/api(/[A-Za-z0-9_.-]+)+/?") || Arrays.stream(path.split("/")).anyMatch(Set.of(".", "..")::contains))
                 throw ApiException.invalid("path", "接口路径无效。");
             if (path.endsWith("/")) path = path.substring(0, path.length() - 1);
@@ -119,6 +137,7 @@ class PublicAccessFilter extends OncePerRequestFilter {
             }
             String id = principal.user().userId();
             if (post && path.equals("/api/v1/feedback")) limit(feedbackPosts, id);
+            if (post && path.equals(AVATAR)) limit(avatarUploads, id);
             if ((post && path.startsWith("/api/v1/sql/environment/")) ||
                 path.matches("/api/school/courses/[^/]+/(databases|schema|labs/[^/]+/(?:reset|questions/[^/]+/(?:tables|debug)))")
                 || post && path.matches("/api/school/courses/[^/]+/exams/.+/debug")) limit(environments,id);
@@ -149,8 +168,9 @@ class PublicAccessFilter extends OncePerRequestFilter {
             if (response.isCommitted()) throw error;
             response.setStatus(error.status.value());
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write(json.writeValueAsString(new ApiErrors.ErrorBody(error.code, error.getMessage(),
-                error.details, error.status == HttpStatus.TOO_MANY_REQUESTS, (String) request.getAttribute("requestId"))));
+            if (!"HEAD".equals(request.getMethod()))
+                response.getWriter().write(json.writeValueAsString(new ApiErrors.ErrorBody(error.code, error.getMessage(),
+                    error.details, error.status == HttpStatus.TOO_MANY_REQUESTS, (String) request.getAttribute("requestId"))));
         }
     }
 

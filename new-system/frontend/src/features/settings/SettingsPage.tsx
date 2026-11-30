@@ -12,6 +12,7 @@ import {ThemeSettings} from '../../components/shared/ThemeControls';
 import '../../styles/settings.css';
 
 import {EmailCodeFields} from '../auth/EmailCodeFields';
+import {AvatarManagerCard} from '../auth/AvatarManagerCard';
 import {useAuth} from '../auth/AuthContext';
 import {verifyEmail} from '../../api/auth-api';
 
@@ -76,6 +77,7 @@ export function SettingsPage() {
 
   return <div className="page narrow">
     <Link className="back-link" to="/profile">← 个人中心</Link><div className="page-title"><h1>设置</h1></div>
+    <AvatarManagerCard variant="learner"/>
     <AccountSecurity/>
     <div id="appearance" tabIndex={-1} className="settings-section-anchor"><ThemeSettings/></div>
     <section id="learning" tabIndex={-1} className="profile-panel settings-section-anchor">

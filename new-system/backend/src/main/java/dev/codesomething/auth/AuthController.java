@@ -1,29 +1,39 @@
 package dev.codesomething.auth;
 
 import dev.codesomething.api.ApiException;
+import dev.codesomething.media.MediaService;
 import jakarta.servlet.http.*;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     private static final String COOKIE = "__Secure-cs-refresh";
     private final AuthService auth;
+    private final MediaService media;
     private final boolean enabled;
-    AuthController(AuthService auth, @Value("${cs.public}") boolean enabled) {
+    AuthController(AuthService auth, MediaService media, @Value("${cs.public}") boolean enabled) {
         this.auth = auth;
+        this.media = media;
         this.enabled = enabled;
     }
 
-    record Login(String username, String password) {}
+    record Login(String email, String username, String identifier, String password) {
+        String accountIdentifier() {
+            if (email != null && !email.isBlank()) return email;
+            if (identifier != null && !identifier.isBlank()) return identifier;
+            return username;
+        }
+    }
     record Registration(String username, String password, String email, String code) {}
     record PasswordChange(String currentPassword, String newPassword) {}
     record SessionResponse(String userId, String username, String email, String role, boolean passwordChangeRequired,
-                           boolean emailVerified, String token, int expiresIn) {}
+                           boolean emailVerified, String token, int expiresIn, String avatarUrl) {}
 
     @GetMapping("/config")
     Map<String, Boolean> config() { return Map.of("enabled", enabled, "registrationOpen", enabled && auth.quota().registrationOpen()); }
@@ -38,7 +48,7 @@ public class AuthController {
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     SessionResponse login(@RequestBody Login login, HttpServletRequest request, HttpServletResponse response) {
         requireEnabled();
-        return session(auth.login(login.username(), login.password(), request.getRemoteAddr()), response);
+        return session(auth.login(login.accountIdentifier(), login.password(), request.getRemoteAddr()), response);
     }
 
     @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -100,6 +110,19 @@ public class AuthController {
     @GetMapping("/me")
     AuthService.User me(HttpServletRequest request) { return principal(request).user(); }
 
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    AuthService.User uploadAvatar(@RequestPart("file") MultipartFile file, HttpServletRequest request) {
+        requireEnabled();
+        String owner = principal(request).user().userId();
+        return auth.updateAvatar(owner, media.prepareAvatar(file));
+    }
+
+    @DeleteMapping("/avatar")
+    AuthService.User resetAvatar(HttpServletRequest request) {
+        requireEnabled();
+        return auth.updateAvatar(principal(request).user().userId(), null);
+    }
+
     @PostMapping(value = "/password", consumes = MediaType.APPLICATION_JSON_VALUE)
     SessionResponse changePassword(@RequestBody PasswordChange change, HttpServletRequest request, HttpServletResponse response) {
         return session(auth.changePassword(principal(request), change.currentPassword(), change.newPassword(), request.getRemoteAddr()), response);
@@ -108,7 +131,8 @@ public class AuthController {
     private static SessionResponse session(AuthService.Session session, HttpServletResponse response) {
         cookie(response, session.refreshToken(), AuthService.REFRESH_SECONDS);
         var user = session.user();
-        return new SessionResponse(user.userId(), user.username(), user.email(), user.role(), user.passwordChangeRequired(), user.emailVerified(), session.token(), AuthService.ACCESS_SECONDS);
+        return new SessionResponse(user.userId(), user.username(), user.email(), user.role(), user.passwordChangeRequired(),
+            user.emailVerified(), session.token(), AuthService.ACCESS_SECONDS, user.avatarUrl());
     }
 
     private static void cookie(HttpServletResponse response, String value, int age) {
@@ -117,11 +141,20 @@ public class AuthController {
     }
 
     private void requireEnabled() {
-        if (!enabled) throw new ApiException(HttpStatus.NOT_FOUND, "AUTH_DISABLED", "此服务使用本机学习模式。", Map.of());
+        if (!enabled) throw authDisabled();
+    }
+
+    static ApiException authDisabled() {
+        return new ApiException(HttpStatus.NOT_FOUND, "AUTH_DISABLED", "此服务使用本机学习模式。", Map.of());
     }
 
     public static AuthService.Principal principal(HttpServletRequest request) {
-        if (request.getAttribute(PublicAccessFilter.PRINCIPAL) instanceof AuthService.Principal principal) return principal;
-        throw AuthService.unauthorized();
+        var principal = optionalPrincipal(request);
+        if (principal == null) throw AuthService.unauthorized();
+        return principal;
+    }
+
+    public static AuthService.Principal optionalPrincipal(HttpServletRequest request) {
+        return request.getAttribute(PublicAccessFilter.PRINCIPAL) instanceof AuthService.Principal principal ? principal : null;
     }
 }

@@ -7,6 +7,7 @@ export type User = {
   role: 'ROLE_ADMIN' | 'ROLE_STUDENT';
   passwordChangeRequired: boolean;
   emailVerified: boolean;
+  avatarUrl?: string | null;
 };
 
 type Session = User & {token: string; expiresIn: number};
@@ -79,7 +80,8 @@ export function initializeAccess() {
         window.addEventListener('storage', event => {
           if (event.key === sessionEvent) {
             update({...state,user:null});
-            window.location.reload();
+            if (event.newValue?.startsWith('logout:')) window.location.replace('/');
+            else window.location.reload();
           }
         });
       }
@@ -90,8 +92,8 @@ export function initializeAccess() {
   })();
 }
 
-function notifyTabs() {
-  try { localStorage.setItem(sessionEvent, crypto.randomUUID()); } catch { /* Storage may be unavailable. */ }
+function notifyTabs(reason: 'session' | 'logout' = 'session') {
+  try { localStorage.setItem(sessionEvent, `${reason}:${crypto.randomUUID()}`); } catch { /* Storage may be unavailable. */ }
 }
 
 export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
@@ -136,9 +138,9 @@ export async function logout() {
   await json(await apiFetch(prefix + '/logout', {method: 'POST', signal: AbortSignal.timeout(10000)}));
   accessToken = '';
   setStorageOwner('guest');
+  notifyTabs('logout');
+  window.location.replace('/');
   update({...state, user: null});
-  notifyTabs();
-  window.location.replace('/login');
 }
 
 export async function accountRequest<T>(path: string, body: Record<string,string>) {
@@ -149,6 +151,31 @@ export async function accountRequest<T>(path: string, body: Record<string,string
 export async function verifyEmail(body: Record<string,string>) {
   const user = await accountRequest<User>('verify-email', body);
   if (state.user?.userId === user.userId) update({...state,user});
+}
+
+export async function uploadAvatar(file: File): Promise<User> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await apiFetch(prefix + '/avatar', {
+    method: 'POST',
+    body: formData,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20000),
+  });
+  const user = await json<User>(response);
+  if (state.user?.userId === user.userId) update({...state, user});
+  return user;
+}
+
+export async function resetAvatar(): Promise<User> {
+  const response = await apiFetch(prefix + '/avatar', {
+    method: 'DELETE',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(12000),
+  });
+  const user = await json<User>(response);
+  if (state.user?.userId === user.userId) update({...state, user});
+  return user;
 }
 
 export async function refreshRegistration() {

@@ -9,6 +9,8 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight,RotateCcw,CheckCircle2} from 'lucide-react';
 import {Modal} from '../../components/ui/modal';
+import {UserAvatar} from '../../components/shared/UserAvatar';
+import {useAuth} from '../auth/AuthContext';
 import {courses,stateLabels,learnerRequest,useLearnerResource,type LearnerProfile as ProfileData,type Knowledge,type Adjustment} from '../../api/learner-api';
 import {capabilityGroups,summarizeCapability,type Capability} from './capability-map.mjs';
 import '../../styles/learner.css';
@@ -18,6 +20,7 @@ type WorkSummary = {id:string;theme:string;state:string;route:string};
 const readWorks = () => learningRequest<WorkSummary[]>('/portfolio');
 
 export function LearnerProfile() {
+ const {user,config} = useAuth();
  const school = useSchoolCourses();
  const outside = useLearnerResource<ProfileData>('/profile');
  const works = useScopedRead('/portfolio',readWorks,{persist:true});
@@ -29,8 +32,17 @@ export function LearnerProfile() {
 
  return <div className="page study-profile learner-page">
   <header className="study-heading">
-   <div><h1>个人中心</h1><p>查看实验、复习与选学项目的学习记录。</p></div>
-   <Link className="btn button secondary" to="/settings">设置</Link>
+   <div className="learner-profile-identity">
+    <UserAvatar size="lg" src={user?.avatarUrl} name={user?.username}/>
+    <div>
+     <h1>{user?.username ? `${user.username} 的个人中心` : '个人中心'}</h1>
+     <p>查看实验、复习与选学项目的学习记录。</p>
+    </div>
+   </div>
+   <div className="profile-top-actions">
+    {config?.enabled && user && <Link className="btn button secondary" to="/settings#avatar">更换头像</Link>}
+    <Link className="btn button secondary" to="/settings">设置</Link>
+   </div>
   </header>
   <Tabs defaultValue="overview">
    <TabsList className="exam-route-tabs study-profile-tabs" aria-label="个人中心学习维度">

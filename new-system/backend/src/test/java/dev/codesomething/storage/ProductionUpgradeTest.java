@@ -10,6 +10,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ProductionUpgradeTest {
     @Test
+    void upgradesV29PrimaryAndLearnerDatabases(@TempDir Path directory) throws Exception {
+        String owner = java.util.UUID.randomUUID().toString();
+        Path primary = directory.resolve("codesomething.db");
+        Path learner = directory.resolve("learners").resolve(owner + ".db");
+        java.nio.file.Files.createDirectories(learner.getParent());
+        for (Path file : java.util.List.of(primary, learner)) {
+            var source = new SQLiteDataSource();
+            source.setUrl("jdbc:sqlite:" + file);
+            Flyway.configure().dataSource(source).target("29").load().migrate();
+            var jdbc = new JdbcTemplate(source);
+            jdbc.update("INSERT INTO site_announcements(id,title,content,category,status,created_at,updated_at) VALUES('legacy','Title','Body','notice','published','then','then')");
+        }
+        var storage = new LearningDataSource("jdbc:sqlite:" + primary, directory, true);
+        assertEquals(1, LearningDataSource.migrations(storage.primary()).migrate().migrationsExecuted);
+        for (String database : java.util.List.of("admin", owner)) {
+            var jdbc = storage.learning(database);
+            assertEquals("[]", jdbc.queryForObject("SELECT image_asset_ids FROM site_announcements WHERE id='legacy'", String.class));
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM users WHERE avatar_asset_id IS NOT NULL", Integer.class));
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM media_assets", Integer.class));
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM announcement_reads", Integer.class));
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version='30' AND success", Integer.class));
+            assertEquals("ok", jdbc.queryForObject("PRAGMA integrity_check", String.class));
+        }
+    }
+
+    @Test
     void upgradesReleaseThatShippedBookmarksBeforeInteractiveLessons(@TempDir Path directory) {
         var source = new SQLiteDataSource();
         source.setUrl("jdbc:sqlite:" + directory.resolve("release.db"));

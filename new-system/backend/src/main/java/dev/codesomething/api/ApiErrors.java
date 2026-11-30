@@ -9,6 +9,9 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
@@ -38,7 +41,15 @@ public class ApiErrors {
     }
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     ResponseEntity<ErrorBody> contentType(HttpServletRequest request) {
-        return result(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "请使用JSON格式提交。", Map.of(), false, request);
+        return result(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "请求内容格式不受支持，请检查提交类型。", Map.of(), false, request);
+    }
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<ErrorBody> maxUpload(HttpServletRequest request) {
+        return result(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "上传的图片过大，请压缩后重试。", Map.of(), false, request);
+    }
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    ResponseEntity<ErrorBody> multipart(HttpServletRequest request) {
+        return result(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "请通过表单选择图片后重新上传。", Map.of(), false, request);
     }
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorBody> unexpected(Exception error, HttpServletRequest request) {

@@ -42,6 +42,48 @@ class EmailAccountTest {
         status(200,api.request(app,"PATCH","/admin/registration","{\"total\":"+value+"}",token,null));
     }
 
+    @Test void emailLoginUsesFieldPriorityAndIgnoresCase() throws Exception {
+        try (var app = start()) {
+            String email = "a".repeat(64) + "@" + "b".repeat(62) + "." + "c".repeat(62) + "." + "d".repeat(63);
+            var registration = api.register(app, "mail-learner", email, api.emailCode(app, email));
+            status(200, registration);
+            String userId = json.readTree(registration.body()).path("userId").asText();
+
+            var login = post(app, "login", Map.of("email", "  " + email.toUpperCase(Locale.ROOT) + "  ",
+                "identifier", "missing", "username", "admin", "password", STUDENT_PASSWORD), null);
+            status(200, login);
+            assertEquals(userId, json.readTree(login.body()).path("userId").asText());
+            status(200, post(app, "login", Map.of("email", " ", "identifier", email,
+                "username", "admin", "password", STUDENT_PASSWORD), null));
+            status(401, post(app, "login", Map.of("email", "missing@example.test", "identifier", email,
+                "username", "mail-learner", "password", STUDENT_PASSWORD), null));
+        }
+    }
+
+    @Test void fiveWrongEmailPasswordsLockBothLoginMethodsAndRecordAnAuditEntry() throws Exception {
+        String email = "lock-learner@example.test";
+        String userId;
+        try (var app = start()) {
+            var registration = api.register(app, "lock-learner", email, api.emailCode(app, email));
+            status(200, registration);
+            userId = json.readTree(registration.body()).path("userId").asText();
+            for (int attempt = 0; attempt < 5; attempt++) {
+                status(401, post(app, "login", Map.of("email", email, "password", "Wrong-Password-92"), null));
+            }
+        }
+        // Restart clears the IP rate window while retaining the account lock.
+        try (var app = start()) {
+            var locked = post(app, "login", Map.of("email", email, "password", STUDENT_PASSWORD), null);
+            status(429, locked);
+            assertEquals("ACCOUNT_LOCKED", json.readTree(locked.body()).path("code").asText());
+            var usernameLocked = api.login(app, "lock-learner", STUDENT_PASSWORD);
+            status(429, usernameLocked);
+            assertEquals("ACCOUNT_LOCKED", json.readTree(usernameLocked.body()).path("code").asText());
+            var audit = api.adminJson(app, "/admin/audit?action=account_locked", admin(app));
+            assertEquals(userId, audit.path("items").get(0).path("target_id").asText());
+        }
+    }
+
     @Test void invalidAddressesAreRejectedBeforeDelivery() throws Exception {
         try (var app = start("--cs.mail.mode=disabled")) {
             for (String email : List.of("a..b@qq.com", ".a@qq.com", "a.@qq.com", "a@qq..com",
@@ -74,6 +116,9 @@ class EmailAccountTest {
                 VALUES('mail-legacy','mail-legacy',NULL,?,'ROLE_STUDENT','active','then','then')
                 """, hash);
             String learner = api.token(api.login(app, "mail-legacy", STUDENT_PASSWORD));
+            var me = api.adminJson(app, "/auth/me", learner);
+            assertEquals("mail-legacy", me.path("username").asText());
+            assertTrue(me.path("email").isNull());
             for (int attempt = 0; attempt < 2; attempt++)
                 status(503, api.sendCode(app, "verify-email", "legacy@example.test", learner));
 
@@ -104,6 +149,8 @@ class EmailAccountTest {
                 String id=json.readTree(responses.get(winner).body()).path("userId").asText();
                 String path="/admin/users/"+id;
                 status(200,api.request(app,"PATCH",path+"/status","{\"status\":\"disabled\"}",admin,null));
+                var login = Map.of("email", mails.get(winner), "password", STUDENT_PASSWORD);
+                status(401, post(app, "login", login, null));
                 assertTrue(api.sendCode(app,"register",mails.get(winner),null).body().contains("EMAIL_ACCOUNT_LIMIT"));
                 status(409,api.sendCode(app,"register","new@example.test",null));
                 quota(app,admin,0);
@@ -112,6 +159,7 @@ class EmailAccountTest {
                 int other=1-winner;
                 api.token(api.register(app,"seat-"+other,mails.get(other),codes.get(other)));
                 status(204,api.request(app,"DELETE",path,null,admin,null));
+                status(401, post(app, "login", login, null));
                 assertNull(db(app).queryForObject("SELECT email_verified_at FROM users WHERE id=?",String.class,id));
                 api.token(api.register(app,"replacement",mails.get(winner),api.emailCode(app,mails.get(winner))));
             }
@@ -125,16 +173,23 @@ class EmailAccountTest {
         var legacy=new JdbcTemplate(source);
         String hash=new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode(STUDENT_PASSWORD);
         String email="shared@example.test";
-        for(String name:List.of("old-one","old-two"))
+        String verifiedOwner = "老一.$+";
+        for(String name:List.of(verifiedOwner,"old-two"))
             legacy.update("INSERT INTO users(id,username,password_hash,email,role,status,created_at,updated_at) VALUES(?,?,?,?,'ROLE_STUDENT','active','then','then')",
                 UUID.randomUUID().toString(),name,hash,email);
         try(var app=start("--cs.trial.quota-default=1")) {
             String admin=admin(app);
             assertEquals(2,json.readTree(api.request(app,"GET","/admin/registration",null,admin,null).body()).path("total").asInt());
-            var first=api.login(app,"old-one",STUDENT_PASSWORD);
+            var first=api.login(app,verifiedOwner,STUDENT_PASSWORD);
             assertFalse(json.readTree(first.body()).path("emailVerified").asBoolean());
             var second=api.login(app,"old-two",STUDENT_PASSWORD);
             String a=api.token(first),b=api.token(second);
+            var emailLogin = Map.of("email", "SHARED@example.test", "password", STUDENT_PASSWORD);
+            var ambiguous = post(app, "login", emailLogin, null);
+            status(409, ambiguous);
+            var error = json.readTree(ambiguous.body());
+            assertEquals("AMBIGUOUS_EMAIL", error.path("code").asText());
+            assertTrue(error.path("message").asText().contains("请先使用用户名登录"));
             String cookie=first.headers().firstValue("Set-Cookie").orElseThrow().split(";")[0];
             var neutral=api.sendCode(app,"forgot-password","unknown@example.test",null);
             status(200,neutral);
@@ -153,16 +208,23 @@ class EmailAccountTest {
             // Advance the isolated persisted cooldown past the previous neutral request.
             db(app).update("UPDATE email_send_requests SET requested_at=requested_at-61 WHERE purpose='password_reset'");
             assertEquals(neutral.body(),api.sendCode(app,"forgot-password",email,null).body());
-            for(int i=0;i<100 && !inbox(app).latest(email).body().contains("old-one");i++) Thread.sleep(20);
-            assertTrue(inbox(app).latest(email).body().contains("old-one"));
-            assertFalse(neutral.body().contains("old-one"));
+            var letter = inbox(app).latest(email);
+            for (int i = 0; i < 100 && (letter == null || !letter.subject().contains("重置学员密码")); i++) {
+                Thread.sleep(20);
+                letter = inbox(app).latest(email);
+            }
+            assertNotNull(letter);
+            assertTrue(letter.body().contains("学员用户名：" + verifiedOwner + "。"));
+            assertFalse(neutral.body().contains(verifiedOwner));
             String reset=api.captured(app,email);
             status(200,confirm(app,"forgot-password",email,reset,null));
             status(400,confirm(app,"forgot-password",email,reset,null));
             status(401,api.request(app,"GET","/auth/me",null,a,null));
             status(401,api.request(app,"POST","/auth/refresh",null,null,cookie));
             status(200,api.request(app,"GET","/auth/me",null,b,null));
-            status(200,api.login(app,"old-one","Changed-Password-123"));
+            var verifiedLogin = post(app, "login", Map.of("email", "SHARED@example.test", "password", "Changed-Password-123"), null);
+            status(200, verifiedLogin);
+            assertEquals(verifiedOwner, json.readTree(verifiedLogin.body()).path("username").asText());
         }
     }
 

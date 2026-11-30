@@ -94,15 +94,16 @@ try {
     faq: document.querySelectorAll('#faq details').length,
     answerVisible: document.querySelector('#faq details').open,
     sandboxDisabled: document.querySelector('[data-status]').disabled,
-    exhibits: document.querySelectorAll('.landing-exhibit').length,
+    bentoCards: document.querySelectorAll('.bento-card').length,
+    sqlPresets: document.querySelectorAll('[data-sql-preset]').length,
     outputs: document.querySelectorAll('.landing-route-output article:not([hidden])').length,
     runDisabled: document.querySelector('#landing-run').disabled,
     resultVisible: getComputedStyle(document.querySelector('.landing-run-result')).visibility,
     assertions: document.querySelectorAll('.landing-assertions li').length,
   })) + ")()");
   assert.deepEqual(disabled, {
-    loaded:'undefined',heading:'完成课内实验， 做好考前复习',route:5,faq:4,answerVisible:true,sandboxDisabled:true,
-    exhibits:0,outputs:5,runDisabled:true,resultVisible:'visible',assertions:3,
+    loaded:'undefined',heading:'完成课内实验，做好考前复习',route:5,faq:4,answerVisible:true,sandboxDisabled:true,
+    bentoCards:4,sqlPresets:3,outputs:5,runDisabled:true,resultVisible:'visible',assertions:3,
   });
   browser('screenshot', '--full', join(output, 'javascript-disabled.png'));
   await send('Emulation.setScriptExecutionDisabled', {value: false});
@@ -110,8 +111,16 @@ try {
   checked('JavaScript disabled in Chromium, original HTML and native FAQ work');
 
   go('/', '#intro-title');
-  browser('click','.landing-project-details > summary');
   browser('wait', '[data-status="200"]:enabled');
+  browser('click', '[data-sql-preset="1"]');
+  assert.match(evaluate('document.querySelector("#sql-preview-title").textContent'), /数据库原理/);
+  browser('click', '#hero-sql-run');
+  browser('wait', '[data-sql-state="passed"]');
+  browser('click', '[data-lab-mode="diff"]');
+  assert.equal(evaluate('document.querySelector(".bento-lab-diagnosis").dataset.mode'), 'diff');
+  browser('click', '[data-palette-pick="indigo"]');
+  assert.equal(evaluate('document.documentElement.dataset.palette'), 'indigo');
+  browser('click', '[data-palette-pick="emerald"]');
   browser('set','viewport','1440','900');
   browser('click','.landing-theme-toggle');
   assert.equal(evaluate('document.documentElement.dataset.theme'),'dark');
@@ -150,6 +159,9 @@ try {
         [style('.landing-theater .landing-token-string').color,style('.landing-editor-code').backgroundColor],
         [style('.landing-lead').color,style('.landing-intro').backgroundColor],
         [style('#response-body').color,style('.landing-code').backgroundColor],
+        [style('#sql-preview-title').color,style('.hero-sql-stage').backgroundColor],
+        [style('.hero-sql-score').color,style('.hero-sql-score').backgroundColor],
+        [style('.bento-lab p').color,style('.bento-lab').backgroundColor],
       ];
       return pairs.map(([fg,bg]) => {
         const [high,low] = [luminance(fg),luminance(bg)].sort((a,b)=>b-a);
@@ -274,11 +286,16 @@ try {
   assert.equal((await fetch(base+'/api/v1/profiles/me/preferences')).status,401);
   go('/register', '[name=code]');
   assert.equal(evaluate("document.querySelector('[name=email]').type"),'email');
+  assert.equal(evaluate("Boolean(document.querySelector('[name=confirmPassword]'))"),true);
   assert.equal(evaluate("document.querySelector('[name=inviteCode]')"),null);
   browser('click','.access-wordmark');
   browser('wait','#intro-title');
   assert.equal(new URL(browser('get','url')).pathname,'/');
-  checked('Protected pages and business API, email registration fields and account brand link');
+  assert.equal(evaluate(`(() => {
+    const links = [...document.querySelectorAll('[data-access-actions] a')];
+    return links.length === 6 && links.every(a => a.target === '_blank' && a.rel.includes('noopener'));
+  })()`), true);
+  checked('Protected pages and business API, email registration fields, new-tab auth links and account brand link');
 
   const password = process.env.CS_LANDING_TEST_ADMIN_PASSWORD;
   if (password) {
@@ -305,7 +322,12 @@ try {
     function login(redirect, name, secret, destination, selector, landingTarget) {
       browser('cookies','clear');
       go('/login?redirect='+encodeURIComponent(redirect),'.access-panel');
-      browser('fill','[name=username]',name);
+      if (name.includes('@')) {
+        browser('fill','[name=email]',name);
+      } else {
+        browser('click','[data-login-tab="username"]');
+        browser('fill','[name=username]',name);
+      }
       browser('fill','[name=password]',secret);
       browser('click','form button[type=submit]');
       browser('wait',selector);
@@ -318,8 +340,8 @@ try {
         assert.equal(new URL(browser('get','url')).pathname,'/');
       }
     }
-    login('/projects',username,studentPassword,'/projects','.topbar','/learn');
-    login('/',username,studentPassword,'/learn','.home-hero','/learn');
+    login('/projects',email,studentPassword,'/projects','.topbar','/learn');
+    login('/',email,studentPassword,'/learn','.home-hero','/learn');
     login('/','admin',password,'/admin/overview','.admin-header','/admin/overview');
     checked('Real isolated accounts, login redirect to project and role defaults, member CTAs on public page');
   }
