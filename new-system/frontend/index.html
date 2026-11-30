@@ -83,18 +83,44 @@
 </head>
 <body class="landing">
   <a class="landing-skip" href="#main">跳到主要内容</a>
-  <header class="landing-header landing-width">
-    <a class="landing-brand" href="/" aria-label="码起步 产品介绍"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 64 64" fill="currentColor" focusable="false"><path d="M26 15 11 30l12 12 5.5-5.5L22 30l9.5-9.5Z"/><path class="brand-stroke-secondary" d="M38 49 53 34 41 22l-5.5 5.5L42 34l-9.5-9.5Z"/></svg></span><span>码起步</span></a>
-    <nav class="landing-nav" aria-label="页面导航"><a href="#teaching">实验与复习</a><a href="#route">课外探索</a><a href="#faq">常见问题</a></nav>
+
+  <header class="landing-header landing-width" data-scrolled="false">
+    <a class="landing-brand" href="/" aria-label="码起步 产品介绍">
+      <span class="brand-symbol" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="currentColor" focusable="false">
+          <path d="M26 15 11 30l12 12 5.5-5.5L22 30l9.5-9.5Z"/>
+          <path class="brand-stroke-secondary" d="M38 49 53 34 41 22l-5.5 5.5L42 34l-9.5 9.5Z"/>
+        </svg>
+      </span>
+      <span>码起步</span>
+      <span class="landing-brand-tag">Maqibu</span>
+    </a>
+
+    <nav class="landing-nav" aria-label="页面导航">
+      <span class="landing-nav-pill" aria-hidden="true"></span>
+      <a href="#teaching">实验与复习</a>
+      <a href="#route">课外探索</a>
+      <a href="#workspace">工程工作台</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+
     <div class="landing-header-controls">
-      <button type="button" class="csx-btn landing-theme-toggle" aria-label="切换到深色显示" hidden><svg data-theme-icon="dark" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35z"/></svg><svg data-theme-icon="light" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg></button>
+      <button type="button" class="csx-btn landing-theme-toggle" aria-label="切换到深色显示" hidden>
+        <svg data-theme-icon="dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35z"/></svg>
+        <svg data-theme-icon="light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+      </button>
       <details class="landing-appearance">
         <summary aria-label="页面菜单与外观" title="页面菜单与外观">
-          <svg class="landing-palette-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 12h18M12 3v18M7 7h1m8 0h1m-10 9h1m8 0h1" stroke-linecap="round"/></svg>
-          <svg class="landing-menu-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="landing-palette-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 12h18M12 3v18M7 7h1m8 0h1m-10 9h1m8 0h1" stroke-linecap="round"/></svg>
+          <svg class="landing-menu-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </summary>
         <div class="landing-menu">
-          <nav aria-label="页内导航"><a href="#teaching">实验与复习</a><a href="#route">课外探索</a><a href="#faq">常见问题</a></nav>
+          <nav aria-label="页内导航">
+            <a href="#teaching">实验与复习</a>
+            <a href="#route">课外探索</a>
+            <a href="#workspace">工程工作台</a>
+            <a href="#faq">常见问题</a>
+          </nav>
           <div data-appearance hidden>
             <label>显示模式 <select class="csx-select" id="landing-mode"><option value="light">浅色</option><option value="dark">深色</option><option value="system">跟随系统</option></select></label>
             <label>配色方案 <select class="csx-select" id="landing-palette"></select></label>
@@ -102,152 +128,434 @@
         </div>
       </details>
       <div class="landing-actions" data-access-actions>
-          <a class="csx-btn landing-button landing-primary" data-register href="/register">用邮箱注册</a>
-          <a class="csx-btn landing-button landing-secondary" data-login href="/login">登录</a>
-        </div>
+        <a class="csx-btn landing-button landing-primary" data-register href="/register" target="_blank" rel="noopener noreferrer">用邮箱注册</a>
+        <a class="csx-btn landing-button landing-secondary" data-login href="/login" target="_blank" rel="noopener noreferrer">登录</a>
+      </div>
     </div>
+    <span class="landing-scroll-progress" aria-hidden="true"></span>
   </header>
-  <main id="main" class="landing-width" tabindex="-1">
-    <div class="landing-hero">
-      <section class="landing-panel landing-intro" aria-labelledby="intro-title">
-        <h1 id="intro-title"><span>完成课内实验，</span> <span>做好考前复习</span></h1>
-        <p class="landing-lead">在码起步编写 SQL、查看逐题判分并保存实验进度。平时回顾错题，考前做专项练习和模拟卷，也可以按兴趣选学开发项目。</p>
-        <div class="landing-actions" data-access-actions>
-          <a class="csx-btn landing-button landing-primary" data-register href="/register">用邮箱注册</a>
-          <a class="csx-btn landing-button landing-secondary" data-login href="/login">登录工作台</a>
-        </div>
-        <p class="landing-access-note">当前仅开放此介绍页。进入学习工作台需用邮箱注册并登录。</p>
-        <ul class="landing-stack" aria-label="学习功能"><li>网页 SQL 实验</li><li>必做题逐题判分</li><li>错题重练</li><li>计时模拟</li></ul>
-      </section>
-      <section class="landing-panel landing-lab-preview" aria-labelledby="sql-preview-title">
-        <header><span>数据库原理</span><span>实验示例</span></header>
-        <h2 id="sql-preview-title">查询各课程的选课人数</h2>
-        <pre><code><span>SELECT</span> Cno, COUNT(*) <span>AS</span> selected_count
-<span>FROM</span> sc
-<span>GROUP BY</span> Cno
-<span>ORDER BY</span> Cno;</code></pre>
-        <div class="landing-lab-result">
-          <div><strong>查询结果</strong><span>示例数据</span></div>
-          <table class="csx-table" aria-label="各课程选课人数示例">
-            <thead><tr><th scope="col">课程号</th><th scope="col">选课人数</th></tr></thead>
-            <tbody><tr><td>001</td><td>8</td></tr><tr><td>002</td><td>12</td></tr><tr><td>003</td><td>5</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
 
-    <section id="teaching" class="landing-section" aria-labelledby="teaching-title">
-      <h2 id="teaching-title">从实验练习到考前复盘</h2>
-      <div class="landing-school-routes">
-        <article class="landing-panel">
-          <h3>实验回顾刷题</h3>
-          <p>从建表和查询练到视图、存储过程与触发器。使用预置数据逐题运行 SQL，查看差异、参考答案和解析，按必做题记录通关进度。</p>
-          <a class="csx-btn landing-button landing-secondary" href="/school">查看课内实验</a>
+  <main id="main" class="landing-main" tabindex="-1">
+    <section class="landing-hero-shell" aria-labelledby="intro-title">
+      <div class="landing-hero-backdrop" aria-hidden="true">
+        <canvas class="landing-hero-canvas"></canvas>
+        <div class="landing-orb landing-orb-1"></div>
+        <div class="landing-orb landing-orb-2"></div>
+        <div class="landing-orb landing-orb-3"></div>
+      </div>
+
+      <div class="landing-width landing-hero">
+        <div class="landing-intro" data-reveal>
+          <p class="landing-pill">
+            <span class="landing-status-dot" aria-hidden="true"></span>
+            <span>数据库实验实训 · 考前模考 · 从零做网站</span>
+          </p>
+
+          <h1 id="intro-title">
+            <span>完成课内实验，</span>
+            <span class="landing-headline-accent">做好考前复习<svg class="landing-headline-arc" viewBox="0 0 300 18" fill="none" aria-hidden="true"><path d="M4 13.5C72 4.5 198 2.5 296 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>
+          </h1>
+
+          <p class="landing-lead">在码起步网页端直接编写 SQL、秒看逐题判分差异与解析，平时按考点追踪错题、考前计时刷模拟卷，还能顺着五站实战从零做出可运行的后端网站。</p>
+
+          <div class="landing-actions" data-access-actions>
+            <a class="csx-btn landing-button landing-primary landing-beam-btn landing-magnetic" data-register href="/register" target="_blank" rel="noopener noreferrer">用邮箱注册</a>
+            <a class="csx-btn landing-button landing-secondary landing-magnetic" data-login href="/login" target="_blank" rel="noopener noreferrer">登录工作台</a>
+          </div>
+
+          <p class="landing-access-note">当前仅开放此介绍页。进入学习工作台需用邮箱注册并登录。</p>
+
+          <dl class="landing-metrics" aria-label="平台核心能力规模">
+            <div>
+              <dt>课内实验题目</dt>
+              <dd><strong data-count-to="177" data-count-suffix=" 题">177 题</strong><span>7 次实验预置库</span></dd>
+            </div>
+            <div>
+              <dt>考前专项与模考</dt>
+              <dd><strong data-count-to="11" data-count-suffix=" 套">11 套</strong><span>100 分计时与复盘</span></dd>
+            </div>
+            <div>
+              <dt>从零做网站路线</dt>
+              <dd><strong data-count-to="5" data-count-suffix=" 站">5 站</strong><span>同一工程递进开发</span></dd>
+            </div>
+            <div>
+              <dt>外观与护眼配色</dt>
+              <dd><strong data-count-to="9" data-count-suffix=" 套">9 套</strong><span>浅 / 深双模瞬时切</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <section class="hero-sql-stage" data-sql-state="passed" data-reveal data-reveal-delay="1" aria-labelledby="sql-preview-title">
+          <div class="hero-sql-spot" aria-hidden="true"></div>
+          <div class="hero-sql-chrome">
+            <div class="hero-sql-window-meta">
+              <span class="hero-sql-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="hero-sql-tag" data-sql-tag>实验 03 · 分组聚合</span>
+            </div>
+            <div class="hero-sql-presets" role="group" aria-label="SQL 实验示例切换">
+              <button type="button" class="csx-btn" data-sql-preset="0" aria-pressed="true" disabled>分组统计</button>
+              <button type="button" class="csx-btn" data-sql-preset="1" aria-pressed="false" disabled>多表连接</button>
+              <button type="button" class="csx-btn" data-sql-preset="2" aria-pressed="false" disabled>高分筛选</button>
+            </div>
+          </div>
+
+          <div class="hero-sql-header">
+            <div>
+              <span class="hero-sql-eyebrow">数据库原理 · 隔离 MySQL 实时判分</span>
+              <h2 id="sql-preview-title">查询各课程的选课人数</h2>
+            </div>
+            <button type="button" class="csx-btn landing-button hero-sql-run" id="hero-sql-run" disabled>
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12 8l-7 4.5z" fill="currentColor"/></svg>
+              <span>运行判分</span>
+            </button>
+          </div>
+
+          <div class="hero-sql-editor">
+            <span class="hero-sql-scanline" aria-hidden="true"></span>
+            <pre><code data-sql-code><span class="hero-sql-line" data-line="1"><span class="hero-sql-kw">SELECT</span> Cno, <span class="hero-sql-kw">COUNT</span>(*) <span class="hero-sql-kw">AS</span> selected_count</span><span class="hero-sql-line" data-line="2"><span class="hero-sql-kw">FROM</span> sc</span><span class="hero-sql-line" data-line="3"><span class="hero-sql-kw">GROUP BY</span> Cno</span><span class="hero-sql-line" data-line="4"><span class="hero-sql-kw">ORDER BY</span> Cno;</span></code></pre>
+          </div>
+
+          <div class="hero-sql-result">
+            <div class="hero-sql-result-bar">
+              <span>查询结果 · 学生选课库（示例数据）</span>
+              <div class="hero-sql-badges">
+                <span class="hero-sql-time" data-sql-duration>14 ms</span>
+                <span class="hero-sql-score-wrap">
+                  <strong class="hero-sql-score" data-sql-score>10 / 10 满分</strong>
+                  <span class="hero-sql-sparks" aria-hidden="true"></span>
+                </span>
+              </div>
+            </div>
+            <div class="hero-sql-table-wrap">
+              <table class="csx-table" aria-label="SQL 示例查询结果">
+                <thead><tr data-sql-head><th scope="col">课程号</th><th scope="col">选课人数</th></tr></thead>
+                <tbody data-sql-body><tr><td>001</td><td>8</td></tr><tr><td>002</td><td>12</td></tr><tr><td>003</td><td>5</td></tr></tbody>
+              </table>
+            </div>
+            <ul class="hero-sql-checks" data-sql-checks aria-label="自动判分检查点">
+              <li data-state="passed">GROUP BY 分组正确</li>
+              <li data-state="passed">COUNT 计数一致</li>
+              <li data-state="passed">排序与列别名匹配</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="landing-marquee" aria-label="网站核心能力滚动概览">
+        <div class="landing-marquee-track">
+          <div class="landing-marquee-group">
+            <span>网页 SQL 编辑器 + 隔离 MySQL 容器</span>
+            <span>必做题逐题判分与期望差异对比</span>
+            <span>7 套专项卷 + 4 套 100 分计时模考</span>
+            <span>错题本按薄弱考点智能重练</span>
+            <span>HTTP / SQL / Spring Boot 同工程五站递进</span>
+            <span>IDEA 插件提交与网页跨端无缝交接</span>
+            <span>MySQL 对象浏览与结果 CSV / Markdown 导出</span>
+            <span>9 套配色 × 浅深色实时换肤</span>
+          </div>
+          <div class="landing-marquee-group" aria-hidden="true">
+            <span>网页 SQL 编辑器 + 隔离 MySQL 容器</span>
+            <span>必做题逐题判分与期望差异对比</span>
+            <span>7 套专项卷 + 4 套 100 分计时模考</span>
+            <span>错题本按薄弱考点智能重练</span>
+            <span>HTTP / SQL / Spring Boot 同工程五站递进</span>
+            <span>IDEA 插件提交与网页跨端无缝交接</span>
+            <span>MySQL 对象浏览与结果 CSV / Markdown 导出</span>
+            <span>9 套配色 × 浅深色实时换肤</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="teaching" class="landing-width landing-section" aria-labelledby="teaching-title">
+      <div class="landing-section-head" data-reveal>
+        <span class="landing-eyebrow">CORE CAPABILITIES</span>
+        <h2 id="teaching-title">从实验练习到考前复盘</h2>
+        <p class="landing-section-note">不是零散题库，也不是看完就忘的静态文档：把日常课内实验、考前冲刺备考、工程代码实战与能力雷达闭环在同一套工作台。</p>
+      </div>
+
+      <div class="landing-bento">
+        <article class="landing-panel bento-card bento-lab" data-reveal>
+          <div class="bento-head">
+            <div>
+              <span class="bento-tag">课内实验 · 7 次 177 题</span>
+              <h3>实验回顾刷题</h3>
+              <p>从建表约束、多表连接练到视图、存储过程与触发器。预置学生选课库，逐题运行 SQL 并比对结构与结果集差异，必做题满分自动点亮进度。</p>
+            </div>
+            <a class="csx-btn landing-button landing-secondary" href="/school">查看课内实验</a>
+          </div>
+
+          <div class="bento-lab-controls">
+            <div class="bento-lab-pills" role="group" aria-label="七次课内实验切换">
+              <button type="button" class="csx-btn" data-lab-index="0" aria-pressed="false" disabled>实验 1</button>
+              <button type="button" class="csx-btn" data-lab-index="1" aria-pressed="false" disabled>实验 2</button>
+              <button type="button" class="csx-btn" data-lab-index="2" aria-pressed="true" disabled>实验 3</button>
+              <button type="button" class="csx-btn" data-lab-index="3" aria-pressed="false" disabled>实验 4</button>
+              <button type="button" class="csx-btn" data-lab-index="4" aria-pressed="false" disabled>实验 5</button>
+              <button type="button" class="csx-btn" data-lab-index="5" aria-pressed="false" disabled>实验 6</button>
+              <button type="button" class="csx-btn" data-lab-index="6" aria-pressed="false" disabled>实验 7</button>
+            </div>
+            <div class="bento-lab-modes" role="group" aria-label="判分结果演示模式">
+              <button type="button" class="csx-btn" data-lab-mode="pass" aria-pressed="true" disabled>满分通过</button>
+              <button type="button" class="csx-btn" data-lab-mode="diff" aria-pressed="false" disabled>差异诊断</button>
+            </div>
+          </div>
+
+          <div class="bento-lab-diagnosis" data-mode="pass">
+            <div class="bento-lab-meta">
+              <strong data-lab-topic>实验 3 · 分组与连接</strong>
+              <span data-lab-hint>逐题保存草稿，满分自动点亮通关进度</span>
+            </div>
+            <code class="bento-lab-sql" data-lab-sql>SELECT Cno, COUNT(*) AS selected_count FROM sc GROUP BY Cno ORDER BY Cno;</code>
+            <div class="bento-lab-compare">
+              <div class="bento-compare-row is-expected">
+                <span>预期行为</span>
+                <p data-lab-expected>3 门课程 · 列名 selected_count</p>
+              </div>
+              <div class="bento-compare-row is-actual">
+                <span>判分反馈</span>
+                <p data-lab-actual>分组计数与列别名完全通过 · 10 / 10</p>
+              </div>
+            </div>
+          </div>
         </article>
-        <article class="landing-panel">
-          <h3>考试冲刺备考</h3>
-          <p>按考点做专项练习，或用 100 分模拟卷计时作答。交卷后查看成绩与薄弱点，从错题本重做。</p>
-          <a class="csx-btn landing-button landing-secondary" href="/reviews">查看复习与错题</a>
+
+        <article class="landing-panel bento-card bento-exam" data-reveal data-reveal-delay="1">
+          <div class="bento-head">
+            <div>
+              <span class="bento-tag">考前冲刺 · 7 专项 + 4 综合</span>
+              <h3>考试冲刺备考</h3>
+              <p>按知识点刷专项练习，或开启 100 分计时模拟卷实战作答。交卷即出阅卷报告，薄弱考点自动沉淀进错题本方便重做。</p>
+            </div>
+            <a class="csx-btn landing-button landing-secondary" href="/reviews">查看复习与错题</a>
+          </div>
+
+          <div class="bento-exam-board">
+            <div class="bento-exam-ring" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle class="exam-ring-track" cx="60" cy="60" r="48" />
+                <circle class="exam-ring-progress" cx="60" cy="60" r="48" />
+              </svg>
+              <div class="bento-exam-score">
+                <strong>92</strong>
+                <span>/ 100 分</span>
+              </div>
+            </div>
+            <div class="bento-exam-stats">
+              <div class="bento-exam-timer"><span>模拟卷计时</span><code>42:18</code></div>
+              <ul class="bento-exam-bars" aria-label="考点掌握度示例">
+                <li><span>连接与子查询</span><i><b style="--bar-w:92%"></b></i><em>92%</em></li>
+                <li><span>触发器与视图</span><i><b style="--bar-w:78%"></b></i><em>78%</em></li>
+                <li><span>范式与完整性</span><i><b style="--bar-w:86%"></b></i><em>86%</em></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="landing-panel bento-card bento-diff" data-reveal>
+          <div class="bento-head-inline">
+            <span class="bento-tag">同一份工程演进</span>
+            <h3>从零开始，不换骨架</h3>
+          </div>
+          <p>拒绝做完即弃的小碎片练习。每一章都在同一套本地或网页工程源码上累加真实业务能力，清晰看见一行修改如何驱动接口与表结构落地。</p>
+          <figure class="bento-diff-box">
+            <figcaption><code>TaskController.java</code><span>增量提交对比</span></figcaption>
+            <div class="bento-diff-line is-context"><code>@GetMapping("/api/tasks")</code></div>
+            <div class="bento-diff-line is-removed"><code>- return List.of(new Task(1, "示例"));</code></div>
+            <div class="bento-diff-line is-added"><code>+ return taskRepository.findPaged(page, size);</code></div>
+            <div class="bento-diff-foot"><span>本地 IDE / 网页同源同步</span><span>保留历史快照</span></div>
+          </figure>
+        </article>
+
+        <article class="landing-panel bento-card bento-radar" data-reveal data-reveal-delay="1">
+          <div class="bento-head-inline">
+            <span class="bento-tag">能力雷达与证据链</span>
+            <h3>真通过才点亮的能力画像</h3>
+          </div>
+          <div class="bento-radar-layout">
+            <div class="bento-radar-visual">
+              <svg viewBox="0 0 260 220" role="img" aria-label="六维后端学习能力雷达示例">
+                <polygon class="radar-grid" points="130,24 210,70 210,154 130,200 50,154 50,70" />
+                <polygon class="radar-grid" points="130,52 184,83 184,141 130,172 76,141 76,83" />
+                <polygon class="radar-grid" points="130,82 158,98 158,126 130,142 102,126 102,98" />
+                <line class="radar-grid" x1="130" y1="24" x2="130" y2="200" />
+                <line class="radar-grid" x1="50" y1="70" x2="210" y2="154" />
+                <line class="radar-grid" x1="210" y1="70" x2="50" y2="154" />
+                <polygon class="radar-area" points="130,31 206,72 198,147 130,185 60,148 64,78" />
+                <circle class="radar-dot" data-radar-dot="0" cx="130" cy="31" r="4.5" />
+                <circle class="radar-dot is-active" data-radar-dot="1" cx="206" cy="72" r="4.5" />
+                <circle class="radar-dot" data-radar-dot="2" cx="198" cy="147" r="4.5" />
+                <circle class="radar-dot" data-radar-dot="3" cx="130" cy="185" r="4.5" />
+                <circle class="radar-dot" data-radar-dot="4" cx="60" cy="148" r="4.5" />
+                <circle class="radar-dot" data-radar-dot="5" cx="64" cy="78" r="4.5" />
+              </svg>
+            </div>
+            <div class="bento-radar-info">
+              <div class="bento-radar-dims" role="group" aria-label="能力维度切换">
+                <button type="button" class="csx-btn" data-radar-dim="0" aria-pressed="false" disabled>HTTP / JSON</button>
+                <button type="button" class="csx-btn" data-radar-dim="1" aria-pressed="true" disabled>SQL 实战</button>
+                <button type="button" class="csx-btn" data-radar-dim="2" aria-pressed="false" disabled>Spring Boot</button>
+                <button type="button" class="csx-btn" data-radar-dim="3" aria-pressed="false" disabled>业务建模</button>
+                <button type="button" class="csx-btn" data-radar-dim="4" aria-pressed="false" disabled>排错定位</button>
+                <button type="button" class="csx-btn" data-radar-dim="5" aria-pressed="false" disabled>独立讲解</button>
+              </div>
+              <div class="bento-radar-readout" aria-live="polite">
+                <strong data-radar-score>SQL 实战 · 覆盖度 95%</strong>
+                <p data-radar-summary>通过 7 次课内实验 177 题，掌握建表约束、多表连接、视图与触发器。</p>
+              </div>
+              <ul class="bento-radar-chips">
+                <li>云端草稿同步</li>
+                <li>跨设备错题收藏</li>
+                <li>上下文 AI 辅导</li>
+              </ul>
+            </div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section id="route" class="landing-section" aria-labelledby="route-title">
-      <h2 id="route-title">课外探索 · 按兴趣选学</h2>
-      <p class="landing-section-note">按兴趣选学 HTTP、SQL、Spring Boot 和业务开发，也可以完成一件独立作品。</p>
-      <details class="landing-panel landing-project-details">
-        <summary>查看课外路线与项目演示</summary>
-        <ol class="landing-route" data-preview="1" aria-label="课外项目拓展路线">
-          <li class="landing-panel"><span class="landing-stage" aria-hidden="true">01</span><h3><button type="button" data-stage="1" aria-pressed="true" aria-controls="stage-output-1" disabled>HTTP / JSON 基础</button></h3><p class="landing-milestone">8 章</p><p>从 Java 程序起步，写出能返回 JSON 和状态码的 HTTP 接口。</p></li>
-          <li class="landing-panel"><span class="landing-stage" aria-hidden="true">02</span><h3><button type="button" data-stage="2" aria-pressed="false" aria-controls="stage-output-2" disabled>SQL 与数据实验</button></h3><p class="landing-milestone">6 章</p><p>创建数据表，练习查询、关联和更新，验证 SQL 结果。</p></li>
-          <li class="landing-panel"><span class="landing-stage" aria-hidden="true">03</span><h3><button type="button" data-stage="3" aria-pressed="false" aria-controls="stage-output-3" disabled>Spring Boot 入门</button></h3><p class="landing-milestone">4 章</p><p>用 Maven 搭起 Spring Boot 工程，实现并验证接口。</p></li>
-          <li class="landing-panel"><span class="landing-stage" aria-hidden="true">04</span><h3><button type="button" data-stage="4" aria-pressed="false" aria-controls="stage-output-4" disabled>业务项目 A/B</button></h3><p class="landing-milestone">任务管理与协作权限</p><p>从任务 CRUD 走到团队协作、登录与角色权限。</p></li>
-          <li class="landing-panel"><span class="landing-stage" aria-hidden="true">05</span><h3><button type="button" data-stage="5" aria-pressed="false" aria-controls="stage-output-5" disabled>独立作品 C</button></h3><p class="landing-milestone">自主设计与讲解</p><p>自主选题，完成实现与验证，写下运行说明和技术讲解。</p></li>
-        </ol>
-        <div class="landing-panel landing-route-output" aria-live="polite">
-          <article id="stage-output-1"><h3><span>01 · HTTP / JSON 基础产出</span><strong>TaskServer.java</strong></h3><p>启动 JDK HttpServer，用 GET /api/tasks/1 检查状态码与 JSON 字段。</p></article>
-          <article id="stage-output-2"><h3><span>02 · SQL 与数据实验产出</span><strong>MySQL 查询与建表脚本</strong></h3><p>在隔离练习库执行 SQL，用结果集与数据约束核对查询和写入。</p></article>
-          <article id="stage-output-3"><h3><span>03 · Spring Boot 入门产出</span><strong>pom.xml · Spring Boot 控制器</strong></h3><p>编译并启动 Maven 工程，发送请求验证控制器响应。</p></article>
-          <article id="stage-output-4"><h3><span>04 · 业务项目 A/B产出</span><strong>任务管理 REST API · 协作权限</strong></h3><p>检查任务增删改查，再用不同角色验证业务权限。</p></article>
-          <article id="stage-output-5"><h3><span>05 · 独立作品 C产出</span><strong>可运行源码 · README</strong></h3><p>按运行说明复现核心流程，结合检查结果讲清技术选择。</p></article>
+    <section id="route" class="landing-width landing-section" aria-labelledby="route-title">
+      <div class="landing-section-head" data-reveal>
+        <span class="landing-eyebrow">FULL-STACK ROUTE</span>
+        <h2 id="route-title">课外探索 · 按兴趣选学</h2>
+        <p class="landing-section-note">按兴趣选学 HTTP、SQL、Spring Boot 和业务开发，也可以完成一件独立作品。点击下方任意阶段，即时预览对应工程产出。</p>
+      </div>
+
+      <ol class="landing-route" data-preview="1" data-reveal aria-label="课外项目拓展路线">
+        <li class="landing-panel"><span class="landing-stage" aria-hidden="true">01</span><h3><button type="button" data-stage="1" aria-pressed="true" aria-controls="stage-output-1" disabled>HTTP / JSON 基础</button></h3><p class="landing-milestone">8 章</p><p>从 Java 程序起步，写出能返回 JSON 和状态码的 HTTP 接口。</p></li>
+        <li class="landing-panel"><span class="landing-stage" aria-hidden="true">02</span><h3><button type="button" data-stage="2" aria-pressed="false" aria-controls="stage-output-2" disabled>SQL 与数据实验</button></h3><p class="landing-milestone">6 章</p><p>创建数据表，练习查询、关联和更新，验证 SQL 结果。</p></li>
+        <li class="landing-panel"><span class="landing-stage" aria-hidden="true">03</span><h3><button type="button" data-stage="3" aria-pressed="false" aria-controls="stage-output-3" disabled>Spring Boot 入门</button></h3><p class="landing-milestone">4 章</p><p>用 Maven 搭起 Spring Boot 工程，实现并验证接口。</p></li>
+        <li class="landing-panel"><span class="landing-stage" aria-hidden="true">04</span><h3><button type="button" data-stage="4" aria-pressed="false" aria-controls="stage-output-4" disabled>业务项目 A/B</button></h3><p class="landing-milestone">任务管理与协作权限</p><p>从任务 CRUD 走到团队协作、登录与角色权限。</p></li>
+        <li class="landing-panel"><span class="landing-stage" aria-hidden="true">05</span><h3><button type="button" data-stage="5" aria-pressed="false" aria-controls="stage-output-5" disabled>独立作品 C</button></h3><p class="landing-milestone">自主设计与讲解</p><p>自主选题，完成实现与验证，写下运行说明和技术讲解。</p></li>
+      </ol>
+
+      <div class="landing-panel landing-route-output" aria-live="polite" data-reveal>
+        <article id="stage-output-1"><h3><span>01 · HTTP / JSON 基础产出</span><strong>TaskServer.java</strong></h3><p>启动 JDK HttpServer，用 GET /api/tasks/1 检查状态码与 JSON 字段。</p></article>
+        <article id="stage-output-2"><h3><span>02 · SQL 与数据实验产出</span><strong>MySQL 查询与建表脚本</strong></h3><p>在隔离练习库执行 SQL，用结果集与数据约束核对查询和写入。</p></article>
+        <article id="stage-output-3"><h3><span>03 · Spring Boot 入门产出</span><strong>pom.xml · Spring Boot 控制器</strong></h3><p>编译并启动 Maven 工程，发送请求验证控制器响应。</p></article>
+        <article id="stage-output-4"><h3><span>04 · 业务项目 A/B 产出</span><strong>任务管理 REST API · 协作权限</strong></h3><p>检查任务增删改查，再用不同角色验证业务权限。</p></article>
+        <article id="stage-output-5"><h3><span>05 · 独立作品 C产出</span><strong>可运行源码 · README</strong></h3><p>按运行说明复现核心流程，结合检查结果讲清技术选择。</p></article>
+      </div>
+
+      <div id="workspace" class="landing-project-demo" data-reveal>
+        <div class="landing-demo-heading">
+          <div>
+            <span class="landing-eyebrow">LIVE WORKBENCH</span>
+            <h3>工程编码工作台与接口数据沙盒</h3>
+            <p class="landing-section-note">在同一份工程里逐章实现功能，点击「运行并检查」体验五阶段自动化流水线，或切换状态码观察接口如何驱动前端页面。</p>
+          </div>
         </div>
-        <div id="workspace" class="landing-project-demo">
-        <h3>课外项目演示</h3>
-        <p class="landing-section-note">在同一份工程里逐章实现功能，运行后按反馈修正。以下以读取任务接口为例。</p>
-        <div class="landing-theater" data-run-state="done">
-          <div class="landing-window-bar">
-            <div class="landing-window-id"><span class="landing-project-dot" aria-hidden="true"></span><code>motion-http</code><span class="landing-window-file"><code>TaskController.java</code></span></div>
-            <button type="button" class="csx-btn landing-button landing-primary" id="landing-run" disabled><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12 8l-7 4.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>运行并检查</span></button>
+
+        <div class="landing-demo-split">
+          <div class="landing-theater" data-run-state="done">
+            <div class="landing-window-bar">
+              <div class="landing-window-id">
+                <span class="landing-project-dot" aria-hidden="true"></span>
+                <code>motion-http</code>
+                <span class="landing-window-file"><code>TaskController.java</code></span>
+              </div>
+              <button type="button" class="csx-btn landing-button landing-primary" id="landing-run" disabled>
+                <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12 8l-7 4.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span>运行并检查</span>
+              </button>
+            </div>
+            <div class="landing-workspace">
+              <article class="landing-steps">
+                <h3>当前任务 · 返回一条任务</h3>
+                <ol>
+                  <li><strong>打开任务控制器</strong><span>在 <code>TaskController.java</code> 中编写读取方法。</span></li>
+                  <li><strong>返回任务数据</strong><span>用 <code>GET /api/tasks/1</code> 检查响应。</span></li>
+                  <li><strong>对照预期结果</strong><span>预期收到 <code>200 OK</code>，响应含编号、标题和完成状态。</span></li>
+                </ol>
+                <div class="landing-file-tree"><h4>项目文件</h4><ul><li><code>pom.xml</code></li><li><code>Application.java</code></li><li><code>TaskController.java</code></li></ul></div>
+              </article>
+              <article class="landing-editor">
+                <h3><code>TaskController.java</code></h3>
+                <pre class="landing-editor-code"><code><span class="landing-code-line" data-line="1"><span class="landing-token-value">@GetMapping</span>(<span class="landing-token-string">"/api/tasks/1"</span>)</span>
+<span class="landing-code-line" data-line="2">Task getTask() {</span>
+<span class="landing-code-line landing-code-changed" data-line="3">    <span class="landing-token-value">return new</span> Task(1,</span>
+<span class="landing-code-line landing-code-changed" data-line="4">        <span class="landing-token-string">"学习制作任务接口"</span>, <span class="landing-token-value">false</span>);</span>
+<span class="landing-code-line" data-line="5">}</span></code></pre>
+              </article>
+            </div>
+            <section class="landing-run-console" aria-labelledby="run-title">
+              <h3 id="run-title">运行记录 <span>交互演示 · 示例输出</span></h3>
+              <progress class="landing-run-progress" aria-label="检查进度" max="5" value="5"></progress>
+              <ol class="landing-pipeline landing-run-pipeline" aria-label="检查阶段"><li data-phase="passed"><span aria-hidden="true">01</span>准备依赖</li><li data-phase="passed"><span aria-hidden="true">02</span>编译</li><li data-phase="passed"><span aria-hidden="true">03</span>启动</li><li data-phase="passed"><span aria-hidden="true">04</span>接口检查</li><li data-phase="passed"><span aria-hidden="true">05</span>整理结果</li></ol>
+              <p class="landing-run-status" role="status">检查全部通过</p>
+              <div class="landing-run-result">
+                <ul class="landing-assertions" aria-label="通过的断言">
+                  <li>服务在 8080 端口就绪</li>
+                  <li>HTTP 200 · application/json</li>
+                  <li>响应体包含 id / title / completed</li>
+                </ul>
+                <div class="landing-run-response"><strong>200 OK</strong><pre><code>{
+  "id": 1,
+  "title": "学习制作任务接口",
+  "completed": false
+}</code></pre></div>
+              </div>
+            </section>
           </div>
-          <div class="landing-workspace">
-            <article class="landing-steps">
-              <h3>当前任务 · 返回一条任务</h3>
-              <ol>
-                <li><strong>打开任务控制器</strong><span>在 <code>TaskController.java</code> 中编写读取方法。</span></li>
-                <li><strong>返回任务数据</strong><span>用 <code>GET /api/tasks/1</code> 检查响应。</span></li>
-                <li><strong>对照预期结果</strong><span>预期收到 <code>200 OK</code>，响应含编号、标题和完成状态。</span></li>
-              </ol>
-              <div class="landing-file-tree"><h4>项目文件</h4><ul><li><code>pom.xml</code></li><li><code>Application.java</code></li><li><code>TaskController.java</code></li></ul></div>
-            </article>
-            <article class="landing-editor">
-              <h3><code>TaskController.java</code></h3>
-              <pre class="landing-editor-code"><code><span class="landing-code-line" data-line="1"><span class="landing-token-value">@GetMapping</span>(<span class="landing-token-string">"/api/tasks/1"</span>)</span>
-  <span class="landing-code-line" data-line="2">Task getTask() {</span>
-  <span class="landing-code-line landing-code-changed" data-line="3">    <span class="landing-token-value">return new</span> Task(1,</span>
-  <span class="landing-code-line landing-code-changed" data-line="4">        <span class="landing-token-string">"学习制作任务接口"</span>, <span class="landing-token-value">false</span>);</span>
-  <span class="landing-code-line" data-line="5">}</span></code></pre>
-            </article>
-          </div>
-          <section class="landing-run-console" aria-labelledby="run-title">
-            <h3 id="run-title">运行记录 <span>交互演示 · 示例输出</span></h3>
-            <progress class="landing-run-progress" aria-label="检查进度" max="5" value="5"></progress>
-            <ol class="landing-pipeline landing-run-pipeline" aria-label="检查阶段"><li data-phase="passed"><span aria-hidden="true">01</span>准备依赖</li><li data-phase="passed"><span aria-hidden="true">02</span>编译</li><li data-phase="passed"><span aria-hidden="true">03</span>启动</li><li data-phase="passed"><span aria-hidden="true">04</span>接口检查</li><li data-phase="passed"><span aria-hidden="true">05</span>整理结果</li></ol>
-            <p class="landing-run-status" role="status">检查全部通过</p>
-            <div class="landing-run-result">
-              <ul class="landing-assertions" aria-label="通过的断言">
-                <li>服务在 8080 端口就绪</li>
-                <li>HTTP 200 · application/json</li>
-                <li>响应体包含 id / title / completed</li>
-              </ul>
-              <div class="landing-run-response"><strong>200 OK</strong><pre><code>{
-    "id": 1,
-    "title": "学习制作任务接口",
-    "completed": false
-  }</code></pre></div>
+
+          <section class="landing-panel landing-sandbox landing-project-sandbox" aria-labelledby="sandbox-title">
+            <div class="landing-sandbox-head">
+              <span class="bento-tag">交互式原理演示</span>
+              <h2 id="sandbox-title">接口数据沙盒</h2>
+              <p>切换响应状态，看看后端 JSON 如何瞬间改变网页上的任务状态。</p>
+            </div>
+            <div class="landing-request">
+              <code><strong>GET</strong> /api/tasks/1</code>
+              <div class="landing-statuses" role="group" aria-label="HTTP 响应状态">
+                <button type="button" class="csx-btn" data-status="200" aria-pressed="true" disabled>200</button>
+                <button type="button" class="csx-btn" data-status="404" aria-pressed="false" disabled>404</button>
+                <button type="button" class="csx-btn" data-status="500" aria-pressed="false" disabled>500</button>
+              </div>
+            </div>
+            <div class="landing-signal" aria-hidden="true"><span></span></div>
+            <div class="landing-code">
+              <div class="landing-code-bar"><span>模拟 JSON 响应</span><strong id="response-status">200 OK</strong></div>
+              <pre><code id="response-body">{
+  "id": <span class="landing-token-value">1</span>,
+  "title": <span class="landing-token-string">"学习制作任务接口"</span>,
+  "completed": <span class="landing-token-value">false</span>
+}</code></pre>
+            </div>
+            <div class="landing-task-preview">
+              <div class="landing-task" role="status"><span id="task-icon" aria-hidden="true"></span><span><strong id="task-title">学习制作任务接口</strong><small id="task-state">待完成</small></span></div>
+              <button type="button" class="csx-btn landing-button landing-secondary" id="task-toggle" aria-pressed="false" disabled>切换完成</button>
             </div>
           </section>
         </div>
-        <section class="landing-panel landing-sandbox landing-project-sandbox" aria-labelledby="sandbox-title">
-          <h2 id="sandbox-title">接口数据沙盒</h2>
-          <p>切换响应状态，看看 JSON 如何改变网页上的任务。</p>
-          <div class="landing-request">
-            <code><strong>GET</strong> /api/tasks/1</code>
-            <div class="landing-statuses" role="group" aria-label="HTTP 响应状态">
-              <button type="button" class="csx-btn" data-status="200" aria-pressed="true" disabled>200</button>
-              <button type="button" class="csx-btn" data-status="404" aria-pressed="false" disabled>404</button>
-              <button type="button" class="csx-btn" data-status="500" aria-pressed="false" disabled>500</button>
-            </div>
-          </div>
-          <div class="landing-signal" aria-hidden="true"><span></span></div>
-          <div class="landing-code">
-            <div class="landing-code-bar"><span>模拟 JSON 响应</span><strong id="response-status">200 OK</strong></div>
-            <pre><code id="response-body">{
-    "id": <span class="landing-token-value">1</span>,
-    "title": <span class="landing-token-string">"学习制作任务接口"</span>,
-    "completed": <span class="landing-token-value">false</span>
-  }</code></pre>
-          </div>
-          <div class="landing-task-preview">
-            <div class="landing-task" role="status"><span id="task-icon" aria-hidden="true"></span><span><strong id="task-title">学习制作任务接口</strong><small id="task-state">待完成</small></span></div>
-            <button type="button" class="csx-btn landing-button landing-secondary" id="task-toggle" aria-pressed="false" disabled>切换完成</button>
-          </div>
-        </section>
-        </div>
-      </details>
+      </div>
     </section>
 
-    <section id="faq" class="landing-section" aria-labelledby="faq-title">
-      <h2 id="faq-title">常见问题</h2>
+    <section class="landing-width landing-section landing-palette-showcase" aria-labelledby="palette-showcase-title" data-reveal>
+      <div class="landing-panel landing-palette-card">
+        <div class="landing-palette-copy">
+          <span class="landing-eyebrow">9 THEMES · LIGHT &amp; DARK</span>
+          <h2 id="palette-showcase-title">九套精选配色，全站浅深色毫秒切换</h2>
+          <p>默认「云杉翡翠」，保留经典「薄荷霓虹」，外加靛蓝极客、暖砂琥珀、深海晴空等九套主题。现在点击下方胶囊即可实时重绘本页极光、脉冲电路与代码块。</p>
+        </div>
+        <div class="landing-palette-chips" data-palette-strip role="group" aria-label="快速体验九套网站配色">
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="emerald" aria-pressed="true" disabled><i style="--chip-color:#076F54"></i><span>云杉翡翠</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="indigo" aria-pressed="false" disabled><i style="--chip-color:#4F46E5"></i><span>靛蓝极客</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="ocean" aria-pressed="false" disabled><i style="--chip-color:#0284C7"></i><span>深海晴空</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="terracotta" aria-pressed="false" disabled><i style="--chip-color:#C2410C"></i><span>暖砂琥珀</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="rose" aria-pressed="false" disabled><i style="--chip-color:#BE123C"></i><span>暮光樱桃</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="amber" aria-pressed="false" disabled><i style="--chip-color:#B45309"></i><span>黑金律动</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="forest" aria-pressed="false" disabled><i style="--chip-color:#166534"></i><span>松林苔原</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="graphite" aria-pressed="false" disabled><i style="--chip-color:#2563EB"></i><span>极昼极夜</span></button>
+          <button type="button" class="csx-btn landing-palette-chip" data-palette-pick="cupcake-synthwave" aria-pressed="false" disabled><i style="--chip-color:#EC4899"></i><span>薄荷霓虹</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="landing-width landing-section" aria-labelledby="faq-title" data-reveal>
+      <div class="landing-section-head">
+        <span class="landing-eyebrow">FAQ</span>
+        <h2 id="faq-title">常见问题</h2>
+      </div>
       <div class="landing-panel landing-faq">
         <details><summary>适合什么基础？</summary><p>可以从正在学习的课程开始。数据库原理提供预置数据、实验要求、参考答案和解析，用于课内练习与考前复习。</p></details>
         <details><summary>需要在本机配置环境吗？</summary><p>课内数据库实验可直接在网页编写、运行与判分。选学课外项目时，可以按项目说明使用网页工作台或本地 IDE。</p></details>
@@ -256,15 +564,23 @@
       </div>
     </section>
 
-    <section class="landing-panel landing-close" aria-labelledby="close-title">
-      <svg class="landing-close-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M26 15 11 30l12 12 5.5-5.5L22 30l9.5-9.5ZM38 49 53 34 41 22l-5.5 5.5L42 34l-9.5-9.5Z"/></svg>
-      <h2 id="close-title">开始你的课内练习</h2>
+    <section class="landing-width landing-panel landing-close" aria-labelledby="close-title" data-reveal>
+      <svg class="landing-close-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor"><path d="M26 15 11 30l12 12 5.5-5.5L22 30l9.5-9.5ZM38 49 53 34 41 22l-5.5 5.5L42 34l-9.5 9.5Z"/></svg>
+      <div class="landing-close-copy">
+        <span class="landing-eyebrow">READY TO BUILD</span>
+        <h2 id="close-title">开始你的课内练习</h2>
+        <p>把每道 SQL 实验题、每套考前模拟卷和第一个属于你的后端网站，都在这里亲手跑通。</p>
+      </div>
       <div class="landing-actions" data-access-actions>
-          <a class="csx-btn landing-button landing-primary" data-register href="/register">用邮箱注册</a>
-          <a class="csx-btn landing-button landing-secondary" data-login href="/login">登录工作台</a>
-        </div>
+        <a class="csx-btn landing-button landing-primary landing-magnetic" data-register href="/register" target="_blank" rel="noopener noreferrer">用邮箱注册</a>
+        <a class="csx-btn landing-button landing-secondary landing-magnetic" data-login href="/login" target="_blank" rel="noopener noreferrer">登录工作台</a>
+      </div>
     </section>
   </main>
-  <footer class="landing-footer landing-width"><a href="/">码起步</a><span>课内实验与考前复习 · 课外项目选学</span></footer>
+
+  <footer class="landing-footer landing-width">
+    <a href="/">码起步 · Maqibu</a>
+    <span>课内实验与考前复习 · 课外项目选学</span>
+  </footer>
 </body>
 </html>
