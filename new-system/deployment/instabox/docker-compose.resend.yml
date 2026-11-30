@@ -2,7 +2,7 @@
 services:
   backend:
     environment:
-      CS_MAIL_MODE: http
+      CS_MAIL_MODE: https
       CS_MAIL_FROM: ${CS_MAIL_FROM:?Set the verified Resend sender}
       CS_MAIL_FROM_NAME: ${CS_MAIL_FROM_NAME:-码起步}
       CS_MAIL_API_URL: https://api.resend.com/emails
