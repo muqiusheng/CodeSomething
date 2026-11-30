@@ -156,7 +156,6 @@ export function AdminOverview() {
           icon={UsersRound}
           tone="primary"
           badge={`今日 ${formatNumber(data.activeToday)}`}
-          ratio={data.registered ? (data.active7Days ?? 0) / data.registered : null}
           hint={`注册 ${formatNumber(data.registered)} / 名额 ${formatNumber(data.registration.total)}${!data.registration.registrationOpen ? ' · 已暂停' : ''}`}
           to="/admin/users?window=active-7"
         />
@@ -166,7 +165,6 @@ export function AdminOverview() {
           icon={GraduationCap}
           tone="success"
           badge={startedRatio == null ? undefined : percent(startedRatio)}
-          ratio={startedRatio}
           hint={`课内通关 ${formatNumber(data.schoolCompleted ?? 0)} 次 · 模考 ${formatNumber(data.examCount ?? 0)} 次`}
           to="/admin/school"
         />
@@ -176,7 +174,6 @@ export function AdminOverview() {
           icon={Activity}
           tone="info"
           badge={data.jobsSummary ? `7日 ${formatNumber(data.jobsSummary.last7DaysSubmitted)} 份` : undefined}
-          ratio={recentPassRate}
           hint={`今日提交 ${formatNumber(data.jobsSummary?.todaySubmitted ?? 0)} · 累计 ${formatNumber(data.submissions)}`}
           to="/admin/submissions"
         />

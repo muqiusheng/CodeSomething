@@ -12,11 +12,11 @@ const actions: Record<string,string> = {
   local_execution_blocked:'拦截本机执行',account_locked:'账号登录锁定',tutor_probed:'探测 AI 连接',
   email_verified:'验证学员邮箱',mail_test_sent:'发送测试邮件',
   question_created:'创建题目',question_updated:'更新题目',question_deleted:'删除题目',audit_exported:'导出审计日志',
-  announcement_created:'发布公告',announcement_updated:'更新公告',announcement_deleted:'删除公告',
+  announcement_created:'发布公告',announcement_updated:'更新公告',announcement_deleted:'删除公告',announcement_image_uploaded:'上传公告配图',
   feedback_replied:'回复留言',feedback_deleted:'删除留言',
 };
 const targets:Record<string,string>={registration:'注册设置',user:'账号',job:'评测作业',course:'课程',invitation:'邀请码',
-  container:'容器',tutor:'AI 辅导',mail:'邮件服务',question:'题目',audit:'审计日志',request:'请求',announcement:'全站公告',feedback:'用户留言'};
+  container:'容器',tutor:'AI 辅导',mail:'邮件服务',question:'题目',audit:'审计日志',request:'请求',announcement:'全站公告',media_asset:'公告配图',feedback:'用户留言'};
 
 function AuditTarget({row}: {row:AuditRow}) {
   const title=targets[row.target_type]||row.target_type;

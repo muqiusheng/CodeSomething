@@ -1,7 +1,7 @@
 import {useState, type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {adminWrite, query} from '../../api/admin-api';
-import {AdminNotice, ConfirmAction, DataState, Status, TableFrame, formatTime, label, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
+import {AdminNotice, ConfirmAction, DataState, Pager, Status, TableFrame, formatTime, label, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
 import {size, type Health} from './AdminOverview';
 
 type Container = {id: string; name: string; kind: 'check'|'mysql'; state: string; status: string; jobId: string;
@@ -58,7 +58,7 @@ function MailHealth({mail, onTest}: {mail: NonNullable<Health['mail']>; onTest: 
 export function AdminRunners() {
   const health = useAdminData<Health>('/system/health', 15000);
   const containers = useAdminData<Container[]>('/system/containers', 10000);
-  const {applied,apply,reset}=useAdminFilters({kind:'',state:''});
+  const {applied,page,pageSize,setPage,setPageSize,apply,reset}=useAdminFilters({kind:'',state:''});
   const [confirmation,setConfirmation] = useState<Confirmation|null>(null);
   const [result,setResult] = useState('');
   const [probing,setProbing] = useState(false);
@@ -72,6 +72,10 @@ export function AdminRunners() {
   const runningSql = containers.data?.filter(container => container.kind==='mysql' && container.state==='running').length;
   const pool=health.data?.mysqlPool;
   const visible=containers.data?.filter(row=>(!applied.kind||row.kind===applied.kind)&&(!applied.state||row.state===applied.state));
+  const total = visible?.length ?? 0;
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, lastPage);
+  const pageItems = visible ? visible.slice((safePage - 1) * pageSize, safePage * pageSize) : undefined;
   return <>
     <div className="admin-heading"><h1>运行环境</h1><button className="csx-btn" type="button" onClick={() => {health.refresh();containers.refresh();}}>刷新状态</button></div>
     <section className="admin-card"><div className="admin-section-heading"><h2>服务连通性</h2><button type="button" className="csx-btn" disabled={probing} onClick={()=>void probe()}>{probing?'正在探测…':'探测 AI 连接'}</button></div>
@@ -107,9 +111,9 @@ export function AdminRunners() {
       </div>
       <AdminNotice text={result} onClose={()=>setResult('')}/>
       <DataState loading={!containers.data} error={containers.error} retry={containers.refresh}/>
-      {visible && (visible.length ? <TableFrame name="隔离容器列表"><table className="csx-table admin-data-table">
+      {pageItems && (pageItems.length ? <TableFrame name="隔离容器列表"><table className="csx-table admin-data-table">
         <thead><tr><th scope="col">容器</th><th scope="col">用途</th><th scope="col">使用者</th><th scope="col">活跃 / 空闲</th><th scope="col">关联作业</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
-        <tbody>{visible.map(container => {
+        <tbody>{pageItems.map(container => {
           const snapshot = container.kind === 'mysql' && container.state === 'running';
           const button = snapshot ? '保存快照并释放' : '停止并释放';
           return <tr key={container.id}>
@@ -136,6 +140,7 @@ export function AdminRunners() {
           </tr>;
         })}</tbody>
       </table></TableFrame> : <p className="admin-empty">当前没有隔离容器。</p>)}
+      {visible && <Pager data={{items: pageItems ?? [], page: safePage, size: pageSize, total}} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     {confirmation && <ConfirmAction confirmation={confirmation} onClose={() => setConfirmation(null)}/>}
   </>;

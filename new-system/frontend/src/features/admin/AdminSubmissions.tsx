@@ -95,7 +95,6 @@ export function AdminSubmissions() {
           value={percent(recentPassRate)}
           icon={CircleCheck}
           tone="success"
-          ratio={recentPassRate}
           hint={`累计通过率 ${percent(summary.data.passRate)}`}
         />
         <AdminKpiCard

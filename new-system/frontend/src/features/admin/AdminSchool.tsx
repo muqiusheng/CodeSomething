@@ -75,7 +75,6 @@ export function AdminSchool() {
           value={average(summary.data.examAverage)}
           icon={Gauge}
           tone="info"
-          ratio={summary.data.examAverage == null ? null : summary.data.examAverage / 100}
           hint="已完成判分的试卷平均得分"
         />
         <AdminKpiCard
@@ -83,7 +82,6 @@ export function AdminSchool() {
           value={percent(summary.data.examPassRate)}
           icon={Target}
           tone="success"
-          ratio={summary.data.examPassRate}
           hint={`全站课程收藏 ${formatNumber(summary.data.bookmarkCount ?? 0)} 项`}
         />
       </section>

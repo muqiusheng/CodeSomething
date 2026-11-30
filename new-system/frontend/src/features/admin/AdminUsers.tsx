@@ -43,7 +43,6 @@ export function AdminUsers() {
   const canManage = (row:UserRow) => row.id!==user?.userId && row.id!=='admin' && (row.role==='ROLE_STUDENT'||initialAdmin);
 
   const canNudge = (row: UserRow) => row.role === 'ROLE_STUDENT' && row.status === 'active';
-  const activeShare = (count: number) => summary.data?.registered ? count / summary.data.registered : 0;
 
   function setSelected(row: UserRow|null) {
     setParameters(previous => {
@@ -127,7 +126,6 @@ export function AdminUsers() {
           icon={Activity}
           tone="success"
           badge={`今日 ${formatNumber(summary.data.activeToday)}`}
-          ratio={activeShare(summary.data.active7Days ?? 0)}
           hint={`近 30 天活跃 ${formatNumber(summary.data.active30Days ?? 0)} 人`}
           active={applied.window === 'active-7'}
           onClick={() => apply({window: applied.window === 'active-7' ? '' : 'active-7'})}
@@ -138,7 +136,6 @@ export function AdminUsers() {
           icon={GraduationCap}
           tone="info"
           badge={summary.data.registered ? percent((summary.data.usersSummary?.startedLearners ?? 0) / summary.data.registered) : undefined}
-          ratio={activeShare(summary.data.usersSummary?.startedLearners ?? 0)}
           hint={`未验证邮箱 ${formatNumber(summary.data.usersSummary?.unverified ?? 0)} 人`}
           active={applied.emailVerified === 'false'}
           onClick={() => apply({emailVerified: applied.emailVerified === 'false' ? '' : 'false'})}
@@ -150,8 +147,6 @@ export function AdminUsers() {
           tone="warning"
           badge={`已冻结 ${formatNumber(summary.data.usersSummary?.disabled ?? 0)}`}
           hint="注册满 7 天且近 7 天无学习记录"
-          active={applied.status === 'disabled'}
-          onClick={() => apply({status: applied.status === 'disabled' ? '' : 'disabled'})}
         />
       </section>
     )}
@@ -187,7 +182,7 @@ export function AdminUsers() {
                     <span>{row.username}</span>
                     {row.password_change_required ? <span className="admin-inline-pill">待改密</span> : null}
                   </span>
-                  <small>{row.email || '—'} · {emailStatus(row)}</small>
+                  <small>{row.role === 'ROLE_ADMIN' ? (row.email || '管理员账号') : `${row.email || '—'} · ${emailStatus(row)}`}</small>
                 </div>
               </div>
             </th>
@@ -232,7 +227,7 @@ export function AdminUsers() {
       <DataState loading={!profile.data} error={profile.error} retry={profile.refresh}/>
       {profile.data && <>
         {current && <dl className="admin-facts">
-          <div><dt>邮箱</dt><dd>{current.email||'—'}</dd></div><div><dt>邮箱验证</dt><dd>{emailStatus(current)}</dd></div>
+          <div><dt>邮箱</dt><dd>{current.email||'—'}</dd></div><div><dt>邮箱验证</dt><dd>{current.role === 'ROLE_ADMIN' ? '不适用' : emailStatus(current)}</dd></div>
           <div><dt>注册时间</dt><dd>{formatTime(current.created_at)}</dd></div>
           <div><dt>最近活跃</dt><dd>{formatTime(current.last_seen_at)}</dd></div>
           <div><dt>待改密</dt><dd>{current.password_change_required?'是':'否'}</dd></div>

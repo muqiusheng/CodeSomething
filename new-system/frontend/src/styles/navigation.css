@@ -67,6 +67,9 @@ html[data-motion=reduce] :is(.sidebar nav>a,.sidebar .utility,.sidebar .profile-
   grid-column:1;position:sticky;inset:0 auto auto;width:100%;height:100dvh;min-width:0;
   padding:var(--space-2);overflow-x:clip;align-items:stretch;
  }
+ #root > .sidebar > nav:not(.sidebar-space-link) {
+  min-height:0;overflow-y:auto;scrollbar-width:thin;
+ }
  .sidebar .brand,.sidebar nav>a,.sidebar .personal-trigger {
   display:grid;
   grid-template-columns:var(--rail-icon-slot) max-content auto;
@@ -80,7 +83,7 @@ html[data-motion=reduce] :is(.sidebar nav>a,.sidebar .utility,.sidebar .profile-
  .sidebar .brand { margin:0 0 var(--space-3); }
  .sidebar .personal-trigger-copy,.sidebar .nav-label,.sidebar .brand-name { white-space:nowrap; }
  .sidebar nav>a {grid-template-columns:calc(var(--rail-icon-slot) - 2px) max-content;}
- .sidebar :is(.brand-symbol,nav>a>svg,.personal-trigger>.avatar) {justify-self:center;margin-inline:0;}
+ .sidebar :is(.brand-symbol,nav>a>svg,.personal-trigger>.avatar,.personal-trigger>.user-avatar) {justify-self:center;margin-inline:0;}
  .sidebar :is(.brand-name,.nav-label,.personal-trigger-copy) {margin-inline-start:4px;}
  .sidebar .sidebar-bottom { align-items:stretch; padding-inline:0; }
  .sidebar :is(.brand-name,.nav-label,.sidebar-toggle-label,.personal-trigger-copy,.personal-trigger>svg) {
