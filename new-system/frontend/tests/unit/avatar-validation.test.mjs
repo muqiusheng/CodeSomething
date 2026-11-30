@@ -4,7 +4,9 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_WEBP_MAX_BYTES,
   ANNOUNCEMENT_IMAGE_MAX_BYTES,
+  DEFAULT_AVATAR_COUNT,
   defaultAvatarPalette,
+  defaultAvatarVariant,
   validateAnnouncementImageFile,
   validateAvatarFile,
 } from '../../src/features/auth/avatar-validation.mjs';
@@ -29,11 +31,19 @@ test('validateAnnouncementImageFile accepts PNG/JPEG/WebP/GIF up to 5MB and reje
   assert.equal(validateAnnouncementImageFile({name: 'huge.jpg', type: 'image/jpeg', size: ANNOUNCEMENT_IMAGE_MAX_BYTES + 1}).ok, false);
 });
 
-test('defaultAvatarPalette produces deterministic palette index in 0..5', () => {
+test('defaultAvatarPalette and defaultAvatarVariant produce deterministic indexes', () => {
   const a = defaultAvatarPalette('alice');
   const b = defaultAvatarPalette('alice');
   assert.equal(a, b);
   assert.ok(Number.isInteger(a) && a >= 0 && a < 6);
   const empty = defaultAvatarPalette('');
   assert.ok(Number.isInteger(empty) && empty >= 0 && empty < 6);
+
+  assert.equal(DEFAULT_AVATAR_COUNT, 8);
+  const v1 = defaultAvatarVariant('demo_student_1');
+  const v2 = defaultAvatarVariant('demo_student_1');
+  assert.equal(v1, v2);
+  assert.ok(Number.isInteger(v1) && v1 >= 0 && v1 < DEFAULT_AVATAR_COUNT);
+  const vEmpty = defaultAvatarVariant('');
+  assert.ok(Number.isInteger(vEmpty) && vEmpty >= 0 && vEmpty < DEFAULT_AVATAR_COUNT);
 });

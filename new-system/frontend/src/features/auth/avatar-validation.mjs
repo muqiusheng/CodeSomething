@@ -66,12 +66,22 @@ export function validateAnnouncementImageFile(file) {
   return {ok: true, message: ''};
 }
 
-export function defaultAvatarPalette(seed) {
+export const DEFAULT_AVATAR_COUNT = 8;
+
+function hashSeed(seed) {
   const input = typeof seed === 'string' && seed.trim() ? seed.trim() : 'codesomething';
   let hash = 2166136261;
   for (const ch of input) {
     hash ^= ch.codePointAt(0) ?? 0;
     hash = Math.imul(hash, 16777619);
   }
-  return Math.abs(hash) % 6;
+  return Math.abs(hash);
+}
+
+export function defaultAvatarPalette(seed) {
+  return hashSeed(seed) % 6;
+}
+
+export function defaultAvatarVariant(seed) {
+  return hashSeed(seed) % DEFAULT_AVATAR_COUNT;
 }

@@ -3,8 +3,6 @@
 
 /* Unified User Avatar & Avatar Manager */
 .user-avatar{
-  --avatar-bg:color-mix(in oklab,var(--primary, #2563eb) 16%,var(--surface-muted, #eef2f7));
-  --avatar-ink:var(--primary-ink, var(--primary, #2563eb));
   position:relative;
   display:inline-flex;
   align-items:center;
@@ -12,21 +10,10 @@
   flex:none;
   overflow:hidden;
   border-radius:999px;
-  border:1px solid color-mix(in oklab,var(--text, #111827) 12%,transparent);
-  background:radial-gradient(circle at 30% 25%,color-mix(in oklab,var(--avatar-ink) 20%,transparent),transparent 70%),var(--avatar-bg);
-  color:var(--avatar-ink);
+  border:1px solid color-mix(in oklab,var(--text, #111827) 14%,transparent);
+  background:var(--surface-muted, #eef2f7);
   user-select:none;
 }
-.user-avatar[data-tone="1"]{--avatar-bg:color-mix(in oklab,#0f766e 16%,var(--surface-muted,#ecfdf5));--avatar-ink:#0f766e;}
-.user-avatar[data-tone="2"]{--avatar-bg:color-mix(in oklab,#b45309 15%,var(--surface-muted,#fffbeb));--avatar-ink:#b45309;}
-.user-avatar[data-tone="3"]{--avatar-bg:color-mix(in oklab,#6d28d9 15%,var(--surface-muted,#f5f3ff));--avatar-ink:#6d28d9;}
-.user-avatar[data-tone="4"]{--avatar-bg:color-mix(in oklab,#0369a1 16%,var(--surface-muted,#f0f9ff));--avatar-ink:#0369a1;}
-.user-avatar[data-tone="5"]{--avatar-bg:color-mix(in oklab,#be123c 14%,var(--surface-muted,#fff1f2));--avatar-ink:#be123c;}
-html[data-theme="dark"] .user-avatar[data-tone="1"]{--avatar-ink:#5eead4;}
-html[data-theme="dark"] .user-avatar[data-tone="2"]{--avatar-ink:#fcd34d;}
-html[data-theme="dark"] .user-avatar[data-tone="3"]{--avatar-ink:#c4b5fd;}
-html[data-theme="dark"] .user-avatar[data-tone="4"]{--avatar-ink:#7dd3fc;}
-html[data-theme="dark"] .user-avatar[data-tone="5"]{--avatar-ink:#fda4af;}
 
 .user-avatar-xs{width:24px;height:24px;}
 .user-avatar-sm{width:30px;height:30px;}
@@ -34,7 +21,7 @@ html[data-theme="dark"] .user-avatar[data-tone="5"]{--avatar-ink:#fda4af;}
 .user-avatar-lg{width:48px;height:48px;}
 .user-avatar-xl{width:76px;height:76px;}
 .user-avatar-img{width:100%;height:100%;object-fit:cover;display:block;}
-.user-avatar-fallback{width:76%;height:76%;display:block;}
+.user-avatar-art{width:100%;height:100%;display:block;}
 
 .avatar-manager-layout{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
 .avatar-manager-preview{position:relative;flex:none;}
