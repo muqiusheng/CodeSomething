@@ -11,4 +11,4 @@
 - 邀请码兼容版通过全部 95 项前端单测、TypeScript/Vite 构建及 Instabox 镜像构建。桌面与手机尺寸、主题和工作台交互记录见[本地验收](README.md)。
 - Instabox 切换前端容器后，后端健康，认证状态返回 `inviteRequired: true`。源站学习入口、注册、课内和课外入口以及两个实验相关深链接匹配同一构建。首次切换的探针遗漏了源站入口认证请求头，按预案回滚。修正探针后完成切换。
 - 18:30 公网开放后，`/`、`/learn`、`/register`、`/school`、`/path`、`/learn/web-basics` 和 `/school/database-systems/lab-01-workbench` 均返回 200。公开首页和学习入口引用的 CSS 与 JavaScript 均可访问。公网使用的 `app-DWOeWqp-.js` 与源站 SHA-256 一致，为 `eb758ae034c47979cc4ac5d796ee488a4b948cb44bcbbbb757ba699c307900a0`。公网健康接口返回 `UP`，认证配置返回 `enabled: true`、`inviteRequired: true`。未登录的隔离浏览器确认注册表单的邀请码为必填项。此次公网验收未使用专用学员提交注册或判题。
-- 主站生成加密版本包 `release-0430-110-20261130`。切换后生成的快照 `codesomething-20261130T100540.127408Z.tar.gz` 通过隔离恢复检查，覆盖 17 个 SQLite 数据库和 6 份 MySQL 快照。首次向上海传输版本包达到例行任务的 15 分钟上限，本次发布使用同一备份流程延长时限重试。重试批次 `codesomething-20261130T102828.132997Z.tar.gz` 的清单记录 `mysql_checkpoint=complete`，上海已确认恢复配置文件的校验。加密版本包与该批数据快照仍待接收回执。
+- 主站生成加密版本包 `release-0430-110-20261130`。首次向上海传输达到例行任务的 15 分钟上限，随后通过同一备份流程延长该次传输时限。最终批次快照 `codesomething-20261130T102828.132997Z.tar.gz` 的清单记录 `mysql_checkpoint=complete`。该快照在主站通过 SHA-256 核验和隔离恢复检查，覆盖 17 个 SQLite 数据库和 6 份 MySQL 快照。上海已确认数据快照及恢复配置文件的接收和校验，加密版本包与配套清单仍待回执。
