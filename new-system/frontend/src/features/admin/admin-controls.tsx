@@ -6,6 +6,7 @@ import {Modal} from '../../components/ui/modal';
 import {InlineSpinner,PageSkeleton} from '../../components/shared/LoadingState';
 import {useScopedRead} from '../../hooks/useScopedRead';
 import {useAdminPreferences} from './admin-preferences';
+import {ALLOWED_PAGE_SIZES, resolvePageSize} from './admin-preferences-state.mjs';
 
 const number = new Intl.NumberFormat('zh-CN');
 const time = new Intl.DateTimeFormat('zh-CN', {dateStyle: 'short', timeStyle: 'short'});
@@ -91,7 +92,7 @@ export function useAdminData<T>(path: string | null, interval = 0) {
 
 export function useAdminFilters<T extends Record<string, string>>(defaults: T) {
   const [params, setParams] = useSearchParams();
-  const {pageSize} = useAdminPreferences();
+  const {pageSize: preferredPageSize} = useAdminPreferences();
   const applied = Object.fromEntries(Object.entries(defaults).map(([key, value]) => [key, params.get(key) ?? value])) as T;
   const filterKey = JSON.stringify(applied);
   const [draft, setDraft] = useState({key: filterKey, values: applied});
@@ -99,6 +100,7 @@ export function useAdminFilters<T extends Record<string, string>>(defaults: T) {
   const filters = draft.key === filterKey ? draft.values : applied;
   const requestedPage = Number(params.get('page'));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 1000) : 1;
+  const pageSize = resolvePageSize(params.get('size'), preferredPageSize);
 
   function update(values: Record<string,string>) {
     setParams(previous => {
@@ -116,13 +118,17 @@ export function useAdminFilters<T extends Record<string, string>>(defaults: T) {
     update({...values, ...extra, page: ''});
   }
 
-  return {params, applied, filters, page, pageSize:Number(pageSize), apply,
+  return {params, applied, filters, page, pageSize, apply,
     reset: () => {
       setDraft({key:filterKey,values:defaults});
       update({...Object.fromEntries(Object.keys(defaults).map(key=>[key,''])),page:''});
     },
     setFilter: (key: keyof T, value: string) => setDraft({key: filterKey, values: {...filters, [key]: value}}),
     setPage: (value: number) => update({page: value > 1 ? String(value) : ''}),
+    setPageSize: (value: number) => {
+      const normalized = resolvePageSize(value, preferredPageSize);
+      update({size: String(normalized), page: ''});
+    },
   };
 }
 
@@ -140,13 +146,34 @@ export function TableFrame({name, children}: {name: string; children: ReactNode}
   return <div className="admin-table-frame" role="region" aria-label={name} tabIndex={0}>{children}</div>;
 }
 
-export function Pager<T>({data, setPage}: {data: Page<T>; setPage: (page: number) => void}) {
+export function Pager<T>({data, setPage, pageSize, setPageSize}: {
+  data: Page<T>;
+  setPage: (page: number) => void;
+  pageSize?: number;
+  setPageSize?: (size: number) => void;
+}) {
   const last = Math.max(1, Math.ceil(data.total / data.size));
+  const currentSize = pageSize ?? data.size;
   return <nav className="admin-pager" aria-label="分页">
     <span className="admin-pager-count">共 {formatNumber(data.total)} 条记录 · 第 {data.page}/{last} 页</span>
-    <div className="admin-pager-buttons">
-      <button className="csx-btn csx-btn-outline" type="button" disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}><ChevronLeft size={14} aria-hidden="true"/>上一页</button>
-      <button className="csx-btn csx-btn-outline" type="button" disabled={data.page >= last} onClick={() => setPage(data.page + 1)}>下一页<ChevronRight size={14} aria-hidden="true"/></button>
+    <div className="admin-pager-controls">
+      {setPageSize && (
+        <label className="admin-pager-size">
+          <span>每页</span>
+          <select
+            className="csx-select csx-select-sm"
+            aria-label="每页展示条数"
+            value={ALLOWED_PAGE_SIZES.includes(currentSize) ? currentSize : 10}
+            onChange={event => setPageSize(Number(event.target.value))}
+          >
+            {ALLOWED_PAGE_SIZES.map(size => <option key={size} value={size}>{size} 条</option>)}
+          </select>
+        </label>
+      )}
+      <div className="admin-pager-buttons">
+        <button className="csx-btn csx-btn-outline" type="button" disabled={data.page <= 1} onClick={() => setPage(data.page - 1)}><ChevronLeft size={14} aria-hidden="true"/>上一页</button>
+        <button className="csx-btn csx-btn-outline" type="button" disabled={data.page >= last} onClick={() => setPage(data.page + 1)}>下一页<ChevronRight size={14} aria-hidden="true"/></button>
+      </div>
     </div>
   </nav>;
 }

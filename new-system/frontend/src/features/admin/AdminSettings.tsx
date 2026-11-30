@@ -3,6 +3,7 @@ import {useLocation} from 'react-router-dom';
 import {ThemeSettings} from '../../components/shared/ThemeControls';
 import {MotionSettings} from '../../components/shared/WorkspaceExtras';
 import {adminOptions, setAdminPreference, useAdminPreferences} from './admin-preferences';
+import {AvatarManagerCard} from '../auth/AvatarManagerCard';
 import '../../styles/settings.css';
 
 const labels = {
@@ -33,6 +34,7 @@ export function AdminSettings() {
 
   return <>
     <div className="admin-heading"><h1>设置</h1></div>
+    <AvatarManagerCard variant="admin"/>
     <div id="appearance" tabIndex={-1} className="settings-section-anchor"><ThemeSettings/></div>
     <section className="admin-card admin-settings">
       <h2>控制台配色</h2>

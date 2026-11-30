@@ -1,14 +1,17 @@
 import {useMemo, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
-import {CircleCheck, ClipboardList, Hourglass, RefreshCw, Trash2} from 'lucide-react';
+import {AlertTriangle, CircleCheck, ClipboardList, Hourglass, RefreshCw, Trash2} from 'lucide-react';
 import {adminWrite, query, type Page} from '../../api/admin-api';
 import {CodeEditor} from '../../components/code/CodeEditor';
+import {UserAvatar} from '../../components/shared/UserAvatar';
 import {Modal} from '../../components/ui/modal';
 import {chapterTitles} from '../../api/learning-api';
-import {AdminSummaryMetric} from './AdminSummaryMetric';
+import {AdminKpiCard} from './AdminSummaryMetric';
+import {type Overview} from './AdminOverview';
+import {percent} from './AdminSchool';
 import {AdminNotice, ConfirmAction, DataState, DateFilter, Pager, RowActions, SearchFilter, Status, TableFrame, formatNumber, formatTime, label, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
 
-type Job = {id: string; submission_id: string; status: string; created_at: string; course_id: string; stage_id: string; user_id: string; username: string; user_status: string; pruned: boolean};
+type Job = {id: string; submission_id: string; status: string; created_at: string; course_id: string; stage_id: string; user_id: string; username: string; avatarUrl?: string | null; user_status: string; pruned: boolean};
 type Report = {assertions?: {passed: boolean; name: string; expected: unknown; actual: unknown}[]; log?: string; message?: string};
 type Detail = Job & {digest: string; source: string; report?: Report};
 type SnapshotFile = {path: string; content: string};
@@ -21,7 +24,7 @@ const courses: Record<string,string> = {
 };
 
 export function AdminSubmissions() {
-  const {params, applied, filters, page, pageSize, setPage, setFilter, apply, reset} = useAdminFilters({
+  const {params, applied, filters, page, pageSize, setPage, setPageSize, setFilter, apply, reset} = useAdminFilters({
     status:'',courseId:'',keyword:'',from:'',to:'',userId:'',
   });
   const userId=applied.userId;
@@ -34,7 +37,7 @@ export function AdminSubmissions() {
   const settings = useAdminData<{retentionHours:number}>('/jobs/snapshot-retention');
   const retention = settings.data?.retentionHours ?? 24;
   const jobs = useAdminData<Page<Job>>('/jobs' + query({page,size:pageSize,...applied}),4000);
-  const summary = useAdminData<{submissions:number;passRate:number|null;pending:number;errors:Record<string,number>}>('/analytics/overview',30000);
+  const summary = useAdminData<Overview>('/analytics/overview',30000);
   const user=useAdminData<{username:string}>(userId?'/users/'+encodeURIComponent(userId)+'/summary':null);
 
   function select(job?:Job) {
@@ -64,26 +67,63 @@ export function AdminSubmissions() {
 
   const errorEntries = summary.data ? Object.entries(summary.data.errors).sort((a,b)=>b[1]-a[1]) : [];
 
+  const recentPassRate = summary.data?.jobsSummary?.last7DaysPassRate ?? summary.data?.passRate ?? null;
+
   return <>
-    <div className="admin-heading"><h1>评测作业</h1><div className="admin-tools"><button className="csx-btn csx-btn-outline" type="button" onClick={jobs.refresh}><RefreshCw size={16} aria-hidden="true"/>刷新队列</button>
-      <button className="csx-btn csx-btn-outline" type="button" onClick={()=>setPruning(true)}><Trash2 size={16} aria-hidden="true"/>清理快照</button>
-    </div></div>
-    {summary.data && <div className="admin-summary-row">
-      <dl className="admin-inline-summary" aria-label="课外评测统计">
-        <AdminSummaryMetric label="课外提交" value={formatNumber(summary.data.submissions)} icon={ClipboardList}/>
-        <AdminSummaryMetric label="判题通过率" value={summary.data.passRate == null ? '—' : (summary.data.passRate * 100).toFixed(1) + '%'}
-          icon={CircleCheck} tone="success" ratio={summary.data.passRate} chart="ring"/>
-        <AdminSummaryMetric label="待完成作业" value={formatNumber(summary.data.pending)} icon={Hourglass} tone="warning"/>
-      </dl>
-      {errorEntries.length > 0 && <div className="admin-error-chips" aria-label="失败原因筛选">
-        <span>失败分布</span>
-        {errorEntries.map(([reason,count], index) => <button key={reason} type="button" className="admin-filter-chip"
-          aria-pressed={applied.status===reason} onClick={()=>apply({status:applied.status===reason?'':reason})}>
-          <span className="admin-error-dot" data-tone={index % 3} aria-hidden="true"/>{label(reason)} <strong>{count}</strong>
-        </button>)}
-      </div>}
+    <div className="admin-heading">
+      <div className="admin-heading-copy">
+        <h1>评测作业</h1>
+        <p className="admin-heading-sub">{retention === 24 ? '快照默认保留 24 小时，超期自动清理；可按失败类型快速排查。' : `快照保留 ${retention} 小时，超期自动清理；可按失败类型快速排查。`}</p>
+      </div>
+      <div className="admin-tools">
+        <button className="csx-btn csx-btn-outline" type="button" onClick={jobs.refresh}><RefreshCw size={16} aria-hidden="true"/>刷新队列</button>
+        <button className="csx-btn csx-btn-outline" type="button" onClick={()=>setPruning(true)}><Trash2 size={16} aria-hidden="true"/>清理快照</button>
+      </div>
+    </div>
+    {summary.data && (
+      <section className="admin-kpi-row" aria-label="课外评测统计">
+        <AdminKpiCard
+          label="近 7 天提交"
+          value={formatNumber(summary.data.jobsSummary?.last7DaysSubmitted ?? summary.data.submissions)}
+          icon={ClipboardList}
+          tone="primary"
+          badge={`今日 ${formatNumber(summary.data.jobsSummary?.todaySubmitted ?? 0)}`}
+          hint={`累计课外提交 ${formatNumber(summary.data.submissions)} 份`}
+        />
+        <AdminKpiCard
+          label="近 7 天通过率"
+          value={percent(recentPassRate)}
+          icon={CircleCheck}
+          tone="success"
+          ratio={recentPassRate}
+          hint={`累计通过率 ${percent(summary.data.passRate)}`}
+        />
+        <AdminKpiCard
+          label="待完成队列"
+          value={formatNumber(summary.data.pending)}
+          icon={Hourglass}
+          tone="warning"
+          badge={summary.data.pending > 0 ? '处理中' : '空闲'}
+          hint="点击只看排队与运行中作业"
+          active={applied.status === 'pending'}
+          onClick={() => apply({status: applied.status === 'pending' ? '' : 'pending'})}
+        />
+        <AdminKpiCard
+          label="近 24 小时异常"
+          value={formatNumber(summary.data.jobsSummary?.last24hErrors ?? 0)}
+          icon={AlertTriangle}
+          tone={(summary.data.jobsSummary?.last24hErrors ?? 0) > 0 ? 'error' : 'info'}
+          hint={`共 ${formatNumber(errorEntries.reduce((sum, [, count]) => sum + count, 0))} 条累计失败`}
+        />
+      </section>
+    )}
+    {errorEntries.length > 0 && <div className="admin-error-chips" aria-label="失败原因筛选">
+      <span>失败分布</span>
+      {errorEntries.map(([reason,count], index) => <button key={reason} type="button" className="admin-filter-chip"
+        aria-pressed={applied.status===reason} onClick={()=>apply({status:applied.status===reason?'':reason})}>
+        <span className="admin-error-dot" data-tone={index % 3} aria-hidden="true"/>{label(reason)} <strong>{count}</strong>
+      </button>)}
     </div>}
-    <p className="admin-snapshot-retention">{retention === 24 ? "快照默认保留 24 小时，超期自动清理" : `快照保留 ${retention} 小时，超期自动清理`}</p>
     <section className="admin-card admin-list">
       <form className="admin-form admin-filter-bar" aria-label="筛选评测作业" onSubmit={event => {event.preventDefault();apply();}}>
         <SearchFilter label="用户名或作业编号" placeholder="用户名、作业或提交编号…" name="keyword" maxLength={254} value={filters.keyword} onChange={event => setFilter('keyword',event.target.value)}/>
@@ -104,7 +144,15 @@ export function AdminSubmissions() {
       {jobs.data && (jobs.data.items.length ? <TableFrame name="评测作业列表"><table className="csx-table admin-data-table">
         <thead><tr><th scope="col">账号与作业</th><th scope="col">课程关卡</th><th scope="col">状态</th><th scope="col">排队时间</th><th scope="col">操作</th></tr></thead>
         <tbody>{jobs.data.items.map(job => <tr key={job.user_id+job.id}>
-          <th scope="row">{job.username}<small><code>{job.id}</code></small></th><td>{chapterTitles[job.stage_id] || job.stage_id}<small>{courses[job.course_id] || job.course_id}</small></td>
+          <th scope="row">
+            <div className="admin-user-cell">
+              <UserAvatar src={job.avatarUrl} name={job.username} size="xs" decorative/>
+              <div className="admin-user-cell-text">
+                <span>{job.username}</span>
+                <small><code>{job.id}</code></small>
+              </div>
+            </div>
+          </th><td>{chapterTitles[job.stage_id] || job.stage_id}<small>{courses[job.course_id] || job.course_id}</small></td>
           <td><Status value={job.status}/>{job.pruned && <small className="admin-pruned-label">快照已清理</small>}</td><td className="admin-table-number">{formatTime(job.created_at)}</td>
           <td><RowActions subject={`${job.username}的作业 ${job.id}`} actions={[
             ...(cancellable.has(job.status) ? [{label: '终止作业', run: () => act(job, 'kill'), destructive: true}] : []),
@@ -114,7 +162,7 @@ export function AdminSubmissions() {
           </RowActions></td>
         </tr>)}</tbody>
       </table></TableFrame> : <p className="admin-empty">没有符合条件的评测作业。</p>)}
-      {jobs.data && <Pager data={jobs.data} setPage={setPage}/>}
+      {jobs.data && <Pager data={jobs.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     {pruning && <PruneSnapshots retention={retention} onClose={()=>setPruning(false)} onPruned={result=>{
       setPruning(false);

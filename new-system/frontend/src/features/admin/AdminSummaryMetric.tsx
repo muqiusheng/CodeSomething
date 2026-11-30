@@ -1,28 +1,84 @@
 import type {LucideIcon} from 'lucide-react';
 import type {ReactNode} from 'react';
+import {Link} from 'react-router-dom';
 
-type Metric = {
+export type KpiTone = 'primary' | 'success' | 'info' | 'warning' | 'error';
+
+export type KpiCardProps = {
   label: string;
   value: ReactNode;
+  hint?: ReactNode;
   icon: LucideIcon;
-  tone?: 'primary' | 'success' | 'info' | 'warning';
+  tone?: KpiTone;
+  badge?: ReactNode;
   ratio?: number | null;
-  chart?: 'bar' | 'ring';
+  to?: string;
+  onClick?: () => void;
+  active?: boolean;
 };
 
-export function AdminSummaryMetric({label, value, icon: Icon, tone = 'primary', ratio, chart}: Metric) {
+export function AdminKpiCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = 'primary',
+  badge,
+  ratio,
+  to,
+  onClick,
+  active,
+}: KpiCardProps) {
   const percent = ratio != null && Number.isFinite(ratio) ? Math.min(100, Math.max(0, ratio * 100)) : null;
-  return <div className="admin-metric" data-tone={tone}>
-    <dt><span className="admin-metric-icon"><Icon size={16} aria-hidden="true"/></span>{label}</dt>
-    <dd>
-      <span>{value}</span>
-      {chart === 'bar' && percent !== null && <progress className="csx-progress admin-metric-bar"
-        value={percent} max={100} aria-label={label + '占比'}/>}
-      {chart === 'ring' && percent !== null && <svg className="admin-metric-ring" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" className="admin-metric-track"/>
-        {percent > 0 && <circle cx="12" cy="12" r="9" fill="none" pathLength="100"
-          strokeDasharray={percent + ' 100'} strokeLinecap="round" transform="rotate(-90 12 12)"/>}
-      </svg>}
-    </dd>
-  </div>;
+  const content = (
+    <>
+      <div className="admin-kpi-v2-head">
+        <span className="admin-kpi-v2-label">{label}</span>
+        <span className="admin-kpi-v2-icon" data-tone={tone}>
+          <Icon size={16} aria-hidden="true"/>
+        </span>
+      </div>
+      <div className="admin-kpi-v2-main">
+        <strong className="admin-kpi-v2-value">{value}</strong>
+        {badge && <span className="admin-kpi-v2-badge" data-tone={tone}>{badge}</span>}
+      </div>
+      {percent !== null && (
+        <div className="admin-kpi-v2-bar" aria-hidden="true">
+          <span data-tone={tone} style={{width: `${percent}%`}}/>
+        </div>
+      )}
+      {hint && <p className="admin-kpi-v2-hint">{hint}</p>}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link className="admin-kpi-v2 admin-kpi-v2-interactive" data-tone={tone} to={to}>
+        {content}
+      </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className="admin-kpi-v2 admin-kpi-v2-interactive"
+        data-tone={tone}
+        data-active={active || undefined}
+        aria-pressed={active}
+        onClick={onClick}
+      >
+        {content}
+      </button>
+    );
+  }
+  return (
+    <div className="admin-kpi-v2" data-tone={tone}>
+      {content}
+    </div>
+  );
+}
+
+export function AdminSummaryMetric(props: KpiCardProps) {
+  return <AdminKpiCard {...props}/>;
 }

@@ -18,6 +18,7 @@ import java.util.*;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ConnectionCallback;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.json.JsonMapper;
@@ -31,7 +32,12 @@ public class AdminController {
     private static final Set<String> GRADED = Set.of("passed", "compile_error", "business_error", "sql_error");
     private static final Set<String> ERRORS = Set.of(
         "compile_error", "business_error", "timed_out", "timeout", "environment_error", "sql_error", "output_limit", "cleanup_failed");
-    private static final String USER_COLUMNS = "id,username,email,email_verified_at,(SELECT count(*)>1 FROM users other WHERE other.email=users.email AND other.deleted_at IS NULL) AS duplicate_email,role,status,created_at,last_seen_at,password_change_required,completed_count AS completed";
+    private static final String USER_COLUMNS = """
+        id,username,email,email_verified_at,
+        (SELECT count(*)>1 FROM users other WHERE other.email=users.email AND other.deleted_at IS NULL) AS duplicate_email,
+        role,status,created_at,last_seen_at,password_change_required,completed_count AS completed,
+        '/api/v1/media/' || nullif(avatar_asset_id,'') AS avatarUrl
+        """;
     private final LearningDataSource storage;
     private final JdbcTemplate accounts;
     private final AuthService auth;
@@ -65,7 +71,7 @@ public class AdminController {
     record Invite(int maxUses,int hours,String note) {}
 
     @GetMapping("/users")
-    Page users(@RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="20") int size,
+    Page users(@RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="10") int size,
                @RequestParam(defaultValue="") String keyword, @RequestParam(defaultValue="") String role,
                @RequestParam(defaultValue="") String status,@RequestParam(defaultValue="registered") String sort,
                @RequestParam(defaultValue="") String window, @RequestParam(required=false) Boolean emailVerified) {
@@ -238,11 +244,62 @@ public class AdminController {
         }
         var result=new LinkedHashMap<String,Object>();
         result.putAll(analytics.overview(db));
-        result.put("registration",auth.quota());
+        result.put("registration",auth.quota(db));
         result.put("administrators",administrators);result.put("submissions",submissions);
         result.put("passed",passed);result.put("graded",graded);result.put("pending",pending);
         result.put("passRate",graded==0?null:(double)passed/graded);result.put("errors",errors);
+
+        Instant now=Instant.now();
+        var usersSummary=analytics.usersSummary(db,now);
+        var jobsSummary=jobsSummary(db,now);
+        result.put("usersSummary",usersSummary);
+        result.put("jobsSummary",jobsSummary);
+        result.put("actionQueue",Map.of(
+            "pendingFeedback",result.get("pendingFeedback"),
+            "pendingJobs",pending,
+            "unverifiedUsers",usersSummary.get("unverified"),
+            "recentFailedJobs24h",jobsSummary.get("last24hErrors"),
+            "recentPendingFeedback",analytics.recentPendingFeedback(db)));
         return result;
+    }
+
+    private Map<String,Object> jobsSummary(JdbcTemplate db,Instant now) {
+        var queries=new NamedParameterJdbcTemplate(db);
+        var args=Map.of(
+            "today",secondPrefix(now.atZone(ZONE).toLocalDate().atStartOfDay(ZONE).toInstant()),
+            "last7Days",secondPrefix(now.minus(7,ChronoUnit.DAYS)),
+            "last24h",secondPrefix(now.minus(24,ChronoUnit.HOURS)),
+            "last30Days",secondPrefix(now.minus(30,ChronoUnit.DAYS)),
+            "end",secondPrefix(now.plusSeconds(1)),
+            "graded",List.copyOf(GRADED),"errors",List.copyOf(ERRORS));
+        var result=queries.queryForMap("""
+            SELECT (SELECT count(*) FROM admin_job_index
+                    WHERE created_at>=:today AND created_at<:end) AS todaySubmitted,
+                   (SELECT count(*) FROM admin_job_index
+                    WHERE created_at>=:last7Days AND created_at<:end) AS last7DaysSubmitted,
+                   (SELECT count(*) FROM admin_job_index
+                    WHERE status='passed' AND created_at>=:last7Days AND created_at<:end) AS last7DaysPassed,
+                   (SELECT count(*) FROM admin_job_index
+                    WHERE status IN (:graded) AND created_at>=:last7Days AND created_at<:end) AS last7DaysGraded,
+                   (SELECT count(*) FROM admin_job_index
+                    WHERE status IN (:errors) AND created_at>=:last24h AND created_at<:end) AS last24hErrors
+            """,args);
+        long graded=((Number)result.get("last7DaysGraded")).longValue();
+        long passed=((Number)result.get("last7DaysPassed")).longValue();
+        result.put("last7DaysPassRate",graded==0?null:(double)passed/graded);
+        result.put("topFailedStages",queries.queryForList("""
+            SELECT course_id AS courseId,stage_id AS stageId,
+                   count(CASE WHEN status IN (:errors) THEN 1 END) AS failedCount,count(*) AS totalCount
+            FROM admin_job_index WHERE created_at>=:last30Days AND created_at<:end AND course_id<>'' AND stage_id<>''
+            GROUP BY course_id,stage_id HAVING failedCount>0
+            ORDER BY failedCount DESC,course_id,stage_id LIMIT 5
+            """,args));
+        return result;
+    }
+
+    // The prefix sorts before both the whole-second and fractional forms of an Instant.
+    private static String secondPrefix(Instant instant) {
+        return instant.toString().substring(0,19);
     }
 
     @GetMapping("/analytics/activity-timeline")
@@ -254,7 +311,7 @@ public class AdminController {
     Page jobs(@RequestParam(defaultValue="") String status,@RequestParam(defaultValue="") String userId,
               @RequestParam(defaultValue="") String courseId,@RequestParam(defaultValue="") String keyword,
               @RequestParam(defaultValue="") String from,@RequestParam(defaultValue="") String to,
-              @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int size) {
+              @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="10") int size) {
         page(page,size);
         if (keyword.length()>254) throw ApiException.invalid("keyword","检索词过长。");
         var args = new ArrayList<Object>();
@@ -275,7 +332,11 @@ public class AdminController {
         int total=accounts.queryForObject("SELECT count(*)"+where,Integer.class,args.toArray());
         args.add(size);
         args.add((page-1L)*size);
-        var rows=accounts.queryForList("SELECT j.*,CASE WHEN u.deleted_at IS NULL THEN u.username ELSE '已删除账号' END AS username,u.status AS user_status"+where
+        var rows=accounts.queryForList("""
+            SELECT j.*,CASE WHEN u.deleted_at IS NULL THEN u.username ELSE '已删除账号' END AS username,
+                u.status AS user_status,
+                CASE WHEN u.deleted_at IS NULL THEN '/api/v1/media/' || nullif(u.avatar_asset_id,'') END AS avatarUrl
+            """+where
             +" ORDER BY j.created_at DESC,j.id,j.user_id,j.kind LIMIT ? OFFSET ?",args.toArray());
         rows.forEach(row -> row.put("pruned", row.get("snapshot_pruned_at") != null));
         return new Page(rows,page,size,total);
@@ -563,7 +624,7 @@ public class AdminController {
     }
 
     @GetMapping("/audit")
-    Page audit(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="30") int size,
+    Page audit(@RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="10") int size,
                @RequestParam(defaultValue="") String action,@RequestParam(defaultValue="") String operator,
                @RequestParam(defaultValue="") String keyword,@RequestParam(defaultValue="") String from,
                @RequestParam(defaultValue="") String to) {
@@ -652,7 +713,7 @@ public class AdminController {
     @GetMapping("/school/labs")
     Map<String,Object> labProgress(@RequestParam(defaultValue="") String userId,@RequestParam(defaultValue="") String keyword,
                                     @RequestParam(defaultValue="") String labId,@RequestParam(defaultValue="") String status,
-                                    @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int size) {
+                                    @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="10") int size) {
         page(page,size);
         var labs=school.labs();
         String cte="""
@@ -693,7 +754,7 @@ public class AdminController {
     @GetMapping("/school/exams")
     Map<String,Object> exams(@RequestParam(defaultValue="") String userId,@RequestParam(defaultValue="") String keyword,
                              @RequestParam(defaultValue="") String paperId,@RequestParam(defaultValue="1") int page,
-                             @RequestParam(defaultValue="20") int size) {
+                             @RequestParam(defaultValue="10") int size) {
         return Map.of("attempts",examAttempts(userId,keyword,paperId,page,size),"papers",analytics.papers(),"mistakes",analytics.mistakes(userId));
     }
 

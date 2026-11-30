@@ -13,7 +13,7 @@ const states = {draft:'草稿',published:'已发布',archived:'已归档'};
 const blank: Question = {id:'',topic:'http',prompt:'',options:['','','',''],answer:0,explanation:'',status:'draft',revision:0};
 
 export function AdminQuestions() {
-  const {filters, applied, page, pageSize, setPage, setFilter, apply, reset} = useAdminFilters({topic:'',status:'',keyword:''});
+  const {filters, applied, page, pageSize, setPage, setPageSize, setFilter, apply, reset} = useAdminFilters({topic:'',status:'',keyword:''});
   const [editing,setEditing] = useState<Question | null>(null);
   const [notice,setNotice] = useState('');
   const [error,setError] = useState('');
@@ -62,7 +62,7 @@ export function AdminQuestions() {
             <button className="csx-btn csx-btn-sm" type="button" disabled={busy===question.id} onClick={()=>void changeState(question)}>{question.status==='published'?'归档':'发布'}</button>
           </RowActions></td></tr>)}</tbody>
       </table></TableFrame> : <p className="admin-empty">当前筛选下没有题目。</p>)}
-      {entries.data && <Pager data={entries.data} setPage={setPage}/>}
+      {entries.data && <Pager data={entries.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     {editing && <QuestionEditor question={editing} onClose={()=>setEditing(null)} onSaved={()=>{
       setEditing(null);setNotice('题目已保存。');entries.refresh();

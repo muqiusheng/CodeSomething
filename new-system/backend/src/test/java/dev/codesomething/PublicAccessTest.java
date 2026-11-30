@@ -11,6 +11,298 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PublicAccessTest {
+    @Test void managedListsDefaultToTenAndAcceptExplicitPageSizes() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            var db = app.getBean(dev.codesomething.storage.LearningDataSource.class).learning("admin");
+            db.update("""
+                WITH RECURSIVE fixtures(number) AS (SELECT 1 UNION ALL SELECT number+1 FROM fixtures WHERE number<24)
+                INSERT INTO users(id,username,password_hash,role,status,created_at,updated_at)
+                SELECT 'page-' || number,'page-' || number,'fixture','ROLE_STUDENT','active',?,? FROM fixtures
+                """, java.time.Instant.now().toString(), java.time.Instant.now().toString());
+            for (String list : java.util.List.of("users", "jobs", "audit", "school/labs", "school/exams", "announcements", "feedback", "questions")) {
+                String route = "/admin/" + list;
+                String pageKey = switch (list) {
+                    case "school/labs" -> "progress";
+                    case "school/exams" -> "attempts";
+                    default -> null;
+                };
+                for (int size : new int[]{10, 20, 50}) {
+                    var body = adminJson(app, route + (size == 10 ? "" : "?size=" + size), admin);
+                    var page = pageKey == null ? body : body.path(pageKey);
+                    assertEquals(size, page.path("size").asInt(), route);
+                    if ("users".equals(list)) assertEquals(Math.min(size, 25), page.path("items").size());
+                }
+                for (int invalid : new int[]{0, 101})
+                    assertError(400, "INVALID_REQUEST", request(app, "GET", route + "?size=" + invalid, null, admin, null));
+            }
+        }
+    }
+
+    @Test void adminOverviewAddsOperationalCountsWithoutChangingLegacyTotals() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            assertTrue(adminJson(app, "/admin/analytics/overview", admin).path("jobsSummary").path("last7DaysPassRate").isNull());
+            var db = app.getBean(dev.codesomething.storage.LearningDataSource.class).learning("admin");
+            var now = java.time.Instant.now();
+            var days = java.time.temporal.ChronoUnit.DAYS;
+            String old = now.minus(9, days).toString();
+            String today = now.toString();
+            for (var name : java.util.List.of("inactive", "active", "disabled", "new", "lab", "deleted")) {
+                String created = "new".equals(name) ? today : old;
+                String state = "disabled".equals(name) ? "disabled" : "active";
+                db.update("""
+                    INSERT INTO users(id,username,password_hash,role,status,created_at,updated_at,email_verified_at,completed_count,deleted_at)
+                    VALUES(?,?,'fixture','ROLE_STUDENT',?,?,?,?,?,?)
+                    """, name, name, state, created, created, "active".equals(name) ? today : null,
+                    "active".equals(name) ? 1 : 0, "deleted".equals(name) ? today : null);
+            }
+            db.update("INSERT INTO user_activity_hourly VALUES('active',?)", now.truncatedTo(java.time.temporal.ChronoUnit.HOURS).toString());
+            db.update("INSERT INTO admin_school_lab_activity VALUES('lab','lab-event','database-systems','lab-03-single-query','grade',1,?)", old);
+            var fixtures = java.util.List.of(
+                new String[]{"passed", "stage-a", today},
+                new String[]{"business_error", "stage-a", today},
+                new String[]{"environment_error", "stage-b", today},
+                new String[]{"queued", "stage-b", now.minus(2, days).toString()},
+                new String[]{"compile_error", "stage-a", old},
+                new String[]{"timed_out", "stage-b", now.minus(33, days).toString()});
+            int job = 0;
+            for (var fixture : fixtures) {
+                db.update("""
+                    INSERT INTO admin_job_index(user_id,kind,id,submission_id,course_id,stage_id,status,created_at)
+                    VALUES('active','java',?,'same-submission','http-json-basics',?,?,?)
+                    """, "overview-job-" + job++, fixture[1], fixture[0], fixture[2]);
+            }
+            db.update("INSERT INTO admin_submission_index VALUES('active','java','same-submission',?)", today);
+            for (int index = 0; index < 7; index++) {
+                db.update("""
+                    INSERT INTO learner_feedback(id,user_id,username,category,title,content,status,created_at,updated_at)
+                    VALUES(?,'active','active','feature',?,'test',?,?,?)
+                    """, "feedback-" + index, "Feedback " + index, index < 6 ? "pending" : "reviewed",
+                    now.minusSeconds(120 - index * 10L).toString(), today);
+            }
+            var overview = adminJson(app, "/admin/analytics/overview", admin);
+            assertEquals(5, overview.path("registered").asInt());
+            assertEquals(1, overview.path("submissions").asInt());
+            assertEquals(1, overview.path("passed").asInt());
+            assertEquals(3, overview.path("graded").asInt());
+            assertEquals(1, overview.path("pending").asInt());
+            assertEquals(1.0 / 3, overview.path("passRate").asDouble());
+            assertEquals(1, overview.path("errors").path("timed_out").asInt());
+            assertEquals(6, overview.path("pendingFeedback").asInt());
+            var users = overview.path("usersSummary");
+            assertEquals(3, users.path("unverified").asInt());
+            assertEquals(1, users.path("disabled").asInt());
+            assertEquals(2, users.path("inactive7Days").asInt());
+            assertEquals(2, users.path("startedLearners").asInt());
+            var jobs = overview.path("jobsSummary");
+            assertEquals(3, jobs.path("todaySubmitted").asInt());
+            assertEquals(4, jobs.path("last7DaysSubmitted").asInt());
+            assertEquals(1, jobs.path("last7DaysPassed").asInt());
+            assertEquals(2, jobs.path("last7DaysGraded").asInt());
+            assertEquals(0.5, jobs.path("last7DaysPassRate").asDouble());
+            assertEquals(2, jobs.path("last24hErrors").asInt());
+            var stage = jobs.path("topFailedStages").get(0);
+            assertEquals("http-json-basics", stage.path("courseId").asText());
+            assertEquals("stage-a", stage.path("stageId").asText());
+            assertEquals(2, stage.path("failedCount").asInt());
+            assertEquals(3, stage.path("totalCount").asInt());
+            var queue = overview.path("actionQueue");
+            assertEquals(6, queue.path("pendingFeedback").asInt());
+            assertEquals(1, queue.path("pendingJobs").asInt());
+            assertEquals(3, queue.path("unverifiedUsers").asInt());
+            assertEquals(2, queue.path("recentFailedJobs24h").asInt());
+            var feedback = queue.path("recentPendingFeedback");
+            assertEquals(5, feedback.size());
+            assertEquals("feedback-5", feedback.get(0).path("id").asText());
+            assertEquals("active", feedback.get(0).path("username").asText());
+            assertEquals("feature", feedback.get(0).path("category").asText());
+            assertEquals("Feedback 5", feedback.get(0).path("title").asText());
+            assertTrue(feedback.get(0).hasNonNull("created_at"));
+        }
+    }
+
+    @Test void mediaAvatarLifecycleAndPublicCaching() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            var registered = register(app, "media-student");
+            String student = token(registered);
+            var initial = json.readTree(registered.body());
+            String owner = initial.path("userId").asText();
+            assertTrue(initial.path("avatarUrl").isNull());
+            String route = "/api/v1/auth/avatar";
+            var png = image("png");
+            assertError(401, "AUTH_REQUIRED", upload(app, route, png, null));
+            assertError(400, "INVALID_REQUEST", upload(app, route, "<svg/>".getBytes(java.nio.charset.StandardCharsets.UTF_8), student));
+            assertError(400, "INVALID_REQUEST", upload(app, route, java.util.Arrays.copyOf(png, 32), student));
+            assertError(413, "FILE_TOO_LARGE", upload(app, route, new byte[2 * 1024 * 1024 + 1], student));
+            assertError(413, "FILE_TOO_LARGE", upload(app, route, new byte[6 * 1024 * 1024 + 1], student));
+            var created = upload(app, route, png, student);
+            assertEquals(200, created.statusCode(), created.body());
+            String first = json.readTree(created.body()).path("avatarUrl").asText();
+            var publicImage = binaryRequest(app, "GET", first, null);
+            assertEquals(200, publicImage.statusCode());
+            assertEquals("image/png", publicImage.headers().firstValue("Content-Type").orElseThrow());
+            assertEquals("nosniff", publicImage.headers().firstValue("X-Content-Type-Options").orElseThrow());
+            assertEquals("default-src 'none'; sandbox", publicImage.headers().firstValue("Content-Security-Policy").orElseThrow());
+            assertEquals("public, max-age=31536000, immutable", publicImage.headers().firstValue("Cache-Control").orElseThrow());
+            String hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(publicImage.body()));
+            assertEquals("\"" + hash + "\"", publicImage.headers().firstValue("ETag").orElseThrow());
+            var cropped = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(publicImage.body()));
+            assertEquals(256, cropped.getWidth());
+            assertEquals(256, cropped.getHeight());
+            var head = binaryRequest(app, "HEAD", first, null);
+            assertEquals(200, head.statusCode());
+            assertEquals(0, head.body().length);
+            assertEquals(publicImage.body().length, head.headers().firstValueAsLong("Content-Length").orElseThrow());
+            assertEquals(304, binaryRequest(app, "GET", first, "\"different\", W/\"" + hash + "\"").statusCode());
+            assertEquals(405, binaryRequest(app, "POST", first, null).statusCode());
+            assertError(404, "MEDIA_NOT_FOUND", request(app, "GET", "/api/v1/media/bad-id", null, null, null));
+            assertEquals(first, adminJson(app, "/auth/me", student).path("avatarUrl").asText());
+            assertEquals(first, json.readTree(login(app, "media-student", "Acceptance-Student-92").body()).path("avatarUrl").asText());
+            assertEquals(first, adminJson(app, "/admin/users?keyword=media-student", admin).path("items").get(0).path("avatarUrl").asText());
+            assertEquals(first, adminJson(app, "/admin/users/" + owner, admin).path("account").path("avatarUrl").asText());
+            assertEquals(201, request(app, "POST", "/api/v1/feedback", """
+                {"category":"feature","title":"Avatar test","content":"Feedback retains a profile reference"}
+                """, student, null).statusCode());
+            var db = app.getBean(dev.codesomething.storage.LearningDataSource.class).learning("admin");
+            db.update("""
+                INSERT INTO admin_job_index(user_id,kind,id,submission_id,course_id,stage_id,status,created_at)
+                VALUES(?,'java','avatar-job','avatar-job','http-json-basics','run-server','passed',?)
+                """, owner, java.time.Instant.now().toString());
+            assertEquals(first, adminJson(app, "/admin/jobs?userId=" + owner, admin).path("items").get(0).path("avatarUrl").asText());
+            assertEquals(first, adminJson(app, "/admin/feedback", admin).path("items").get(0).path("avatarUrl").asText());
+
+            var replacement = upload(app, route, image("jpeg"), student);
+            assertEquals(200, replacement.statusCode(), replacement.body());
+            String second = json.readTree(replacement.body()).path("avatarUrl").asText();
+            assertNotEquals(first, second);
+            assertEquals(404, binaryRequest(app, "GET", first, null).statusCode());
+            var jpeg = binaryRequest(app, "GET", second, null);
+            assertEquals("image/jpeg", jpeg.headers().firstValue("Content-Type").orElseThrow());
+            assertEquals(256, javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(jpeg.body())).getWidth());
+            var deleted = request(app, "DELETE", route, null, student, null);
+            assertEquals(200, deleted.statusCode(), deleted.body());
+            assertTrue(json.readTree(deleted.body()).path("avatarUrl").isNull());
+            assertEquals(404, binaryRequest(app, "GET", second, null).statusCode());
+            String third = json.readTree(upload(app, route, png, student).body()).path("avatarUrl").asText();
+            assertEquals(204, request(app, "DELETE", "/admin/users/" + owner, null, admin, null).statusCode());
+            assertEquals(404, binaryRequest(app, "GET", third, null).statusCode());
+            assertTrue(adminJson(app, "/admin/feedback", admin).path("items").get(0).path("avatarUrl").isNull());
+            assertTrue(adminJson(app, "/admin/jobs?userId=" + owner, admin).path("items").get(0).path("avatarUrl").isNull());
+            assertEquals(0, db.queryForObject("SELECT count(*) FROM media_assets", Integer.class));
+            var adminAvatar = upload(app, route, png, admin);
+            assertEquals(200, adminAvatar.statusCode(), adminAvatar.body());
+            for (int attempt = 2; attempt <= 10; attempt++) {
+                assertError(400, "INVALID_REQUEST", upload(app, route, new byte[0], admin));
+            }
+            assertError(429, "RATE_LIMIT", upload(app, route, png, admin));
+            assertEquals(200, request(app, "DELETE", route, null, admin, null).statusCode());
+        }
+    }
+
+    @Test void communityImagesAndReadReceiptsSurviveSessionsAndTrackRevisions() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            String student = token(register(app, "announcement-student"));
+            String other = token(register(app, "announcement-other"));
+            String route = "/api/v1/admin/announcements";
+            String learnerRoute = "/api/v1/announcements";
+            var png = image("png");
+            assertError(403, "ADMIN_REQUIRED", upload(app, route + "/images", png, student));
+            assertError(400, "INVALID_REQUEST", upload(app, route + "/images", "<svg/>".getBytes(java.nio.charset.StandardCharsets.UTF_8), admin));
+            var uploaded = upload(app, route + "/images", png, admin);
+            assertEquals(201, uploaded.statusCode(), uploaded.body());
+            var asset = json.readTree(uploaded.body());
+            String id = asset.path("id").asText(), url = asset.path("url").asText();
+            assertEquals("/api/v1/media/" + id, url);
+            assertEquals("image/png", asset.path("contentType").asText());
+            assertEquals(asset.path("size").asInt(), binaryRequest(app, "GET", url, null).body().length);
+            String orphan = json.readTree(upload(app, route + "/images", png, admin).body()).path("id").asText();
+            String draft = """
+                {"title":"Announcement","content":"Release notes","imageIds":["%s","%s"]}
+                """.formatted(id, id);
+            assertError(400, "INVALID_REQUEST", request(app, "POST", route, draft.replace(id, java.util.UUID.randomUUID().toString()), admin, null));
+            var created = request(app, "POST", route, draft, admin, null);
+            assertEquals(201, created.statusCode(), created.body());
+            var announcement = json.readTree(created.body());
+            String announcementId = announcement.path("id").asText();
+            assertEquals(1, announcement.path("images").size());
+            assertEquals(id, announcement.path("images").get(0).path("id").asText());
+            assertEquals(url, announcement.path("imageUrl").asText());
+            var db = app.getBean(dev.codesomething.storage.LearningDataSource.class).learning("admin");
+            db.update("UPDATE media_assets SET created_at=? WHERE id IN (?,?)",
+                java.time.Instant.now().minus(java.time.Duration.ofHours(25)).toString(), id, orphan);
+            var fresh = upload(app, route + "/images", png, admin);
+            assertEquals(201, fresh.statusCode(), fresh.body());
+            assertEquals(200, binaryRequest(app, "GET", url, null).statusCode());
+            assertEquals(404, binaryRequest(app, "GET", "/api/v1/media/" + orphan, null).statusCode());
+            assertEquals(3, adminJson(app, "/admin/audit?action=announcement_image_uploaded", admin).path("total").asInt());
+
+            assertFalse(adminJson(app, learnerRoute, student).get(0).path("read").asBoolean(true));
+            assertEquals(204, request(app, "POST", learnerRoute + "/" + announcementId + "/read", null, student, null).statusCode());
+            String anotherSession = token(login(app, "announcement-student", "Acceptance-Student-92"));
+            assertTrue(adminJson(app, learnerRoute, anotherSession).get(0).path("read").asBoolean());
+            assertFalse(adminJson(app, learnerRoute, other).get(0).path("read").asBoolean(true));
+            var edited = request(app, "PATCH", route + "/" + announcementId, "{\"title\":\"Updated\"}", admin, null);
+            assertEquals(200, edited.statusCode(), edited.body());
+            assertEquals(url, json.readTree(edited.body()).path("imageUrl").asText());
+            assertFalse(adminJson(app, learnerRoute, student).get(0).path("read").asBoolean(true));
+            var shared = request(app, "POST", route, draft.replace("Announcement", "Second announcement"), admin, null);
+            assertEquals(201, shared.statusCode(), shared.body());
+            String sharedId = json.readTree(shared.body()).path("id").asText();
+            var unpublished = request(app, "POST", route, "{\"title\":\"Draft\",\"content\":\"Draft content\",\"status\":\"draft\"}", admin, null);
+            String unpublishedId = json.readTree(unpublished.body()).path("id").asText();
+            assertError(404, "ANNOUNCEMENT_NOT_FOUND", request(app, "POST", learnerRoute + "/" + unpublishedId + "/read", null, student, null));
+            assertEquals(204, request(app, "POST", learnerRoute + "/read-all", null, student, null).statusCode());
+            var published = adminJson(app, learnerRoute, student);
+            assertEquals(2, published.size());
+            for (var item : published) assertTrue(item.path("read").asBoolean());
+            var removed = request(app, "PATCH", route + "/" + announcementId, "{\"imageIds\":[]}", admin, null);
+            assertEquals(200, removed.statusCode(), removed.body());
+            assertTrue(json.readTree(removed.body()).path("imageUrl").isNull());
+            assertEquals(200, binaryRequest(app, "GET", url, null).statusCode());
+            assertEquals(204, request(app, "DELETE", route + "/" + sharedId, null, admin, null).statusCode());
+            assertEquals(404, binaryRequest(app, "GET", url, null).statusCode());
+            assertEquals(0, db.queryForObject("SELECT count(*) FROM announcement_reads WHERE announcement_id=?", Integer.class, sharedId));
+        }
+    }
+
+    private void assertError(int status, String code, HttpResponse<String> response) {
+        assertEquals(status, response.statusCode(), response.body());
+        assertEquals(code, json.readTree(response.body()).path("code").asText());
+    }
+
+    private static byte[] image(String format) throws java.io.IOException {
+        var image = new java.awt.image.BufferedImage(700, 400, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var bytes = new java.io.ByteArrayOutputStream();
+        assertTrue(javax.imageio.ImageIO.write(image, format, bytes));
+        return bytes.toByteArray();
+    }
+
+    private static HttpRequest.Builder mediaRequest(ConfigurableApplicationContext app, String path) {
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + app.getEnvironment().getProperty("local.server.port") + path));
+    }
+
+    private HttpResponse<byte[]> binaryRequest(ConfigurableApplicationContext app, String method, String path, String etag) throws Exception {
+        var builder = mediaRequest(app, path).method(method, HttpRequest.BodyPublishers.noBody());
+        if (etag != null) builder.header("If-None-Match", etag);
+        return client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private HttpResponse<String> upload(ConfigurableApplicationContext app, String path, byte[] bytes, String token) throws Exception {
+        String boundary = "test-image-boundary";
+        var body = new java.io.ByteArrayOutputStream();
+        body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"image.png\"\r\n"
+            + "Content-Type: image/png\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        body.write(bytes);
+        body.write(("\r\n--" + boundary + "--\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        var builder = mediaRequest(app, path).header("Content-Type", "multipart/form-data; boundary=" + boundary)
+            .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()));
+        if (token != null) builder.header("Authorization", "Bearer " + token);
+        return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     @Test void mailHealthAndTestingAreRestrictedAndAudited() throws Exception {
         try (var app = start()) {
             String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
@@ -612,12 +904,76 @@ class PublicAccessTest {
 
     @Test void duplicateUsernamePreservesCode() throws Exception {
         try (var app = start()) {
-            token(register(app,"existing-student"));
+            token(register(app,"码农.dev+1","existing@example.test",emailCode(app,"existing@example.test")));
             String email = "other@example.test", code = emailCode(app,email);
-            var duplicate = register(app,"EXISTING-STUDENT",email,code);
+            var duplicate = register(app,"  码农.DEV+1  ",email,code);
             assertEquals(409,duplicate.statusCode(),duplicate.body());
             assertEquals("ACCOUNT_EXISTS",json.readTree(duplicate.body()).path("code").asText());
             token(register(app,"new-student",email,code));
+        }
+    }
+
+    @Test void visibleUnicodeUsernamesRoundTripThroughRegistrationAndSessions() throws Exception {
+        try (var app = start()) {
+            var names = java.util.List.of("码农_#1!", "小王.dev+2", "甲!", "𠮷".repeat(32));
+            for (int i = 0; i < names.size(); i++) {
+                String name = names.get(i), email = "visible-" + i + "@example.test";
+                var registration = register(app, "  " + name + "  ", email, emailCode(app, email));
+                token(registration);
+                assertEquals(name, json.readTree(registration.body()).path("username").asText());
+                String learner = token(login(app, name, "Acceptance-Student-92"));
+                var me = request(app, "GET", "/auth/me", null, learner, null);
+                assertEquals(200, me.statusCode(), me.body());
+                assertEquals(name, json.readTree(me.body()).path("username").asText());
+                if (i == 1) {
+                    var feedback = request(app, "POST", "/feedback",
+                        "{\"category\":\"course\",\"title\":\"实验反馈\",\"content\":\"测试留言\"}", learner, null);
+                    assertEquals(201, feedback.statusCode(), feedback.body());
+                }
+            }
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            var users = adminJson(app, "/admin/users?keyword=%E5%B0%8F%E7%8E%8B.dev%2B", admin);
+            assertEquals(1, users.path("total").asInt());
+            assertEquals("小王.dev+2", users.path("items").get(0).path("username").asText());
+            var feedback = adminJson(app, "/admin/feedback?keyword=%E5%B0%8F%E7%8E%8B.dev%2B", admin);
+            assertEquals(1, feedback.path("total").asInt());
+            assertEquals("小王.dev+2", feedback.path("items").get(0).path("username").asText());
+        }
+    }
+
+    @Test void registrationRejectsAmbiguousAndInvisibleUsernames() throws Exception {
+        try (var app = start()) {
+            String email = "invalid-username@example.test", code = emailCode(app, email);
+            for (String name : java.util.List.of("邮箱@冒用", "空 格", "两\n行", "两\t段", "内\u00A0空", "内\u0007控",
+                    "双\u202E向", "私\uE000用", "𠮷", "中".repeat(33))) {
+                var response = register(app, name, email, code);
+                assertEquals(400, response.statusCode(), response.body());
+                var error = json.readTree(response.body());
+                assertEquals("INVALID_REQUEST", error.path("code").asText());
+                assertEquals("username", error.path("details").path("field").asText());
+                assertTrue(error.path("message").asText().contains("空格"));
+            }
+            token(register(app, "有效名", email, code));
+        }
+    }
+
+    @Test void auditCsvTreatsSymbolLeadingUsernamesAsText() throws Exception {
+        try (var app = start()) {
+            String admin = token(login(app, "admin", "Initial-Admin-Password-92"));
+            for (String name : java.util.List.of("=cmd", "+sum")) {
+                String email = "csv-" + name.substring(1) + "@example.test";
+                var registration = register(app, name, email, emailCode(app, email));
+                token(registration);
+                String id = json.readTree(registration.body()).path("userId").asText();
+                var promote = request(app, "PATCH", "/admin/users/" + id + "/role",
+                    "{\"role\":\"ROLE_ADMIN\"}", admin, null);
+                assertEquals(200, promote.statusCode(), promote.body());
+                String operator = token(login(app, name, "Acceptance-Student-92"));
+                var csv = request(app, "GET", "/admin/audit/export?action=audit_exported", null, operator, null);
+                assertEquals(200, csv.statusCode(), csv.body());
+                assertTrue(csv.body().contains(",\"'" + name + "\",\"audit_exported\""), csv.body());
+                assertFalse(csv.body().contains(",\"" + name + "\","), csv.body());
+            }
         }
     }
 
@@ -960,6 +1316,8 @@ class PublicAccessTest {
             var login = request(app, "POST", "/auth/login",
                 "{\"username\":\"admin\",\"password\":\"Initial-Admin-Password-92\"}", null, null);
             String access = token(login);
+            assertEquals("ROLE_ADMIN", json.readTree(login.body()).path("role").asText());
+            assertTrue(json.readTree(login.body()).path("email").isNull());
             String setCookie = login.headers().firstValue("Set-Cookie").orElseThrow();
             assertTrue(setCookie.contains("HttpOnly") && setCookie.contains("Secure") && setCookie.contains("SameSite=Lax"));
             String cookie = setCookie.split(";", 2)[0];

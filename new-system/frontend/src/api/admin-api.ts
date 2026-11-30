@@ -24,6 +24,10 @@ export async function adminWrite<T>(path: string, method: 'POST' | 'PATCH', body
   return (await request(path, {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs)})).json();
 }
 
+export async function adminUpload<T>(path: string, formData: FormData, timeoutMs = 30000): Promise<T> {
+  return (await request(path, {method: 'POST', body: formData, signal: AbortSignal.timeout(timeoutMs)})).json();
+}
+
 export async function adminDelete(path: string) {
   await request(path, {method: 'DELETE'});
 }

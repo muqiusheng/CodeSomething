@@ -69,6 +69,29 @@ final class AdminLearningAnalytics {
         return result;
     }
 
+    Map<String,Object> usersSummary(JdbcTemplate db,Instant now) {
+        Instant cutoff=now.minus(7,ChronoUnit.DAYS);
+        return db.queryForMap("""
+            SELECT count(CASE WHEN status='active' AND email_verified_at IS NULL THEN 1 END) AS unverified,
+                   count(CASE WHEN status='disabled' THEN 1 END) AS disabled,
+                   count(CASE WHEN status='active' AND unixepoch(created_at,'subsec')<=unixepoch(?,'subsec')
+                     AND NOT EXISTS (SELECT 1 FROM user_activity_hourly WHERE user_id=users.id AND hour>=?)
+                     THEN 1 END) AS inactive7Days,
+                   count(CASE WHEN status='active' AND (completed_count>0
+                     OR EXISTS (SELECT 1 FROM admin_school_lab_index WHERE user_id=users.id)
+                     OR EXISTS (SELECT 1 FROM admin_school_lab_activity WHERE user_id=users.id))
+                     THEN 1 END) AS startedLearners
+            FROM users WHERE
+            """+STUDENTS,cutoff.toString(),cutoff.toString());
+    }
+
+    List<Map<String,Object>> recentPendingFeedback(JdbcTemplate db) {
+        return db.queryForList("""
+            SELECT id,username,category,title,created_at FROM learner_feedback
+            WHERE status='pending' ORDER BY created_at DESC,id LIMIT 5
+            """);
+    }
+
     private List<Map<String,Object>> labFunnel(JdbcTemplate db) {
         var grouped=new HashMap<List<Object>,List<Map<String,Object>>>();
         for(var row:db.queryForList("""

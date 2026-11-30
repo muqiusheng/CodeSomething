@@ -45,7 +45,7 @@ public class QuestionBankController {
     @GetMapping("/api/v1/admin/questions")
     QuestionPage questions(@RequestParam(defaultValue="") String topic,@RequestParam(defaultValue="") String status,
                            @RequestParam(defaultValue="") String keyword,@RequestParam(defaultValue="1") int page,
-                           @RequestParam(defaultValue="20") int size) {
+                           @RequestParam(defaultValue="10") int size) {
         if(page<1 || size<1 || size>100) throw ApiException.invalid("page","分页范围无效。");
         if(keyword.length()>1000) throw ApiException.invalid("keyword","检索词过长。");
         String where = """

@@ -1,17 +1,18 @@
 import {InlineSpinner} from '../../components/shared/LoadingState';
+import {UserAvatar} from '../../components/shared/UserAvatar';
 import {useState, type FormEvent} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
-import {Activity, CalendarDays, CalendarRange, Ticket, UserPlus, Users} from 'lucide-react';
+import {Activity, GraduationCap, MoonStar, Ticket, Users} from 'lucide-react';
 import {adminDelete, adminWrite, query, type Page} from '../../api/admin-api';
 import {Modal} from '../../components/ui/modal';
 import {useAuth} from '../auth/AuthContext';
 import {AdminNotice, ConfirmAction, DataState, Pager, RowActions, SearchFilter, Status, TableFrame, formatNumber, formatTime, label, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
-import {MistakeTable, type ExamAttempt, type Mistake} from './AdminSchool';
-import {AdminSummaryMetric} from './AdminSummaryMetric';
+import {MistakeTable, percent, type ExamAttempt, type Mistake} from './AdminSchool';
+import {AdminKpiCard} from './AdminSummaryMetric';
 import {AdminNudgeDialog, type NudgeRecord, type NudgeTarget} from './AdminNudgeDialog';
 import {type Overview} from './AdminOverview';
 
-type UserRow = {id: string; username: string; email: string | null; role: string; status: string; completed: number;
+type UserRow = {id: string; username: string; email: string | null; avatarUrl?: string | null; role: string; status: string; completed: number;
   email_verified_at:string|null; duplicate_email:number; last_seen_at: string | null; created_at:string; password_change_required:number;schoolCompleted:number;schoolRequired:number;
   examCount:number;examBestScore:number|null;examRecentScore:number|null;bookmarkCount:number};
 type SchoolProgress = {labId: string; title: string; courseId: string; completed: number; required: number;
@@ -25,7 +26,7 @@ const courses: Record<string,string> = {'http-json-basics':'HTTP / JSON','sql-fo
 export function AdminUsers() {
   const {user} = useAuth();
   const initialAdmin = user?.userId === 'admin';
-  const {filters, applied, page, pageSize, setPage, setFilter, apply, reset:resetFilters} = useAdminFilters({keyword:'', role:'', status:'',emailVerified:'',sort:'',window:''});
+  const {filters, applied, page, pageSize, setPage, setPageSize, setFilter, apply, reset:resetFilters} = useAdminFilters({keyword:'', role:'', status:'',emailVerified:'',sort:'',window:''});
   const [parameters, setParameters] = useSearchParams();
   const registrationOpen = parameters.get('registration') === '1';
   const [secret, setSecret] = useState<{title: string; value: string} | null>(null);
@@ -99,17 +100,61 @@ export function AdminUsers() {
   }
 
   return <>
-    <div className="admin-heading"><h1>用户管理</h1><button className="csx-btn csx-btn-primary" type="button" onClick={() => setRegistrationOpen(true)}><Ticket size={16} aria-hidden="true"/>注册与试用名额</button></div>
-    {summary.data && <dl className="admin-inline-summary" aria-label="用户活跃统计">
-      <AdminSummaryMetric label="注册学员" value={formatNumber(summary.data.registered)} icon={Users}/>
-      <AdminSummaryMetric label="今日新增" value={formatNumber(summary.data.newToday ?? 0)} icon={UserPlus} tone="success"/>
-      <AdminSummaryMetric label="今日活跃" value={formatNumber(summary.data.activeToday)} icon={Activity} tone="success"
-        ratio={activeShare(summary.data.activeToday)} chart="bar"/>
-      <AdminSummaryMetric label="近 7 天活跃" value={formatNumber(summary.data.active7Days ?? 0)} icon={CalendarDays} tone="info"
-        ratio={activeShare(summary.data.active7Days ?? 0)} chart="bar"/>
-      <AdminSummaryMetric label="近 30 天活跃" value={formatNumber(summary.data.active30Days ?? 0)} icon={CalendarRange} tone="warning"
-        ratio={activeShare(summary.data.active30Days ?? 0)} chart="bar"/>
-    </dl>}
+    <div className="admin-heading">
+      <div className="admin-heading-copy">
+        <h1>用户管理</h1>
+        <p className="admin-heading-sub">查看学员活跃、开练转化、邮箱验证状态与学习档案。</p>
+      </div>
+      <button className="csx-btn csx-btn-primary" type="button" onClick={() => setRegistrationOpen(true)}>
+        <Ticket size={16} aria-hidden="true"/>注册与试用名额
+      </button>
+    </div>
+    {summary.data && (
+      <section className="admin-kpi-row" aria-label="用户核心统计">
+        <AdminKpiCard
+          label="注册学员"
+          value={formatNumber(summary.data.registered)}
+          icon={Users}
+          tone="primary"
+          badge={summary.data.registration.registrationOpen ? '开放注册' : '暂停注册'}
+          hint={`名额 ${summary.data.registration.used} / ${summary.data.registration.total} · 今日新增 ${formatNumber(summary.data.newToday ?? 0)}`}
+          active={applied.role === 'ROLE_STUDENT' && !applied.window && !applied.emailVerified}
+          onClick={() => apply({role: applied.role === 'ROLE_STUDENT' ? '' : 'ROLE_STUDENT', window: '', emailVerified: ''})}
+        />
+        <AdminKpiCard
+          label="近 7 天活跃"
+          value={formatNumber(summary.data.active7Days ?? 0)}
+          icon={Activity}
+          tone="success"
+          badge={`今日 ${formatNumber(summary.data.activeToday)}`}
+          ratio={activeShare(summary.data.active7Days ?? 0)}
+          hint={`近 30 天活跃 ${formatNumber(summary.data.active30Days ?? 0)} 人`}
+          active={applied.window === 'active-7'}
+          onClick={() => apply({window: applied.window === 'active-7' ? '' : 'active-7'})}
+        />
+        <AdminKpiCard
+          label="已开练学员"
+          value={formatNumber(summary.data.usersSummary?.startedLearners ?? 0)}
+          icon={GraduationCap}
+          tone="info"
+          badge={summary.data.registered ? percent((summary.data.usersSummary?.startedLearners ?? 0) / summary.data.registered) : undefined}
+          ratio={activeShare(summary.data.usersSummary?.startedLearners ?? 0)}
+          hint={`未验证邮箱 ${formatNumber(summary.data.usersSummary?.unverified ?? 0)} 人`}
+          active={applied.emailVerified === 'false'}
+          onClick={() => apply({emailVerified: applied.emailVerified === 'false' ? '' : 'false'})}
+        />
+        <AdminKpiCard
+          label="7 日沉睡账号"
+          value={formatNumber(summary.data.usersSummary?.inactive7Days ?? 0)}
+          icon={MoonStar}
+          tone="warning"
+          badge={`已冻结 ${formatNumber(summary.data.usersSummary?.disabled ?? 0)}`}
+          hint="注册满 7 天且近 7 天无学习记录"
+          active={applied.status === 'disabled'}
+          onClick={() => apply({status: applied.status === 'disabled' ? '' : 'disabled'})}
+        />
+      </section>
+    )}
     <section className="admin-card admin-list">
       <form className="admin-form admin-filter-bar" aria-label="筛选用户" onSubmit={event => {event.preventDefault();apply();}}>
         <SearchFilter label="用户名或邮箱" placeholder="按名称或邮箱搜索…" name="keyword" maxLength={254} value={filters.keyword} onChange={event => setFilter('keyword',event.target.value)}/>
@@ -134,7 +179,18 @@ export function AdminUsers() {
         <tbody>{users.data.items.map(row => {
           const freezing = row.status === 'active';
           return <tr key={row.id}>
-            <th scope="row">{row.username}{row.password_change_required ? <span className="admin-inline-pill">待改密</span> : null}<small>{row.email || '—'} · {emailStatus(row)}</small></th>
+            <th scope="row">
+              <div className="admin-user-cell">
+                <UserAvatar src={row.avatarUrl} name={row.username} size="sm" decorative/>
+                <div className="admin-user-cell-text">
+                  <span className="admin-user-cell-name">
+                    <span>{row.username}</span>
+                    {row.password_change_required ? <span className="admin-inline-pill">待改密</span> : null}
+                  </span>
+                  <small>{row.email || '—'} · {emailStatus(row)}</small>
+                </div>
+              </div>
+            </th>
             <td>{label(row.role)}</td><td><Status value={row.status}/></td>
             <td>{row.schoolRequired ? row.schoolCompleted+' / '+row.schoolRequired : '—'}</td>
             <td>{row.completed}</td><td>{row.examCount ?? 0} 次<small>最高 {row.examBestScore ?? '—'} · 最近 {row.examRecentScore ?? '—'}</small></td>
@@ -153,10 +209,10 @@ export function AdminUsers() {
           </tr>;
         })}</tbody>
       </table></TableFrame> : <p className="admin-empty">没有符合筛选条件的账号。</p>)}
-      {users.data && <Pager data={users.data} setPage={setPage}/>}
+      {users.data && <Pager data={users.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     {selectedId && !confirmation && !nudge && <Modal open title={current?current.username+'的学习档案':'学员档案'} description="账号信息、课内进度与课外学习记录" className="admin-dialog admin-profile-modal" onOpenChange={open => {if (!open) setSelected(null);}}>
-      {current && <div className="admin-tools"><Status value={current.status}/><span>{label(current.role)}</span>
+      {current && <div className="admin-tools"><UserAvatar src={current.avatarUrl} name={current.username} size="md" decorative/><Status value={current.status}/><span>{label(current.role)}</span>
         <Link className="csx-btn csx-btn-sm" to={'/admin/submissions' + query({userId: current.id})}>查看评测作业</Link>
         <Link className="csx-btn csx-btn-sm" to={'/admin/school' + query({userId: current.id})}>查看课内实验</Link>
         {canNudge(current) && <button className="csx-btn csx-btn-sm" type="button" onClick={()=>setNudge(current)}>督促一下</button>}

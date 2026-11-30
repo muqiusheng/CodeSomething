@@ -1,5 +1,6 @@
 package dev.codesomething;
 
+import dev.codesomething.storage.LearningDataSource;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -9,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlatformApiTest {
@@ -70,6 +73,40 @@ class PlatformApiTest {
             assertEquals(200, restored.statusCode(), restored.body());
             assertTrue(restored.body().contains("\"dailyMinutes\":30"), restored.body());
             assertTrue(restored.body().contains("\"motion\":\"reduce\""), restored.body());
+        }
+    }
+
+    @Test void localAnnouncementsRecordReadsWithoutReportingAnAuthenticatedReadState() throws Exception {
+        try (var app = start()) {
+            var db = new JdbcTemplate(app.getBean(LearningDataSource.class).primary());
+            db.update("""
+                INSERT INTO site_announcements(id, title, content, category, status, created_at, updated_at)
+                VALUES ('published', 'Public', 'Body', 'notice', 'published', '2026-11-30T07:00:00Z', '2026-11-30T08:00:00Z'),
+                       ('draft', 'Draft', 'Body', 'notice', 'draft', '2026-11-30T07:00:00Z', '2026-11-30T08:00:00Z')
+                """);
+
+            var draft = request(app, "POST", "/announcements/draft/read", null);
+            assertEquals(404, draft.statusCode(), draft.body());
+            assertTrue(draft.body().contains("\"code\":\"ANNOUNCEMENT_NOT_FOUND\""), draft.body());
+            var marked = request(app, "POST", "/announcements/published/read", null);
+            assertEquals(204, marked.statusCode(), marked.body());
+            var all = request(app, "POST", "/announcements/read-all", null);
+            assertEquals(204, all.statusCode(), all.body());
+            assertEquals("2026-11-30T08:00:00Z", db.queryForObject("""
+                SELECT seen_updated_at FROM announcement_reads WHERE user_id='local' AND announcement_id='published'
+                """, String.class));
+            assertEquals(1, db.queryForObject("SELECT count(*) FROM announcement_reads", Integer.class));
+
+            var response = request(app, "GET", "/announcements", null);
+            assertEquals(200, response.statusCode(), response.body());
+            var rows = JsonMapper.builder().build().readTree(response.body());
+            assertEquals(1, rows.size());
+            assertEquals("published", rows.get(0).get("id").asString());
+            assertTrue(rows.get(0).get("read").isBoolean());
+            assertFalse(rows.get(0).get("read").asBoolean());
+            assertTrue(rows.get(0).get("imageUrl").isNull());
+            assertTrue(rows.get(0).get("images").isArray());
+            assertEquals(0, rows.get(0).get("images").size());
         }
     }
 }

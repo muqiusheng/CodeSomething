@@ -27,7 +27,7 @@ function AuditTarget({row}: {row:AuditRow}) {
 }
 
 export function AdminAudit() {
-  const {applied,filters,page,pageSize,setFilter,setPage,apply,reset}=useAdminFilters({action:'',operator:'',keyword:'',from:'',to:''});
+  const {applied,filters,page,pageSize,setFilter,setPage,setPageSize,apply,reset}=useAdminFilters({action:'',operator:'',keyword:'',from:'',to:''});
   const log=useAdminData<Page<AuditRow>>('/audit'+query({...applied,page,size:pageSize}));
   const [error,setError]=useState('');
   const [exporting,setExporting]=useState(false);
@@ -62,7 +62,7 @@ export function AdminAudit() {
           <td>{row.username||'系统'}</td><td><AuditTarget row={row}/></td><td>{row.details||'—'}</td><td>{row.ip}</td>
         </tr>)}</tbody>
       </table></TableFrame>:<p className="admin-empty">暂无匹配的审计记录。</p>)}
-      {log.data && <Pager data={log.data} setPage={setPage}/>}
+      {log.data && <Pager data={log.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
   </>;
 }

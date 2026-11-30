@@ -1,10 +1,10 @@
 import {useState} from 'react';
-import {Bookmark, ClipboardCheck, FilePenLine, FlaskConical, Gauge, Target} from 'lucide-react';
+import {ClipboardCheck, FlaskConical, Gauge, Target} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {adminDownload, adminWrite, query, type Page} from '../../api/admin-api';
 import {Modal} from '../../components/ui/modal';
 import {AdminNotice, ConfirmAction, DataState, Pager, SearchFilter, TableFrame, Status, formatNumber, formatTime, message, useAdminData, useAdminFilters, type Confirmation} from './admin-controls';
-import {AdminSummaryMetric} from './AdminSummaryMetric';
+import {AdminKpiCard} from './AdminSummaryMetric';
 import {AdminNudgeDialog, type NudgeTarget} from './AdminNudgeDialog';
 import {useAdminPreferences} from './admin-preferences';
 
@@ -47,17 +47,47 @@ export function AdminSchool() {
   const [nudgeNotice, setNudgeNotice] = useState('');
   const summary = useAdminData<{schoolCompleted:number;examCount:number;examAverage:number|null;examPassRate:number|null;examDraftCount:number;bookmarkCount:number}>('/analytics/overview',30000);
   return <>
-    <div className="admin-heading"><h1>课内实验与备考</h1></div>
-    {summary.data && <dl className="admin-inline-summary" aria-label="课内学习统计">
-      <AdminSummaryMetric label="实验通关题次" value={formatNumber(summary.data.schoolCompleted ?? 0)} icon={FlaskConical} tone="success"/>
-      <AdminSummaryMetric label="模考交卷" value={formatNumber(summary.data.examCount ?? 0)} icon={ClipboardCheck}/>
-      <AdminSummaryMetric label="模考均分" value={average(summary.data.examAverage)} icon={Gauge} tone="info"
-        ratio={summary.data.examAverage == null ? null : summary.data.examAverage / 100} chart="bar"/>
-      <AdminSummaryMetric label="模考及格率" value={percent(summary.data.examPassRate)} icon={Target} tone="success"
-        ratio={summary.data.examPassRate} chart="ring"/>
-      <AdminSummaryMetric label="进行中草稿" value={formatNumber(summary.data.examDraftCount ?? 0)} icon={FilePenLine} tone="warning"/>
-      <AdminSummaryMetric label="收藏总数" value={formatNumber(summary.data.bookmarkCount ?? 0)} icon={Bookmark} tone="info"/>
-    </dl>}
+    <div className="admin-heading">
+      <div className="admin-heading-copy">
+        <h1>课内实验与备考</h1>
+        <p className="admin-heading-sub">跟踪学员实验通关进度、试卷得分分布与高频错题。</p>
+      </div>
+    </div>
+    {summary.data && (
+      <section className="admin-kpi-row" aria-label="课内学习统计">
+        <AdminKpiCard
+          label="实验通关题次"
+          value={formatNumber(summary.data.schoolCompleted ?? 0)}
+          icon={FlaskConical}
+          tone="success"
+          hint="课内实验累计必做与选做通关"
+        />
+        <AdminKpiCard
+          label="模考交卷人次"
+          value={formatNumber(summary.data.examCount ?? 0)}
+          icon={ClipboardCheck}
+          tone="primary"
+          badge={`草稿 ${formatNumber(summary.data.examDraftCount ?? 0)}`}
+          hint="正式交卷次数与进行中草稿"
+        />
+        <AdminKpiCard
+          label="模考均分"
+          value={average(summary.data.examAverage)}
+          icon={Gauge}
+          tone="info"
+          ratio={summary.data.examAverage == null ? null : summary.data.examAverage / 100}
+          hint="已完成判分的试卷平均得分"
+        />
+        <AdminKpiCard
+          label="模考及格率"
+          value={percent(summary.data.examPassRate)}
+          icon={Target}
+          tone="success"
+          ratio={summary.data.examPassRate}
+          hint={`全站课程收藏 ${formatNumber(summary.data.bookmarkCount ?? 0)} 项`}
+        />
+      </section>
+    )}
     <nav className="admin-tools admin-school-tabs" aria-label="课内管理分类">
       <Link className={'csx-btn '+(exam?'csx-btn-outline':'csx-btn-primary')} aria-current={!exam?'page':undefined} to={'/admin/school'+query({userId})}>实验进度</Link>
       <Link className={'csx-btn '+(exam?'csx-btn-primary':'csx-btn-outline')} aria-current={exam?'page':undefined} to={'/admin/school'+query({tab:'exams',userId})}>考试备考</Link>
@@ -72,7 +102,7 @@ export function AdminSchool() {
 }
 
 function LabProgress({onNudge}: {onNudge: (target: NudgeTarget) => void}) {
-  const {applied, filters, page, pageSize, setPage, setFilter, apply, reset} = useAdminFilters({userId:'',keyword:'',labId:'',status:''});
+  const {applied, filters, page, pageSize, setPage, setPageSize, setFilter, apply, reset} = useAdminFilters({userId:'',keyword:'',labId:'',status:''});
   const school=useAdminData<{labs:Lab[];progress:Page<Progress>}>('/school/labs'+query({...applied,page,size:pageSize}),15000);
   const [selected,setSelected] = useState<Progress|null>(null);
   const [confirmation,setConfirmation] = useState<Confirmation|null>(null);
@@ -110,7 +140,7 @@ function LabProgress({onNudge}: {onNudge: (target: NudgeTarget) => void}) {
           })}>重置练习库</button></div></td>
         </tr>)}</tbody>
       </table></TableFrame>:<p className="admin-empty">暂无符合筛选条件的实验记录。</p>)}
-      {rows && <Pager data={rows} setPage={setPage}/>}
+      {rows && <Pager data={rows} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     <ReportExports labs={labs} initialLab={applied.labId} initialUser={applied.userId} key={applied.labId+'/'+applied.userId}/>
     {selected && <Modal open title={selected.username+' · '+selected.title} description="逐题完成状态与已保存的 SQL" className="admin-dialog admin-profile-modal" onOpenChange={open=>{if(!open)setSelected(null);}}>
@@ -125,7 +155,7 @@ function LabProgress({onNudge}: {onNudge: (target: NudgeTarget) => void}) {
 }
 
 function ExamProgress({onNudge}: {onNudge: (target: NudgeTarget) => void}) {
-  const {applied,filters,page,pageSize,setPage,setFilter,apply,reset}=useAdminFilters({userId:'',keyword:'',paperId:''});
+  const {applied,filters,page,pageSize,setPage,setPageSize,setFilter,apply,reset}=useAdminFilters({userId:'',keyword:'',paperId:''});
   const exams=useAdminData<{attempts:Page<ExamAttempt>;papers:Paper[];mistakes:Mistake[]}>('/school/exams'+query({...applied,page,size:pageSize}),15000);
   const data=exams.data;
   return <>
@@ -150,7 +180,7 @@ function ExamProgress({onNudge}: {onNudge: (target: NudgeTarget) => void}) {
             onClick={()=>onNudge({id:row.user_id, username:row.username})}>督促一下</button></td>
         </tr>)}</tbody>
       </table></TableFrame>:<p className="admin-empty">暂无匹配的模考交卷记录。</p>)}
-      {data && <Pager data={data.attempts} setPage={setPage}/>}
+      {data && <Pager data={data.attempts} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
     </section>
     {data && <><section className="admin-card"><h2>试卷统计</h2><PaperTable papers={data.papers} link/></section>
     <section className="admin-card"><h2>高频错题 Top 10</h2><MistakeTable mistakes={data.mistakes}/></section></>}
