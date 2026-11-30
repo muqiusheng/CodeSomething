@@ -89,7 +89,7 @@ try {
   browser('click', '#faq summary');
   const disabled = evaluate("(" + (() => ({
     loaded: typeof window.csAppearance,
-    heading: document.querySelector('h1').textContent,
+    heading: document.querySelector('h1').textContent.replace(/\s+/gu, ''),
     route: document.querySelectorAll('#route [data-stage]').length,
     faq: document.querySelectorAll('#faq details').length,
     answerVisible: document.querySelector('#faq details').open,
@@ -157,7 +157,7 @@ try {
         [style('.landing-run-status').color,style('.landing-run-console').backgroundColor],
         [style('.landing-editor-code').color,style('.landing-editor-code').backgroundColor],
         [style('.landing-theater .landing-token-string').color,style('.landing-editor-code').backgroundColor],
-        [style('.landing-lead').color,style('.landing-intro').backgroundColor],
+        [style('.landing-lead').color,style('.landing').backgroundColor],
         [style('#response-body').color,style('.landing-code').backgroundColor],
         [style('#sql-preview-title').color,style('.hero-sql-stage').backgroundColor],
         [style('.hero-sql-score').color,style('.hero-sql-score').backgroundColor],
@@ -200,7 +200,7 @@ try {
           statusTouch:box('[data-status]').height,
           contrast:[
             colors(css('.landing-header .landing-primary').color,css('.landing-header .landing-primary').backgroundColor),
-            colors(css('.landing-lead').color,css('.landing-intro').backgroundColor),
+            colors(css('.landing-lead').color,css('.landing').backgroundColor),
             colors(css('#response-body').color,css('.landing-code').backgroundColor),
             colors(css('.landing-token-string').color,css('.landing-code').backgroundColor),
           ],
