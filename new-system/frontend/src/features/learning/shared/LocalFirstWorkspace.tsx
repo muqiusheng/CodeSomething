@@ -53,7 +53,7 @@ public class TaskServer {
 `}:{});
  useEffect(()=>{let active=true;if(props.context.courseId!=='http-json-basics')void learningRequest<{starterFiles:{path:string;content:string}[]}>('/courses/'+props.context.courseId+'/versions/'+props.context.courseVersion+'/stages/'+props.context.stageId).then(data=>{if(active)setConfiguration(Object.fromEntries(data.starterFiles.map(f=>[f.path,f.content])))}).catch(()=>{});return()=>{active=false}},[props.context.courseId,props.context.stageId,props.context.courseVersion]);
  const query=new URLSearchParams(window.location.search);
- const guide=<LocalProjectGuide courseId={props.context.courseId} configuration={starterOverride??configuration} practiceOnly={practiceFooter!==undefined}/>;
+ const guide=<LocalProjectGuide flat courseId={props.context.courseId} configuration={starterOverride??configuration} practiceOnly={practiceFooter!==undefined}/>;
  if(unified&&!(query.get('submission')&&query.get('job'))){
   const browserProps=practiceFooter?{...props,context:{...props.context,stageId:'run-server'},onJobChange:undefined,verifyRef:undefined,nextHref:undefined,onContinue:undefined}:props;
   const modeControl=<div className="workspace-source-modes" role="group" aria-label="代码编写方式">
@@ -62,9 +62,8 @@ public class TaskServer {
    </div>;
   return <div className="local-first-workspace http-workspace-switcher" data-local-reader>
    {mode==='browser'?<>
-    {taskProject&&<p className="http-workspace-trial">网页检查使用平台的练习库。要连接自己的 MySQL 或在本机打开网页，<button type="button" className="text-button" onClick={()=>select('local')}>切换到本地 IDEA</button>。</p>}
     {practiceFooter&&<p className="http-workspace-trial">本节可以试运行。正式记录在<Link to="/learn/http-json/1.1/run-server?tab=任务">「运行第一个接口」</Link>提交。</p>}
-    <BrowserWorkspace {...browserProps} modeControl={modeControl} starterOverride={starterOverride} practiceOnly={!!practiceFooter}/>
+    <BrowserWorkspace {...browserProps} modeControl={modeControl} toolbarNotice={taskProject?<p className="workspace-toolbar-notice">网页检查使用平台练习库。本机 MySQL 或网页联调请<button type="button" className="text-button" onClick={()=>select('local')}>切换到本地 IDEA</button></p>:undefined} starterOverride={starterOverride} practiceOnly={!!practiceFooter||props.practiceOnly||!!props.trial}/>
    </>:<FolderProjectWorkspace {...props} modeControl={modeControl} practiceFooter={practiceFooter} onConnected={connected} guide={guide}/>}
   </div>;
  }

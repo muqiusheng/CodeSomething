@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const system = fileURLToPath(new URL('../../../', import.meta.url));
 const frontend = join(system, 'frontend');
-const evidence = join(system, 'docs/acceptance/website-path');
+const evidence = process.env.CS_WEBSITE_PATH_OUTPUT || join(system, 'docs/acceptance/website-path');
 const tempRoot = await realpath(tmpdir());
 const data = await mkdtemp(join(tempRoot, 'maqibu-website-path-'));
 const children = [];
@@ -21,6 +21,10 @@ const driver = process.env.CS_PUPPETEER_CORE
   || 'D:/Document/codex/杂项/skill-workbench/video-browser-runtime/node_modules/hyperframes/node_modules/puppeteer-core';
 const palettes = ['emerald', 'indigo', 'terracotta', 'ocean', 'graphite', 'forest', 'rose', 'amber', 'cupcake-synthwave'];
 const projects = ['backend-foundations', 'sql-foundations', 'boot-foundations', 'task-manager', 'collaboration', 'tlias', 'independent'];
+const mainRoutes=['/learn/web-basics','/projects/backend-foundations','/projects/sql-foundations','/learn/task-manager/1.0/a-read',
+  '/learn/task-manager/1.0/a-create','/learn/task-manager/1.0/a-update-delete','/projects/task-manager?tab=website',
+  '/projects/collaboration','/projects/tlias','/portfolio'];
+const disclosures=async(page,open)=>page.$$eval('.website-stage-details', (items,open)=>items.forEach(item=>{item.open=open}),open);
 const results = { scenarios: [], contrasts: [], routes: [], legacyRoutes: [], cleanup: {} };
 let browser;
 
@@ -173,7 +177,10 @@ try {
   const capture = async (file, fullPage = false) => {
     await page.screenshot({ path: join(evidence, file + '.png'), fullPage });
   };
-  const readyStart = () => waitText('.website-start a', '从第 1 站开始，点亮我的第一个网页');
+  const readyStart = async () => {
+    await waitText('.website-start a', '从第 1 步开始');
+    await page.waitForFunction(() => !document.querySelector('.website-start p')?.textContent.includes('正在'));
+  };
 
   await open('/path', 'input[name=username]');
   await page.type('input[name=username]', 'website-fixture');
@@ -191,19 +198,21 @@ try {
     assert.ok(response.ok, path + ': ' + response.status);
     return response.json();
   };
-  assert.equal(await page.$$eval('.website-capabilities [data-state="待解锁"]', nodes => nodes.length), 6);
-  assert.equal(await page.$eval('.website-start a', link => link.pathname), '/projects/backend-foundations');
+  assert.equal(await page.$$eval('.website-milestones [data-state="待解锁"]', nodes => nodes.length), 6);
+  assert.equal(await page.$eval('.website-start a', link => link.pathname), '/learn/web-basics');
 
   for (const viewport of [defaultViewport, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     await page.setViewport(viewport);
     for (const palette of ['emerald', 'ocean']) {
       for (const theme of ['light', 'dark']) {
-        await open('/path', '.website-lens');
+        await open('/path', '.website-tools button');
         await readyStart();
         await page.evaluate(({ palette, theme }) => {
           document.documentElement.dataset.palette = palette;
           document.documentElement.dataset.theme = theme;
         }, { palette, theme });
+        await click('.website-tools button');
+        await page.waitForSelector('.website-lens', {visible: true});
         await fits();
         assert.match(await page.$eval('.lens-request code', node => node.textContent), /GET \/api\/tasks$/);
         assert.equal(await page.$$eval('.lens-table tr[data-hit=true]', nodes => nodes.length), 2);
@@ -245,19 +254,21 @@ try {
         assert.equal(await page.$$eval('.lens-table tr[data-hit=true]', nodes => nodes.length), 3);
         results.scenarios.push({ viewport: [viewport.width, viewport.height], palette, theme, demo: 'GET, POST, PATCH, 404' });
 
-        const entries = await page.$$eval('.website-station-actions a.button, .website-advanced > li > a',
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.website-lens', {hidden: true});
+        const entries = await page.$$eval('.website-station-actions a.button',
           links => links.map(link => link.getAttribute('href')));
-        assert.deepEqual(entries, projects.map(slug => '/projects/' + slug));
-        assert.equal(await page.$$eval('.website-stations > li', nodes => nodes.length), 5);
+        assert.deepEqual(entries,mainRoutes);
+        assert.equal(await page.$$eval('.website-stage-grid', nodes => nodes.length), 3);
         assert.equal(await page.$('.website-map [role=dialog]'), null);
-        await click('.website-map-heading button');
-        await page.waitForFunction(() => document.querySelectorAll('.website-stations .journey-directory li a').length === 90);
+        await disclosures(page,true);
+        assert.ok(await page.$('.website-stage-details[open] .journey-directory'));
         await fits();
-        await click('.website-map-heading button');
+        await disclosures(page,false);
         await sidebar('/projects');
         await page.waitForSelector('.project-grid', { visible: true });
         await fits();
-        assert.deepEqual(await page.$$eval('.project-grid .project-directory-links > a', links => links.map(link => link.pathname)), entries);
+        assert.deepEqual(await page.$$eval('.project-grid .project-directory-links > a', links => links.map(link => link.pathname)), projects.map(slug => '/projects/' + slug));
         await sidebar('/learn');
         await page.waitForSelector('.home-explore a[href="/path"]', { visible: true });
         if (await page.$('dialog[open][data-onboarding-tour]')) await page.keyboard.press('Escape');
@@ -270,10 +281,10 @@ try {
   assert.ok(!network.some(path => path.startsWith('/api/tasks')), 'The demo must stay inside the browser');
 
   await page.setViewport(defaultViewport);
-  await open('/path', '.website-lens');
+  await open('/path', '.website-tools button');
   await readyStart();
-  await click('.website-map-heading button');
-  await page.waitForFunction(() => document.querySelectorAll('.website-stations .journey-directory li a').length === 90);
+  await disclosures(page,true);
+  await page.click('.website-evidence summary');
   for (const palette of palettes) for (const theme of ['light', 'dark']) results.contrasts.push(await contrast(page, palette, theme));
   const below = results.contrasts.filter(result => result.lowest[0].ratio < 4.5);
   assert.ok(!below.length, 'Below 4.5:1: ' + JSON.stringify(below.map(({ palette, theme, lowest }) => ({ palette, theme, lowest: lowest[0] }))));
@@ -282,19 +293,23 @@ try {
 
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.evaluate(() => { document.documentElement.dataset.motion = 'reduce'; });
+  await click('.website-tools button');
+  await page.waitForSelector('.website-lens', {visible: true});
   await click('.lens-missing');
   await waitText('.lens-feedback', '找不到该任务 · 404');
   assert.equal(await page.$eval('.website-lens', node =>
     node.getAnimations({ subtree: true }).length), 0);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.website-lens', {hidden: true});
 
   for (const viewport of [defaultViewport, { width: 390, height: 844, isMobile: true, hasTouch: true }]) {
     await page.setViewport(viewport);
-    for (const slug of projects) {
+    for (const route of mainRoutes) {
       await page.waitForSelector('.website-map');
-      await click('.website-map a[href="/projects/' + slug + '"]' + (slug === 'boot-foundations' ? '.button' : ''));
-      await page.waitForFunction(route => location.pathname === route && !document.querySelector('.website-path') && !!document.querySelector('#main h1'), {}, '/projects/' + slug);
+      await click('.website-station-actions a[href="' + route + '"]');
+      await page.waitForFunction(route => location.pathname + location.search === route && !document.querySelector('.website-path') && !!document.querySelector('#main h1'), {},route);
       assert.doesNotMatch(await page.$eval('#main h1', node => node.textContent), /这个页面不存在/);
-      results.routes.push({ width: viewport.width, slug });
+      results.routes.push({width:viewport.width,route});
       await page.evaluate(() => history.back());
       await page.waitForSelector('.website-map');
     }
@@ -348,8 +363,8 @@ try {
   await waitText('.website-start a', '继续搭建我的网站');
   const resume = await page.$eval('.website-start a', link => link.pathname + '?' + new URL(link.href).searchParams.get('tab'));
   assert.equal(resume, '/learn/boot-foundations/1.0/boot-start?检查报告');
-  assert.equal(await page.$$eval('.website-capabilities [data-state="已点亮"]', nodes => nodes.length), 0);
-  assert.match(await page.$eval('.website-capabilities li:nth-child(4)', node => node.textContent), /进行中/);
+  assert.equal(await page.$$eval('.website-milestones [data-state="已点亮"]', nodes => nodes.length), 0);
+  assert.match(await page.$eval('.website-milestones li:nth-child(4)', node => node.textContent), /进行中/);
   await open('/learn', '.home-explore a[href="/path"]');
   await waitText('.home-explore', '继续搭建我的网站');
   assert.ok(await page.$('.home-explore a[href^="/learn/boot-foundations/1.0/boot-start"]'));
@@ -364,8 +379,8 @@ try {
   await second.type('input[name=username]', 'website-other');
   await second.type('input[name=password]', 'Academy-QA-Student-27');
   await second.locator('button[type=submit]').click();
-  await second.waitForFunction(() => document.querySelector('.website-start a')?.textContent.includes('从第 1 站开始'));
-  assert.equal(await second.$$eval('.website-capabilities [data-state="待解锁"]', nodes => nodes.length), 6);
+  await second.waitForFunction(() => document.querySelector('.website-start a')?.textContent.includes('从第 1 步开始'));
+  await second.waitForFunction(()=>document.querySelectorAll('.website-milestones [data-state="待解锁"]').length===6);
   await secondContext.close();
   results.noCrossAccountProgress = true;
   assert.deepEqual(errors, []);

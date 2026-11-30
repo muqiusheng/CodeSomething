@@ -683,13 +683,11 @@ html:has(.ia-player) .skip:not(:focus) {
   outline-offset: -2px;
 }
 
-.ia-line-choice:hover,
-.ia-line-choice:focus-visible {
-  background: color-mix(in srgb, var(--code-mint) 10%, transparent);
+.ia-line-choice[aria-pressed='false']:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--code-text) 6%, transparent);
 }
 
-.ia-line-choice:hover::before,
-.ia-line-choice:focus-visible::before {
+.ia-line-choice[aria-pressed='true']::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -725,6 +723,8 @@ html:has(.ia-player) .skip:not(:focus) {
 .ia [data-token='comment'] {
   color: var(--code-muted);
 }
+
+.ia-slot { margin-inline: .2em; }
 
 .ia-slot,
 .ia .ia-hotspot {

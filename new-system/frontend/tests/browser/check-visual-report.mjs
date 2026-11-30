@@ -23,7 +23,7 @@ try{
     if(width===1280||width===390)shot(`${label}-${theme}-${width}`);
    }
    run('set','viewport','1280','720');
-   if(label==='path')check(`${theme}/path: details initially collapsed`,()=>assert.equal(ev(`document.querySelectorAll('.website-station .ui-accordion [data-state="open"]').length`),0));
+   if(label==='path')check(`${theme}/path: details initially collapsed`,()=>assert.equal(ev(`document.querySelectorAll('.website-stage-details[open]').length`),0));
    if(label==='http')check(`${theme}/http: readable measure`,()=>assert(ev(`document.querySelector('.chapter-teaching').getBoundingClientRect().width<=820`)));
    if(['home','http','sql','projects'].includes(label)){
     const audit=JSON.parse(run('a11y','--tags','wcag2a,wcag2aa','--json'));fs.writeFileSync(path.join(out,`axe-${label}-${theme}.json`),JSON.stringify(audit,null,2));

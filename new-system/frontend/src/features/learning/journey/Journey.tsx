@@ -1,3 +1,4 @@
+import {TaskLink} from '../../../components/layout/NewTabLink';
 import {LearningBookmark} from '../../bookmarks/BookmarkButton';
 import {useEffect} from 'react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
@@ -27,8 +28,8 @@ function LessonPage({lesson,from}:{lesson:JourneyLesson;from?:string}){
  },[lesson]);
  return <div className="page journey-page">
   <Link className="back-link" to={journeyRoot}>← 全流程课程目录</Link>
-  <div className="journey-layout">
-   <article className="journey-article">
+  <div className="journey-layout" data-tour-ready="explore-workbench">
+   <article className="journey-article" data-tour="explore-task">
     <header><p className="journey-module">{modules[lesson.module].name} · {lessonLabel(lesson)}</p><div className="bookmark-heading"><h1>{lesson.title}</h1><LearningBookmark title={lesson.title} source={modules[lesson.module].name} href={lessonHref(lesson.id)}/></div></header>
     {practiceStage&&<VerifiedPractice stage={practiceStage}/>}
     <LessonContent lesson={lesson} from={from}/>
@@ -40,7 +41,7 @@ function LessonPage({lesson,from}:{lesson:JourneyLesson;from?:string}){
      {finishTaskWebsite?<Link className="btn button primary" to={taskWebsitePath}>装上真网页<ArrowRight size={16} aria-hidden="true"/></Link>:next?<Link className="btn button primary" to={lessonHref(next.id,from)} onClick={()=>saveStudyPosition(next)}>下一节 · {next.title}<ArrowRight size={16} aria-hidden="true"/></Link>:<Link className="btn button primary" to={fromWorkshop?taskWebsitePath:from?lessonHref(from):journeyRoot}>{fromWorkshop?'返回装上真网页':from?'回到主线':'查看课程目录'}</Link>}
     </nav>
    </article>
-   <aside className="journey-outline"><h2>课程目录</h2><JourneyDirectory current={lesson} selected={lesson.module} from={from}/></aside>
+   <aside className="journey-outline" data-tour="explore-outline"><h2>课程目录</h2><JourneyDirectory current={lesson} selected={lesson.module} from={from}/></aside>
   </div>
  </div>;
 }
@@ -64,7 +65,7 @@ export function Journey(){
  const resume=position?.lesson;
  return <div className="page journey-page">
   <Link className="back-link" to="/path">← 学习路径</Link>
-  <header className="journey-index-heading"><h1>Java 后端全流程课程</h1><p>从第一次运行 Java 程序，到交付并讲清自己的后端作品。</p><p>{mainLessons.length} 节主线 · {groupedLessons.slice(9).flat().length} 节补练与选修</p><Link className="btn button primary" to={position?.href||lessonHref('01')} onClick={()=>saveStudyPosition(resume||mainLessons[0],position?.working,position?.tab)}>{resume?`继续第 ${resume.number} 节 · ${resume.title}`:'开始第 1 节'}<ArrowRight size={16} aria-hidden="true"/></Link></header>
-  <JourneyDirectory selected={resume?.module}/>
+  <header className="journey-index-heading"><h1>Java 后端全流程课程</h1><p>从第一次运行 Java 程序，到交付并讲清自己的后端作品。</p><p>{mainLessons.length} 节主线 · {groupedLessons.slice(9).flat().length} 节补练与选修</p><TaskLink className="btn button primary" to={position?.href||lessonHref('01')} onClick={()=>saveStudyPosition(resume||mainLessons[0],position?.working,position?.tab)}>{resume?`继续第 ${resume.number} 节 · ${resume.title}`:'开始第 1 节'}<ArrowRight size={16} aria-hidden="true"/></TaskLink></header>
+  <JourneyDirectory newTabs selected={resume?.module}/>
  </div>;
 }

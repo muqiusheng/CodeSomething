@@ -16,7 +16,7 @@ function HighlightedCode({ lines, language, active }: { lines: string[]; languag
   );
 }
 
-export function WebsiteLens() {
+export function WebsiteLens({compact=false}:{compact?:boolean}={}) {
   const [trace, dispatch] = useReducer((previous: ReturnType<typeof runDemo>, action: Parameters<typeof runDemo>[1]) =>
     runDemo(previous.rows, action), undefined, () => runDemo(demoTasks, { type: 'list' }));
   const [title, setTitle] = useState('');
@@ -25,7 +25,7 @@ export function WebsiteLens() {
     setError(false);
     dispatch(action);
   }
-  const message = error ? '请先写一个任务标题' : trace.type === 'missing' ? '找不到该任务 · 404'
+  const message = trace.type === 'missing' ? '找不到该任务 · 404'
     : trace.type === 'add' ? '已添加任务' : trace.type === 'toggle' ? '已更新任务状态' : '已读取 ' + trace.rows.length + ' 条任务';
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -40,11 +40,11 @@ export function WebsiteLens() {
   }
 
   return (
-    <section className="website-lens" aria-labelledby="website-lens-title">
-      <div className="lens-heading">
+    <section className="website-lens" aria-labelledby={compact?undefined:"website-lens-title"}>
+      {!compact&&<div className="lens-heading">
         <h2 id="website-lens-title">网站透视镜</h2>
         <p>内置演示 · 30 秒看懂网站怎么跑</p>
-      </div>
+      </div>}
       <div className="lens-layout">
         <section className="lens-browser" aria-label="待办网站演示">
           <div className="lens-browser-bar">
@@ -78,7 +78,7 @@ export function WebsiteLens() {
             <button type="button" className="button secondary lens-missing" onClick={() => show({ type: 'missing' })}>
               试试找 99 号任务
             </button>
-            <p className="lens-feedback" role="status" data-error={error || trace.status === 404}>{message}</p>
+            {!error && <p className="lens-feedback" role="status" data-error={trace.status === 404}>{message}</p>}
             <p className="lens-demo-scope">在此页模拟请求和存表，数据只留在本次演示中。</p>
           </div>
         </section>
@@ -89,8 +89,8 @@ export function WebsiteLens() {
               <code translate="no"><strong>{trace.method}</strong> {trace.path}</code>
               <span className="lens-response-code" data-error={trace.status === 404}>响应 {trace.status}</span>
             </div>
-            <div className="lens-request-body"><span>请求体</span>{trace.body
-              ? <code>{JSON.stringify(trace.body)}</code> : <span>无</span>}</div>
+            <div className="lens-request-body">{trace.body
+              ? <><span>请求体：</span><code>{JSON.stringify(trace.body)}</code></> : <span>请求体：无</span>}</div>
             <p>{trace.explanation}</p></>}
           </li>
           <li className="lens-layer">

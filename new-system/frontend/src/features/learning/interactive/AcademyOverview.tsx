@@ -1,3 +1,4 @@
+import {TaskLink} from '../../../components/layout/NewTabLink';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Braces, Check, Clock3, Database, Flame, LockKeyhole } from 'lucide-react';
 import { LearningBookmark } from '../../bookmarks/BookmarkButton';
@@ -106,10 +107,10 @@ export function FocusCard({ api }: { api: Academy }) {
           </p>
         )}
         {(!positioned || next) && (
-          <Link className="button primary" to={positioned && next ? lessonPath(next.id) : placementPath}>
+          <TaskLink className="button primary" to={positioned && next ? lessonPath(next.id) : placementPath}>
             {positioned ? '继续闯关' : '开始起点定位'}
             <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          </TaskLink>
         )}
       </div>
       <div className="ia-focus-status">
@@ -143,12 +144,12 @@ export function UnlockActions({
   const first = nextLesson(api.data!, module) ?? nextLesson(api.data!);
   return (
     <div className="ia-actions ia-unlock-actions">
-      <Link className="button primary" to={lessonPath(prerequisite ?? first?.id ?? lessons[0].id)}>
+      <TaskLink className="button primary" to={lessonPath(prerequisite ?? first?.id ?? lessons[0].id)}>
         去前置互动关
-      </Link>
-      <Link className="button secondary" to={skipPath(module)}>
+      </TaskLink>
+      <TaskLink className="button secondary" to={skipPath(module)}>
         3 题跳级解锁
-      </Link>
+      </TaskLink>
       <button
         className="button secondary"
         disabled={api.busy}
@@ -208,14 +209,14 @@ export function ModuleMap({ api }: { api: Academy }) {
                       {progress?.completed ? <Check /> : available ? index + 1 : <LockKeyhole />}
                     </span>
                     <div>
-                      <Link to={href}>{lesson.title}</Link>
+                      <TaskLink to={href}>{lesson.title}</TaskLink>
                       <small>
                         {label} · {lesson.minutes} 分钟
                       </small>
                       {!available && (
-                        <Link className="ia-node-unlock" to={skipPath(module.id)}>
+                        <TaskLink className="ia-node-unlock" to={skipPath(module.id)}>
                           跳级解锁
-                        </Link>
+                        </TaskLink>
                       )}
                     </div>
                     <LearningBookmark title={lesson.title} source={module.title} href={href} compact />
@@ -223,13 +224,13 @@ export function ModuleMap({ api }: { api: Academy }) {
                 );
               })}
             </ol>
-            <Link className="ia-bridge" to={module.bridge}>
+            <TaskLink className="ia-bridge" to={module.bridge}>
               <span>
                 <strong>{module.bridgeTitle}</strong>
                 <small>打开实战项目目录</small>
               </span>
               <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            </TaskLink>
           </article>
         );
       })}

@@ -1,8 +1,9 @@
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {useLocation,useNavigate} from 'react-router-dom';
+import {tourForPath} from '../../components/layout/exploration-routes.mjs';
 import {currentAccess} from '../../api/auth-api';
 import {localState} from '../../api/browser-state.mjs';
-import {emptyProgress,hasUnreadUpdates,initialCenterTab,mergeProgress,shouldOfferTour,type CenterTab,type Progress} from './onboarding-state.mjs';
+import {emptyProgress,hasUnreadUpdates,initialCenterTab,mergeProgress,readExploreProgress,saveExploreTour,shouldOfferTour,type CenterTab,type Progress} from './onboarding-state.mjs';
 import {requestOnboarding,type ProgressPatch} from './onboarding-api';
 import {LATEST_CHANGELOG_VERSION} from './changelog';
 import {tours,type TourKind} from './tours';
@@ -10,8 +11,11 @@ import {TourOverlay} from './TourOverlay';
 import {OnboardingCenter} from './OnboardingCenter';
 import '../../styles/onboarding.css';
 
+function pageHasSchoolReplay(pathname:string,search:string) {
+  return tourForPath(pathname)==='workbench' && new URLSearchParams(search).get('guide')==='workbench';
+}
+
 const cacheKey='cs-onboarding-v1';
-const labRoute=/^\/school\/[a-z0-9-]+\/(?!exams\/?$)[a-z0-9-]+\/?$/;
 type Cached={progress:Progress;pending:ProgressPatch};
 function readCache(owner:string):Cached {
   try {
@@ -30,10 +34,10 @@ export function useOnboarding() {return useContext(Context);}
 
 export function OnboardingProvider({owner,signedIn,children}:{owner:string;signedIn:boolean;children:ReactNode}) {
   const navigate=useNavigate();
-  const {pathname}=useLocation();
-  const home=pathname==='/'||pathname==='/learn';
-  const workbench=labRoute.test(pathname);
-  const page:TourKind|null=home?'home':workbench?'workbench':null;
+  const {pathname,search,hash}=useLocation();
+  const schoolReplay=pageHasSchoolReplay(pathname,search);
+  const page=tourForPath(pathname,search);
+  const [exploreProgress,setExploreProgress]=useState(()=>readExploreProgress(owner));
   const [cache,setCache]=useState(()=>readCache(owner));
   const latest=useRef(cache);
   const [ready,setReady]=useState(false);
@@ -71,18 +75,22 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
   },[commit,sameOwner]);
 
   useEffect(()=>{
-    if (active && active.path!==pathname) setActive(null);
-  },[active,pathname]);
+    if (active && (active.path!==pathname || active.kind!==page)) setActive(null);
+  },[active,page,pathname]);
 
   useEffect(()=>{
     const controller=new AbortController();
+    let inFlight=false;
     async function refresh() {
+      if (controller.signal.aborted || inFlight) return;
+      inFlight=true;
       try {
         const progress=await requestOnboarding(undefined,controller.signal);
         if (!controller.signal.aborted && sameOwner())
           commit({progress:mergeProgress(latest.current.progress,progress),pending:latest.current.pending});
-      } catch { /* A saved account value can still be used while offline. */ }
+      } catch { /* Keep the cached account value if the read is interrupted or unavailable. */ }
       finally {
+        inFlight=false;
         if (!controller.signal.aborted && sameOwner()) {
           setReady(!!latest.current.progress.updatedAt);
           void flush();
@@ -90,7 +98,8 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
       }
     }
     const sync=()=>void refresh();
-    sync();
+    // The first StrictMode effect can be cleaned up before a request is needed.
+    queueMicrotask(sync);
     window.addEventListener('online',sync);
     window.addEventListener('focus',sync);
     return ()=>{controller.abort();window.removeEventListener('online',sync);window.removeEventListener('focus',sync);};
@@ -99,8 +108,12 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
   useEffect(()=>{
     if (!page || center || active?.path===pathname) return;
     const tour=tours[page];
-    const manual=replay===page;
-    if (!manual && (!signedIn || !ready || !shouldOfferTour(cache.progress[tour.field],tour.version))) return;
+    const manual=replay===page || schoolReplay;
+    const field=page==='explore-home'?'exploreHome':'exploreWorkbench';
+    const automatic='field' in tour
+      ? signedIn && ready && shouldOfferTour(cache.progress[tour.field],tour.version)
+      : shouldOfferTour(Math.max(exploreProgress[field] ?? 0,readExploreProgress(owner)[field] ?? 0),tour.version);
+    if (!manual && !automatic) return;
     let frame=0;
     function check() {
       if (frame) return;
@@ -110,13 +123,18 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
         if (!document.querySelector('[data-tour-ready="'+page+'"]')) return;
         if (manual) setReplay(null);
         setActive({kind:page!,path:pathname});
+        if (schoolReplay) {
+          const query=new URLSearchParams(search);
+          query.delete('guide');
+          navigate({pathname,search:query.toString(),hash},{replace:true});
+        }
       });
     }
     const observer=new MutationObserver(check);
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-tour-ready','data-state','open']});
     check();
     return ()=>{observer.disconnect();cancelAnimationFrame(frame);};
-  },[active,cache.progress,center,page,pathname,ready,replay,signedIn]);
+  },[active,cache.progress,center,exploreProgress,hash,navigate,owner,page,pathname,ready,replay,schoolReplay,search,signedIn]);
 
   function update(patch:ProgressPatch) {
     const current=latest.current;
@@ -127,8 +145,11 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
   function start(kind:TourKind) {
     setCenterTab(null);
     setReplay(kind);
-    if (kind==='home'&&!home) navigate('/learn');
-    if (kind==='workbench'&&!workbench) navigate('/school');
+    if (kind===page) return;
+    if (kind==='home') navigate('/learn');
+    if (kind==='workbench') navigate('/school');
+    if (kind==='explore-home') navigate('/path');
+    if (kind==='explore-workbench') navigate('/learn/web-basics');
   }
 
   const unread=ready&&hasUnreadUpdates(cache.progress.lastSeenChangelog,LATEST_CHANGELOG_VERSION);
@@ -137,10 +158,16 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
     <OnboardingCenter tab={centerTab} onTabChange={setCenterTab} unread={unread} replay={start}
       onReadUpdates={()=>{if (hasUnreadUpdates(latest.current.progress.lastSeenChangelog,LATEST_CHANGELOG_VERSION))
         update({lastSeenChangelog:LATEST_CHANGELOG_VERSION});}}/>
-    {active?.path===pathname && <TourOverlay kind={active.kind} onFinish={()=>{
-      const {field,version}=tours[active.kind];
+    {active?.path===pathname && active.kind===page && <TourOverlay kind={active.kind} onFinish={()=>{
+      const tour=tours[active.kind];
       setActive(null);
-      if (latest.current.progress[field]<version) update({[field]:version});
+      if ('field' in tour) {
+        if (latest.current.progress[tour.field]<tour.version) update({[tour.field]:tour.version});
+      } else {
+        const field=active.kind==='explore-home'?'exploreHome':'exploreWorkbench';
+        const saved=saveExploreTour(owner,field,tour.version);
+        setExploreProgress(previous=>({...previous,...saved}));
+      }
     }}/>}
   </Context.Provider>;
 }

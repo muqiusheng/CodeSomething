@@ -43,5 +43,3 @@
 .supplemental-question {margin-top:16px;}
 .supplemental-question fieldset {min-width:0;display:grid;gap:8px;margin-bottom:14px;border:0;padding:0;}
 .supplemental-question h2,.supplemental-question span {overflow-wrap:anywhere;}
-.personal-menu-panel .personal-signout {display:flex;align-items:center;gap:10px;min-height:40px;width:100%;text-align:left;padding:8px 10px;background:transparent;color:inherit;border:0;border-radius:var(--radius-field);cursor:pointer;}
-.personal-menu-panel .personal-signout:hover {background:var(--color-base-200);}

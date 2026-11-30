@@ -5,21 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>我的任务</title>
   <style>
-    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
-    body { max-width: 47rem; margin: 2rem auto; padding: 0 1rem; }
+    :root { color-scheme: light dark; font: 16px/1.55 system-ui, sans-serif; }
+    :root { --canvas: light-dark(#f1f5f3, #151b19); --card: light-dark(#fff, #202823); }
+    :root { --ink: light-dark(#1c2c24, #eef6f0); --muted: light-dark(#4c6256, #b5c9bc); }
+    :root { --edge: light-dark(#d5e1d9, #46564d); --accent: light-dark(#176044, #9de1ba); }
+    :root { --on-accent: light-dark(#fff, #122a20); --field: light-dark(#f7faf8, #29352e); }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(12px, 5vw, 54px) 12px; background: var(--canvas); color: var(--ink); }
+    main { max-width: 46rem; margin: auto; padding: clamp(16px, 4vw, 32px); border: 1px solid var(--edge); border-radius: 20px; background: var(--card); }
+    h1 { margin: 0 0 1.25rem; font-size: clamp(1.65rem, 4vw, 2.15rem); line-height: 1.25; }
     fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     form, .row, li { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
     form, .row { margin: .9rem 0; }
-    input, button, select { font: inherit; min-height: 2.25rem; }
-    input:not([type=checkbox]) { width: 11rem; max-width: 100%; }
-    button { padding-inline: .6rem; }
+    #add-form, #lookup-form { padding: .85rem; border-radius: 12px; background: var(--field); }
+    form label, .row label { font-weight: 620; }
+    input, button, select { font: inherit; color: inherit; }
+    input:not([type=checkbox]), button, select { min-height: 42px; border: 1px solid var(--edge); border-radius: 9px; padding: .4rem .7rem; background: var(--card); }
+    input:not([type=checkbox]) { width: 11rem; max-width: 100%; flex: 1 1 9rem; }
+    input[type=checkbox] { accent-color: var(--accent); inline-size: 1rem; block-size: 1rem; }
+    button:not(:disabled) { cursor: pointer; }
+    button:disabled { opacity: .55; }
+    #add-form button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+    :is(input, button, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     ul { padding: 0; list-style: none; }
-    li { border-top: 1px solid GrayText; padding: .7rem 0; }
+    li { padding: .7rem 0; border-top: 1px solid var(--edge); }
     li label { flex: 1 1 10rem; overflow-wrap: anywhere; }
-    #error { color: light-dark(#91202c, #ff9aa4); overflow-wrap: anywhere; }
+    li label:has(input:checked) { color: var(--muted); text-decoration: line-through; }
+    #page-info, #feedback { color: var(--muted); }
+    #error { color: light-dark(#91202c, #ff9aa4); }
+    #feedback, #error { margin: .8rem 0 0; overflow-wrap: anywhere; }
+    #feedback:empty, #error:empty { display: none; }
+    @media (max-width: 420px) { form label { flex-basis: 100%; } }
   </style>
 </head>
 <body>
+  <main>
   <h1>我的任务</h1>
   <!-- ① 画面骨架 -->
   <fieldset id="controls" aria-label="任务操作">
@@ -51,6 +71,7 @@
   </fieldset>
   <p id="feedback" role="status"></p>
   <p id="error" role="alert"></p>
+  </main>
   <script>
     const byId = id => document.getElementById(id);
     const controls = byId('controls');

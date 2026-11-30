@@ -1,3 +1,4 @@
+import {TaskLink} from '../../../components/layout/NewTabLink';
 import {ArrowUpRight, BookOpen, FileCheck2} from 'lucide-react';
 import {Link,useParams} from 'react-router-dom';
 import {draftPath,examApi,examRoute,useExamRead,type Overview} from './exam-api';
@@ -32,10 +33,10 @@ export default function ExamHall() {
             <p>{paper.count ? [paper.best!=null?'最高 '+paper.best+' 分':'', '已刷 '+paper.count+' 次'].filter(Boolean).join(' · ')
               : paper.draftId?'作答中':'未作答'}</p>
             <div className="exam-actions">
-              <Link className="button secondary" to={base+'/'+(paper.draftId?draftPath(paper.id,paper.draftId):paper.id)}>
+              <TaskLink className="button secondary" to={base+'/'+(paper.draftId?draftPath(paper.id,paper.draftId):paper.id)}>
                 {paper.draftId?'继续作答':paper.count?'重练与历史':'开始作答'}<ArrowUpRight size={15} aria-hidden="true"/>
-              </Link>
-              {paper.labId && <Link className="exam-text-link" to={'/school/'+courseId+'/'+paper.labId}>对应实验</Link>}
+              </TaskLink>
+              {paper.labId && <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+paper.labId}>对应实验</TaskLink>}
             </div>
           </article>)}</div>
         </section>;
@@ -47,9 +48,9 @@ export default function ExamHall() {
           return <li key={topic.labId+topic.tag}>
             <div><strong>{topic.tag}</strong>{i===0 && <span className="badge badge-warning">优先复习</span>}<span>{topic.percent}% · {topic.score}/{topic.points} 分</span></div>
             <div className="exam-actions">
-              <Link className="exam-text-link" to={'/school/'+courseId+'/'+topic.labId}>实验</Link>
-              {specialty && <Link className="exam-text-link" to={base+'/'+specialty.id}>专项卷</Link>}
-              <Link className="exam-text-link" to={base+'/mistakes?'+new URLSearchParams({tag:topic.tag,lab:topic.labId})}>知识点错题</Link>
+              <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+topic.labId}>实验</TaskLink>
+              {specialty && <TaskLink className="exam-text-link" to={base+'/'+specialty.id}>专项卷</TaskLink>}
+              <TaskLink className="exam-text-link" to={base+'/mistakes?'+new URLSearchParams({tag:topic.tag,lab:topic.labId})}>知识点错题</TaskLink>
             </div>
           </li>;
         })}</ol> : <p className="exam-muted">交卷后按知识点汇总实际得分。</p>}

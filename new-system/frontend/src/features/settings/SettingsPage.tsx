@@ -6,6 +6,8 @@ import {Check} from 'lucide-react';
 import {usePreferences, updatePreferences, type LearningPreferences} from '../../api/api';
 import {MotionSettings} from '../../components/shared/WorkspaceExtras';
 import {TutorConnection} from './TutorConnection';
+import {CelebrationOptions} from '../school/CelebrationOptions';
+import {useLabCelebration} from '../school/useLabCelebration';
 import {ThemeSettings} from '../../components/shared/ThemeControls';
 import '../../styles/settings.css';
 
@@ -41,6 +43,7 @@ function localDuration() {try {const value=localState.getItem('cs-duration');ret
 
 export function SettingsPage() {
  const location=useLocation();useEffect(()=>{if(location.hash){requestAnimationFrame(()=>{document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});document.getElementById(location.hash.slice(1))?.focus({preventScroll:true})})}},[location.hash]);
+  const celebration=useLabCelebration();
   const [duration, setDuration] = useState(localDuration);
   const {data:saved,error:readError,setData:setSaved}=usePreferences();
   const loading=!saved&&!readError;
@@ -88,6 +91,10 @@ export function SettingsPage() {
     </section>
     <div id="model" tabIndex={-1} className="settings-section-anchor"><TutorConnection/></div>
     <section className="profile-panel"><div className="section-heading"><h2>课外项目与 IDE</h2><span className="text-pill">本地工程与网页检查</span></div><p>课内数据库实验可直接在网页编写、运行和判分。课外项目可按需选学。本机工程模式可用 IDE 编辑同一份源码，网页可连接授权目录并提交检查。</p></section>
+    <section className="profile-panel"><div className="section-heading"><h2>通关彩带</h2></div>
+      <p>选择一种配色，预览从左右两角喷出的通关彩带。开启减少动效时直接显示通关结果。</p>
+      <CelebrationOptions {...celebration}/>
+    </section>
     <MotionSettings value={saved?.motion} onSave={saveMotion} disabled={loading || saving}/>
   </div>;
 }

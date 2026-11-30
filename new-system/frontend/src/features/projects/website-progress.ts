@@ -51,6 +51,45 @@ export function taskApiPassed(progress:LearningProgress|null|undefined){
   return ['a-read','a-create','a-update-delete'].every(stage=>progress?.completions.some(completion=>completion.stageId===stage));
 }
 
+export function defaultCourseEntryHref(courseId:string, progress?:LearningProgress|null):string {
+  switch(courseId){
+    case 'http-json-basics':
+    case 'backend-foundations': {
+      const hasDone = Boolean(progress?.completedCount);
+      const passed = progress?.passedPractices ?? [];
+      if (!hasDone && !passed.length) {
+        return '/learn/http-json/1.1/workspace?tab=' + encodeURIComponent('任务') + '&step=console';
+      }
+      if (!hasDone && passed.includes('workspace') && !passed.includes('workspace-http-text')) {
+        return '/learn/http-json/1.1/workspace?tab=' + encodeURIComponent('任务') + '&step=text';
+      }
+      if (!hasDone && passed.includes('workspace-http-text')) {
+        return '/learn/http-json/1.1/request?tab=' + encodeURIComponent('任务') + '&step=request-log';
+      }
+      const nextStage = progress?.nextCodeStage || 'workspace';
+      if (nextStage === 'workspace') {
+        return '/learn/http-json/1.1/workspace?tab=' + encodeURIComponent('任务') + '&step=console';
+      }
+      return '/learn/http-json/1.1/' + nextStage + '?tab=' + encodeURIComponent('任务');
+    }
+    case 'sql-foundations':
+      return '/learn/sql/1.0/' + (progress?.nextCodeStage || 'db-connect');
+    case 'boot-foundations':
+      return '/learn/boot-foundations/1.0/' + (progress?.nextCodeStage || 'boot-start');
+    case 'task-manager':
+      return '/learn/task-manager/1.0/' + (progress?.nextCodeStage || 'a-read');
+    case 'collaboration':
+      return '/learn/collaboration/1.0/' + (progress?.nextCodeStage || 'b-login');
+    case 'tlias':
+      return '/learn/tlias/start';
+    case 'portfolio':
+    case 'independent':
+      return '/portfolio';
+    default:
+      return '/projects/' + courseId;
+  }
+}
+
 type CapabilityState = '已点亮' | '进行中' | '待解锁' | '读取中' | '暂不可读';
 
 export function websiteCapabilities(

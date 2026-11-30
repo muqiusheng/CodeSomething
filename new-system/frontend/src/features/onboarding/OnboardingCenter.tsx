@@ -56,6 +56,8 @@ export function OnboardingCenter({tab,onTabChange,unread,replay,onReadUpdates}:{
         <div className="onboarding-actions">
           <button type="button" className="btn button primary" onClick={()=>replay('home')}>重新体验首页导览</button>
           <button type="button" className="btn button secondary" onClick={()=>replay('workbench')}>查看工作台导览</button>
+          <button type="button" className="btn button secondary" onClick={()=>replay('explore-home')}>重看课外路线导览</button>
+          <button type="button" className="btn button secondary" onClick={()=>replay('explore-workbench')}>重看课外工作台导览</button>
         </div>
         <dl className="onboarding-shortcuts">
           <div><dt><kbd>Ctrl + K</kbd></dt><dd>快速前往</dd></div>

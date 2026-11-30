@@ -12,6 +12,8 @@ import {ProjectFileDrawer} from './ProjectFileDrawer';
 import {ProjectOpenFiles} from './ProjectOpenFiles';
 import {WorkspaceDivider} from './WorkspaceDivider';
 import {WorkspaceResults} from './WorkspaceResults';
+import {WorkspaceToolsModal} from './WorkspaceToolsModal';
+import {inspectTrial,matchSource,type SourceLocation} from './workshop-check';
 import {CodeCompletion} from './CodeCompletion';
 import {listDirectory,readText,saveText,collectCheckFiles,projectStamp,rememberDirectory,recallDirectory,isMissingProjectEntry,openFilePresence,type LocalDirectory,type LocalFile} from './local-project-files.mjs';
 
@@ -31,12 +33,14 @@ function DirectoryBranch({entry,prefix,view,onView,epoch}:{entry:LocalDirectory;
  const [open,setOpen]=useState(false);
  return <li><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary data-support={isSupportEntry(entry.name)||undefined}><FolderOpen size={14} aria-hidden="true"/><span>{entry.name}</span></summary>{open&&<Directory root={entry} prefix={prefix+entry.name+'/'} {...{view,onView,epoch}}/>}</details></li>;
 }
-export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,verifyRef,practiceFooter,guide,onConnected,modeControl,onContinue}:ComponentProps<typeof BrowserWorkspace>&{practiceFooter?:ReactNode;guide:ReactNode;onConnected?:()=>void}){
+export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,verifyRef,practiceFooter,guide,onConnected,modeControl,onContinue,trial,practiceOnly:recapOnly}:ComponentProps<typeof BrowserWorkspace>&{practiceFooter?:ReactNode;guide:ReactNode;onConnected?:()=>void}){
  const [resultsOpen,setResultsOpen]=useState(Boolean(modeControl)&&context.courseId==='task-manager');
  const mobileView=useWorkspaceView();
  const resultPanel=useRef<HTMLDivElement>(null);
  const runButton=useRef<HTMLButtonElement>(null);
- const practiceOnly=practiceFooter!==undefined;
+ const practiceOnly=practiceFooter!==undefined||!!recapOnly;
+ const workshop=Boolean(modeControl)&&['http-json-basics','boot-foundations','task-manager'].includes(context.courseId);
+ const [line,setLine]=useState<number>(),[runId,setRunId]=useState<string>();
  const automaticPractice=!practiceOnly&&context.courseId==='http-json-basics'&&['workspace','workspace-http-text'].includes(context.stageId);
  const storageKey='cs-folder-project-'+context.courseId+'-'+context.courseVersion,resultKey=storageKey+'-'+context.stageId;
  const [root,setRoot]=useState<LocalDirectory>(),[authorized,setAuthorized]=useState(false),[epoch,setEpoch]=useState(0),[buffers,setBuffers]=useState<Record<string,Buffer>>(()=>pendingBuffers(storageKey)),[view,setView]=useState('');
@@ -160,7 +164,7 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
   await refresh(handle);
  }catch(e){if((e as Error).name==='AbortError')setStatus(root?'已取消选择，原工程连接保持。':'已取消选择目录，可以继续阅读，准备好后再连接。');else {setStatus(root?'新目录未连接，原工程保持。':'工程尚未连接，请按提示重试。');setError((e as Error).message)}}finally{setBusy(false)}}
  async function authorize(){if(!root)return;setError('');try{if(await root.requestPermission({mode:'readwrite'})!=='granted')throw new Error('尚未获得工程读写权限，请点击重新授权。');setAuthorized(true);onConnected?.();await refresh(root);setStatus('已恢复工程读写。')}catch(e){setError((e as Error).message)}}
- async function open(path:string){
+ async function open(path:string,targetLine?:number){
   if(!root||!authorized||busy)return;
   const sequence=++openSequence.current,handle=root;
   setError('');
@@ -173,7 +177,7 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
     const next=current&&current.base!==current.value?{...current,closed:false}:{base:value,value};
     return {...previous,[path]:next};
    });
-   setView(path);
+   setView(path);setLine(targetLine);
   }catch(e){if(activeRoot.current===handle&&sequence===openSequence.current)setError((e as Error).message)}
  }
  function closeTab(path:string){
@@ -221,52 +225,67 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
  }catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function verifyBeforeComplete(){if(!root||!authorized)throw new Error('请先恢复工程读取权限。');setBusy(true);try{await save();const before=await projectStamp(root,context.courseId);const files=await collectCheckFiles(root,context.courseId),key=signature(files);const after=await projectStamp(root,context.courseId);stamp.current=after;if(before!==after){setCurrentKey('');throw new Error('工程在读取期间发生变化，请等待IDE保存完成后重试。')}setCurrentKey(key);if(key!==reportKey)throw new Error('本地工程已变化，请重新提交验证后再完成本关。');const draft=await learningRequest<Draft>('/browser-workspaces',{...context,clientKey:token});const saved=await learningRequest<Draft>('/browser-workspaces/'+draft.id+'/draft',{expectedRevision:draft.revision,files},token);if(saved.digest!==job?.report?.snapshotDigest)throw new Error('工程快照已变化，请重新验证。')}finally{setBusy(false)}}
  async function saveAll(){setBusy(true);setError('');try{await save();setStatus('网页修改已保存到本地工程。');await refresh(root!)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function run(){if(!root)return;setResultsOpen(true);if(matchMedia('(width < 640px)').matches)mobileView?.select('report');if(resultPanel.current)resultPanel.current.scrollTop=0;
+ async function run(){if(!root)return;setResultsOpen(true);if(matchMedia('(width <= 640px)').matches)mobileView?.select('report');if(resultPanel.current)resultPanel.current.scrollTop=0;
   if(matchMedia('(width <= 768px)').matches)requestAnimationFrame(()=>resultPanel.current?.scrollIntoView({block:'nearest'}));
   setBusy(true);setError('');try{
   await save();const before=await projectStamp(root,context.courseId);const files=await collectCheckFiles(root,context.courseId),key=signature(files);const after=await projectStamp(root,context.courseId);stamp.current=after;if(before!==after){setCurrentKey('');throw new Error('工程在读取期间发生变化，请等待IDE保存完成后重试。')}setCurrentKey(key);setReadAt(new Date().toLocaleString('zh-CN'));
-  const draft=await learningRequest<Draft>('/browser-workspaces',{...context,clientKey:token});const saved=await learningRequest<Draft>('/browser-workspaces/'+draft.id+'/draft',{expectedRevision:draft.revision,files},token);const submission=await learningRequest<Submission>('/submissions',{bindingId:saved.id,expectedDigest:saved.digest},token);setSubmissionId(submission.id);const value=await learningRequest<CheckJob>('/check-jobs',{submissionId:submission.id,idempotencyKey:'folder-'+submission.id},token);setReportKey(key);setJob(value);try{sessionState.setItem(resultKey,JSON.stringify({jobId:value.id,submissionId:submission.id,selectionKey:key}))}catch{}setStatus('已从本地读取并提交'+Object.keys(files).length+'个检查文件。');
+  const draft=await learningRequest<Draft>('/browser-workspaces',{...context,clientKey:token});const saved=await learningRequest<Draft>('/browser-workspaces/'+draft.id+'/draft',{expectedRevision:draft.revision,files},token);const submission=await learningRequest<Submission>('/submissions',{bindingId:saved.id,expectedDigest:saved.digest},token);setSubmissionId(submission.id);const value=await learningRequest<CheckJob>('/check-jobs',{submissionId:submission.id,idempotencyKey:'folder-'+submission.id},token);setReportKey(key);setRunId(value.id);setJob(value);try{sessionState.setItem(resultKey,JSON.stringify({jobId:value.id,submissionId:submission.id,selectionKey:key}))}catch{}setStatus('已从本地读取并提交'+Object.keys(files).length+'个检查文件。');
  }catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  useEffect(()=>{
   if(!verifyRef)return;
   verifyRef.current=verifyBeforeComplete;
   return ()=>{verifyRef.current=null};
  });
+ function locate(location:SourceLocation){
+  const paths=Object.keys(buffers);
+  try{paths.push(...(JSON.parse(currentKey||'[]') as [string,string][]).map(([path])=>path))}catch{/* A stale project can still open known files. */}
+  const path=matchSource([...new Set(paths)],location.path);
+  if(!path)return;
+  mobileView?.select('code');
+  void open(path,location.line);
+ }
+ const trialPassed=trial&&report?.id===runId&&report&&inspectTrial(report,trial.step)?.passed;
+ useEffect(()=>{if(trialPassed)trial?.onPass()},[trialPassed,trial]);
  const runPassed=report?.status==='passed'&&!report.stale&&!busy;
  useEffect(()=>{
   if(runPassed&&document.activeElement===runButton.current){
    resultPanel.current?.querySelector<HTMLElement>('.completion-next:not(:disabled)')?.focus({preventScroll:true});
   }
  },[runPassed]);
- const completionAction=(report||automaticPractice)&&<CodeCompletion context={context} job={report} token={token}
-  nextHref={nextHref} nextLabel={nextLabel} beforeComplete={verifyBeforeComplete}
+ const completionAction=!trial&&(report||automaticPractice)&&<CodeCompletion context={context} job={report} token={token}
+  nextHref={nextHref} nextLabel={nextLabel} beforeComplete={verifyBeforeComplete} autoSave={workshop&&report?.id===runId}
   supplement={modeControl&&onContinue?<button type="button" className="text-button" onClick={onContinue}>补充巩固（可选）</button>:undefined} disabled={busy||checking(job)||dirtyMissing||!!checkIssue}/>;
  return <section className="folder-project-workspace" data-passed={report?.status==='passed'&&!report.stale||undefined} aria-label="本地工程工作区">
-  <header className="folder-workspace-toolbar">
+  <header className="folder-workspace-toolbar" data-tour="explore-code">
   {modeControl}
   <p className="folder-toolbar-status" role="status" title={[root&&(root.bridge?'本机服务连接':'浏览器授权连接'),status,readAt].filter(Boolean).join(' · ')}>
    <span className="project-sync-dot" data-state={error||readIssue?'error':dirty.length?'dirty':busy?'busy':authorized?'synced':'offline'} aria-hidden="true"/>
    <strong>{root?.name||'工程工作区'}</strong><span className="sr-only"> · {status} {dirty.length?'有未保存修改':''}</span>
   </p>
-  <details className="folder-project-options">
-   <summary title="工程操作">工程操作</summary>
-   <div className="folder-tools-menu">
-    <p>{status}{readAt&&' · '+readAt}</p>
-    {native&&<button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={event=>{event.currentTarget.closest('details')?.removeAttribute('open');void connect('browser')}}>浏览器授权连接（备用）</button>}
-    {picking&&<button className="btn button secondary" type="button" onClick={()=>pickerCancel.current?.abort()}>取消选择</button>}
-    {root&&authorized&&<>
-     <button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={()=>void connect()}>{!root.bridge&&native?'改用本机工程连接':'更换项目目录'}</button>
-     <button className="btn button secondary" type="button" disabled={busy} onClick={()=>void refresh(root).catch(e=>setError(e.message))}><RefreshCw size={15} aria-hidden="true"/>刷新目录</button>
-    </>}
-    {discarded&&<button className="text-button" disabled={busy} onClick={()=>{setBuffers(previous=>({...previous,[discarded.path]:discarded.buffer}));setView(discarded.path);setDiscarded(undefined)}}>恢复刚才的网页修改</button>}
-    {closedDrafts.length>0&&<button type="button" className="text-button" disabled={busy} onClick={()=>void open(closedDrafts[0][0])}>查看已关闭的草稿（{closedDrafts.length}）</button>}
-    <details><summary>创建工程与打开IDEA</summary>{guide}</details>
-   </div>
-  </details>
+  <WorkspaceToolsModal title="工程工具" description="管理本地工程目录连接、刷新与 IDEA 创建指引。">
+   {close=><>
+    <section className="workspace-tool-card">
+     <div className="workspace-tool-card-head">
+      <div><h3>本地目录连接</h3><p>{status}{readAt&&' · '+readAt}</p></div>
+     </div>
+     <div className="workspace-tool-actions">
+      {native&&<button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={()=>{close();void connect('browser')}}>浏览器授权连接（备用）</button>}
+      {picking&&<button className="btn button secondary" type="button" onClick={()=>pickerCancel.current?.abort()}>取消选择</button>}
+      {root&&authorized&&<>
+       <button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={()=>{close();void connect()}}>{!root.bridge&&native?'改用本机工程连接':'更换项目目录'}</button>
+       <button className="btn button secondary" type="button" disabled={busy} onClick={()=>{close();void refresh(root).catch(e=>setError(e.message))}}><RefreshCw size={15} aria-hidden="true"/>刷新目录</button>
+      </>}
+      {discarded&&<button className="button secondary" disabled={busy} onClick={()=>{setBuffers(previous=>({...previous,[discarded.path]:discarded.buffer}));setView(discarded.path);setDiscarded(undefined);close()}}>恢复刚才的网页修改</button>}
+      {closedDrafts.length>0&&<button type="button" className="button secondary" disabled={busy} onClick={()=>{close();void open(closedDrafts[0][0])}}>查看已关闭的草稿（{closedDrafts.length}）</button>}
+     </div>
+    </section>
+    {guide}
+   </>}
+  </WorkspaceToolsModal>
   <div className="project-sync-actions">
    {root&&authorized?<>
     <button className="btn button secondary project-save" type="button" disabled={busy||!dirty.length||dirtyMissing} onClick={()=>void saveAll()}><Save size={16} aria-hidden="true"/>保存到本地{dirty.length?'（'+dirty.length+'）':''}</button>
-    {!practiceOnly&&<button ref={runButton} type="button" className="btn button primary project-run" data-passed={runPassed||undefined} disabled={busy||checking(job)||dirtyMissing||!!checkIssue} onClick={()=>void run()}>{checking(job)?'正在验证…':busy?'正在准备…':runPassed?<><Check size={15} aria-hidden="true"/>运行通过</>:automaticPractice?'运行并检查':'提交验证'}</button>}
+    {!practiceOnly&&<button ref={runButton} data-workshop-run aria-keyshortcuts="Control+Enter" type="button" className="btn button primary project-run" data-passed={runPassed||undefined} disabled={busy||checking(job)||dirtyMissing||!!checkIssue} onClick={()=>void run()}>{checking(job)?'正在验证…':busy?'正在准备…':runPassed?<><Check size={15} aria-hidden="true"/>运行通过</>:automaticPractice?'运行并检查':'提交验证'}</button>}
     <span className="sr-only">{dirtyMissing?'请先处理已移动或删除文件的网页草稿。':dirty.length?(practiceOnly?'有未保存修改。请先保存到本地，再到 IDEA 运行。':'有未保存修改；提交时会先保存到本地。'):'所有网页修改均已保存。'}</span>
    </>:root&&!root.bridge?<button className="btn button secondary" type="button" onClick={()=>void authorize()}>重新授权</button>:root?<button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={()=>void connect()}><FolderOpen size={16} aria-hidden="true"/>更换项目目录</button>:null}
   </div>
@@ -287,14 +306,14 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
  })}</ProjectOpenFiles></div><div className="folder-editor-content">{view&&buffers[view]?<>{missing.has(view)&&<p role="status">此文件已移动或删除。网页草稿已保留，可以复制到新位置。</p>}{hasConflict&&<details className="project-disk-version" key={view}>
     <summary>查看磁盘版本（网页草稿已保留）</summary>
     <textarea aria-label={'磁盘版本 '+view} value={diskCopy.value} readOnly rows={8} spellCheck={false}/>
-   </details>}<CodeEditor path={view} value={buffers[view].value} readOnly={busy} onChange={value=>setBuffers(previous=>({...previous,[view]:{...previous[view],value}}))}/>{buffers[view].base!==buffers[view].value&&<button className="text-button" disabled={busy} onClick={()=>void discard()}>{missing.has(view)?'丢弃此文件网页草稿':'丢弃此文件网页修改并重新读取'}</button>}</>:<div className="project-editor-empty"><FileCode2 size={28} aria-hidden="true"/><p>从项目目录打开文件<br/>在IDE或这里编辑，使用同一份本地工程。</p>{!view&&tabs.length>0&&<button type="button" className="btn button secondary" onClick={()=>setView(tabs[0][0])}>重新打开 {tabs[0][0].split('/').pop()}</button>}</div>}</div></div>}>
+   </details>}<CodeEditor path={view} line={line} errorLine={line} value={buffers[view].value} wordWrap={false} readOnly={busy} onChange={value=>{setLine(undefined);setBuffers(previous=>({...previous,[view]:{...previous[view],value}}))}}/>{buffers[view].base!==buffers[view].value&&<button className="text-button" disabled={busy} onClick={()=>void discard()}>{missing.has(view)?'丢弃此文件网页草稿':'丢弃此文件网页修改并重新读取'}</button>}</>:<div className="project-editor-empty"><FileCode2 size={28} aria-hidden="true"/><p>从项目目录打开文件<br/>在IDE或这里编辑，使用同一份本地工程。</p>{!view&&tabs.length>0&&<button type="button" className="btn button secondary" onClick={()=>setView(tabs[0][0])}>重新打开 {tabs[0][0].split('/').pop()}</button>}</div>}</div></div>}>
   <Directory {...{root,view,epoch}} onView={path=>void open(path)}/>
  </ProjectFileDrawer></div>{!practiceOnly&&<>{checkIssue&&<p role="status">{checkIssue}</p>}<span className="sr-only">验证时自动读取本章源码，检查结果对应提交时的文件快照。</span></>}</>}{practiceOnly?<div className="practice-result-note">{practiceFooter}</div>:<>
  <WorkspaceResults dock open={resultsOpen} onOpenChange={setResultsOpen} output={resultPanel}
   reportVisible={mobileView?.reportVisible} divider={<WorkspaceDivider dock/>}
-  onFloatChange={floating=>{if(matchMedia('(width < 640px)').matches)mobileView?.select(floating?'code':'report')}}
+  onFloatChange={floating=>{if(matchMedia('(width <= 640px)').matches)mobileView?.select(floating?'code':'report')}}
   status={checking(job)?'正在验证…':report?.stale?'旧结果':report?.status==='passed'?'功能通过':report?'查看反馈':busy?'正在读取与保存…':'尚未运行'}>
- {report?<CheckJobReport job={report} action={completionAction}/>:completionAction}
+ {report?<CheckJobReport job={report} action={completionAction} workshop={workshop} trialStep={trial?.step} nextHref={nextHref} nextLabel={nextLabel} onLocation={locate}/>:completionAction}
  {!report&&<p className="workspace-result-empty">{busy?'正在读取工程文件并准备检查…':'运行代码后在这里查看实际结果。'}</p>}
  <div className="button-row">{job&&<button type="button" className="button secondary" disabled={busy} onClick={()=>void (job.status==='awaiting_runner'?learningRequest<CheckJob>('/check-jobs',{submissionId:job.submissionId,idempotencyKey:'folder-'+job.submissionId},token):learningRequest<CheckJob>('/jobs/'+job.id,undefined,token)).then(value=>{setJob(value);setError('')}).catch(e=>setError(e.message))}>刷新检查状态</button>}{checking(job)&&<button type="button" className="button secondary" disabled={busy||job?.status==='cancelling'} onClick={()=>void learningRequest<CheckJob>('/jobs/'+job!.id+'/cancel',{},token).then(setJob).catch(e=>setError(e.message))}>取消检查</button>}</div>
  </WorkspaceResults></>}</section>;

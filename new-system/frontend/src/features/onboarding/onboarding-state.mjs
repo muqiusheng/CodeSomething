@@ -1,3 +1,22 @@
+import {localState} from '../../api/browser-state.mjs';
+
+const exploreKey = 'cs-onboarding-explore-v1';
+
+export function readExploreProgress(owner) {
+  try {
+    return JSON.parse(localState.getItem(exploreKey, owner) ?? 'null') ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveExploreTour(owner, field, version) {
+  const progress = readExploreProgress(owner);
+  progress[field] = Math.max(progress[field] ?? 0, version);
+  try { localState.setItem(exploreKey, JSON.stringify(progress), owner); } catch { /* Keep this tab's progress in memory. */ }
+  return progress;
+}
+
 export const emptyProgress = {homeTourVersion:0,workbenchTourVersion:0,lastSeenChangelog:'',updatedAt:''};
 
 export function shouldOfferTour(saved,current,replay=false) {

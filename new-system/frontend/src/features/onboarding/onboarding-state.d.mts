@@ -1,3 +1,7 @@
+type ExploreField='exploreHome'|'exploreWorkbench';
+type ExploreProgress=Partial<Record<ExploreField,number>>;
+export function readExploreProgress(owner:string):ExploreProgress;
+export function saveExploreTour(owner:string,field:ExploreField,version:number):ExploreProgress;
 export type Progress = {homeTourVersion:number;workbenchTourVersion:number;lastSeenChangelog:string;updatedAt:string};
 export const emptyProgress: Progress;
 export function shouldOfferTour(saved:number,current:number,replay?:boolean):boolean;

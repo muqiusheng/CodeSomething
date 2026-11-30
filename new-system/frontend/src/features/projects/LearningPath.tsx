@@ -1,193 +1,152 @@
-import { useState } from 'react';
-import { ArrowRight, Check, Circle, Clock3 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../components/ui/accordion';
-import { modulesForCourse } from '../learning/journey/catalog';
-import {taskWebsitePath,useTaskWebsiteChecklist} from '../learning/boot/useTaskWebsiteChecklist';
-import { JourneyDirectory } from '../learning/journey/JourneyDirectory';
-import { tliasChapters } from '../learning/tlias/tlias-course';
-import { WebsiteLens } from './WebsiteLens';
-import { useWebsiteProgress } from './useWebsiteProgress';
-import { websiteCapabilities, websiteProjects, type WebsiteCourse } from './website-progress';
+import {DifficultyBadge} from '../../components/shared/DifficultyBadge';
+import {TaskLink} from '../../components/layout/NewTabLink';
+import {ArrowRight, Check, Circle, Clock3} from 'lucide-react';
+import { useLocation} from 'react-router-dom';
+import {modulesForCourse} from '../learning/journey/catalog';
+import {JourneyDirectory} from '../learning/journey/JourneyDirectory';
+import {useAuth} from '../auth/AuthContext';
+import {readWebProgress, webDraftOwner} from '../learning/web-basics/draft';
+import {taskWebsiteChecks,useTaskWebsiteChecklist} from '../learning/boot/useTaskWebsiteChecklist';
+import {tliasChapters} from '../learning/tlias/tlias-course';
+import {WebsiteRecipes} from './WebsiteRecipes';
+import {useWebsiteProgress} from './useWebsiteProgress';
+import {defaultCourseEntryHref,taskApiPassed,websiteCapabilities,type WebsiteCourse} from './website-progress';
+import {pathStages, webBasicsPath} from './path-stages';
 import '../../styles/website-path.css';
 
-const stations: {
-  course: WebsiteCourse;
-  title: string;
-  result: string;
-  reason: string;
-  time: string;
-  chapters: string;
-}[] = [
-  {
-    course: 'http-json-basics',
-    title: '用你会的 Java，点亮第一个网页',
-    result: '先在网页里写几行 Java，运行后看到真实响应。再让程序返回任务数据，找不到时说明原因。',
-    reason: '先弄懂浏览器怎么跟 Java 说话，之后的网页按钮都用得上。',
-    time: '约 3–5 小时',
-    chapters: '开发准备 → 浏览器请求 → 响应与 JSON → 运行与追踪 → 修复和迁移',
-  },
-  {
-    course: 'sql-foundations',
-    title: '给网站装上「记忆」（接上数据库）',
-    result: '任务有了自己的表，可以保存、查找、修改和删除。',
-    reason: '把任务放进数据库，Java 重启后还能找回原来的数据。',
-    time: '约 3–5 小时',
-    chapters: '连接数据库 → 建任务表 → 筛选与写入 → 分页 → 迁移到书签',
-  },
-  {
-    course: 'boot-foundations',
-    title: '换上专业引擎，用 Spring Boot 串起网页和数据库',
-    result: '在浏览器请求一个编号，Spring Boot 到数据库里找出那条任务。',
-    reason: '用现成框架接收请求，把精力放在网站要做的事情上。',
-    time: '约 4–6 小时',
-    chapters: '启动 Boot → 接收和返回数据 → 整理代码分工 → 接上数据库',
-  },
-  {
-    course: 'task-manager',
-    title: '装上真网页，完成你的第一个可用网站',
-    result: '走完这站并做完网页联调，你就能在浏览器里玩自己做的待办网站。',
-    reason: '把自己的任务接口接到网页上，用输入框和按钮读写真实任务。',
-    time: '约 6–10 小时（含网页联调）',
-    chapters: '读任务 → 新增 → 修改和删除 → 校验与分页 → 测试和迁移 → 网页联调',
-  },
-];
+const capabilityLabels=['Java 响应','JSON 接口','数据库','Spring Boot','待办网站','进阶作品'];
+const stageBadges=['01','02','03'];
+const stageTags=['第一阶段','第二阶段','第三阶段'];
 
-const capstone = [
-  { id: 'collaboration', title: '项目 B · 协作系统', href: '/projects/collaboration', outcome: '让不同账号登录后，只看到自己有权限的计划和任务。', time: '约 8–12 小时' },
-  { id: 'tlias', title: 'Tlias 教务实战', href: '/projects/tlias', outcome: '做一个能管理部门、员工、班级和学员的教务网站。', time: '约 14–20 小时' },
-  { id: 'portfolio', title: '独立作品 C', href: '/projects/independent', outcome: '自己选题，把一个想法做成能运行、能演示的作品。', time: '约 10 小时起，随题材调整' },
-] as const;
-
-const stationIds = [...stations.map(station => station.course), 'advanced'];
+function describeResumeTarget(href:string,webDone:number,pending:boolean):{stageLabel:string;nextTitle:string;cta:string}{
+ if(href.startsWith('/learn/web-basics')){
+  return {stageLabel:'第一阶段 · 第 1 步',nextTitle:'亲手搭出我的第一个极简网页（已完成 '+webDone+'/4 节）',cta:webDone===0?'从第 1 步开始':'继续第 '+(Math.min(4,webDone+1))+' 节'};
+ }
+ if(href.includes('http-json')||href.includes('backend-foundations')){
+  return {stageLabel:'第一阶段 · 第 2 步',nextTitle:'让 Java 给网页回话（HTTP / JSON 基础）',cta:'继续 Java 接口练习'};
+ }
+ if(href.includes('/learn/sql')||href.includes('sql-foundations')){
+  return {stageLabel:'第一阶段 · 第 3 步',nextTitle:'给网站装上永久记忆（任务数据实验室）',cta:'继续 MySQL 练习'};
+ }
+ if(href.includes('boot-foundations')){
+  return {stageLabel:'第二阶段 · 准备后台引擎',nextTitle:'接口启动实验室（Spring Boot + JDBC）',cta:'继续 Boot 练习'};
+ }
+ if(href.includes('task-manager')){
+  return {stageLabel:'第二阶段 · 拼装待办网站',nextTitle:href.includes('website')?'网页联调工坊 · 把网页接到真实接口':'个人任务管理 · 项目 A 后端接口',cta:'继续拼装网站'};
+ }
+ if(href.includes('collaboration')){
+  return {stageLabel:'第三阶段 · 进阶实战',nextTitle:'项目 B · 多人登录与权限协作',cta:'继续项目 B'};
+ }
+ if(href.includes('tlias')){
+  return {stageLabel:'第三阶段 · 进阶实战',nextTitle:'Tlias · 多表教务后台实战',cta:'继续 Tlias 实战'};
+ }
+ if(href.includes('portfolio')){
+  return {stageLabel:'第三阶段 · 独立作品',nextTitle:'独立作品 C · 手把手作品工坊',cta:'继续我的作品'};
+ }
+ return {stageLabel:'学习进度',nextTitle:pending?'正在读取你的续学位置…':'亲手搭出我的第一个极简网页',cta:'继续这一步'};
+}
 
 export function LearningPath() {
-  const [expanded, setExpanded] = useState<string[]>([]);
-  const records = useWebsiteProgress();
-  const { courses, failures, position, pending, retry, tlias, works, resume } = records;
-  const {selected}=useTaskWebsiteChecklist();
-  const capabilities = websiteCapabilities(courses, works.data, position, failures, resume.data?.session?.courseId, selected.size);
-  const allExpanded = expanded.length === stationIds.length;
-  const resourcesUnavailable = failures.size > 0 || Boolean(resume.error && !resume.data);
-  const positionUnavailable = !position && !pending && resourcesUnavailable;
+ const {hash} = useLocation();
+ const records = useWebsiteProgress();
+ const {courses, failures, position, pending, retry, works, resume} = records;
+ const {selected} = useTaskWebsiteChecklist();
+ const {user,config} = useAuth();
+ const webDone = readWebProgress(webDraftOwner(user?.userId,config?.enabled)).passed.filter(Boolean).length;
+ const unavailable = failures.size > 0 || Boolean(resume.error && !resume.data);
+ const capabilities=websiteCapabilities(courses,works.data,position,failures,resume.data?.session?.courseId,selected.size);
+ const litCount = capabilities.filter(item => item.state === '已点亮').length;
+ const httpEntryHref = defaultCourseEntryHref('http-json-basics', courses['http-json-basics']);
+ const sqlEntryHref = defaultCourseEntryHref('sql-foundations', courses['sql-foundations']);
+ const collaborationEntryHref = defaultCourseEntryHref('collaboration',courses.collaboration);
+ const tliasEntryHref = records.tlias ? '/learn/tlias/'+records.tlias : defaultCourseEntryHref('tlias');
+ const startHref = position?.href ?? (webDone < 4 ? webBasicsPath : httpEntryHref);
+ const summary = describeResumeTarget(startHref, webDone, pending);
 
-  function toggle(id: string, value: string) {
-    setExpanded(previous => value ? [...previous.filter(item => item !== id), id] : previous.filter(item => item !== id));
+ function status(id:string) {
+  if(id==='web-basics') return {text:webDone+' / 4 节已通过 · 本浏览器',complete:webDone>=4};
+  if(id==='portfolio'){
+   const ready=works.data?works.data.filter(work=>work.state==='evidence-ready').length:0;
+   return works.data?{text:ready+' / '+works.data.length+' 件作品证据齐备',complete:ready>0}:undefined;
   }
-
-  function courseStatus(course: WebsiteCourse) {
-    const progress = courses[course];
-    if (!progress) return failures.has(course) ? '进度暂不可读' : '正在读取进度…';
-    if (progress.projectCompleted) return '已通过 ' + progress.totalCodeStages + '/' + progress.totalCodeStages + ' 个正式关卡';
-    const active = position?.courseId === course || resume.data?.session?.courseId === course || Boolean(progress.passedPractices?.length);
-    return (active || progress.completedCount ? '进行中 · ' : '') + progress.completedCount + '/' + progress.totalCodeStages + ' 个正式关卡';
+  if(id==='tlias') return {text:tliasChapters.find(chapter=>chapter.id===records.tlias)?.title ?? '资料自查 · '+tliasChapters.length+' 章',complete:false};
+  if(id==='bridge') return {text:selected.size+' / '+taskWebsiteChecks.length+' 项联调自查',complete:selected.size===taskWebsiteChecks.length};
+  if(id==='create'||id==='interact'){
+   const required=id==='create'?['a-create']:['a-update-delete','a-validation','a-pagination'];
+   const progress=courses['task-manager'];
+   if(!progress)return;
+   const completed=required.filter(stage=>progress.completions.some(item=>item.stageId===stage)).length;
+   return {text:completed+' / '+required.length+' 个正式关卡',complete:completed===required.length};
   }
+  const course = courses[(id==='read'?'boot-foundations':id) as WebsiteCourse];
+  return course ? {text:course.completedCount+' / '+course.totalCodeStages+' 个正式关卡',complete:course.completedCount>=course.totalCodeStages&&course.totalCodeStages>0}:undefined;
+ }
 
-  function advancedStatus(id: typeof capstone[number]['id']) {
-    if (id === 'collaboration') return courseStatus(id);
-    if (id === 'tlias') {
-      const chapter = tliasChapters.find(chapter => chapter.id === tlias);
-      return chapter ? '读到「' + chapter.title + '」 · 本机记录' : '资料自查 · ' + tliasChapters.length + ' 章';
-    }
-    if (!works.data) return works.error ? '作品记录暂不可读' : '正在读取作品记录…';
-    if (!works.data.length) return '还未创建作品';
-    return works.data.filter(work => work.state === 'evidence-ready').length + '/' + works.data.length + ' 件作品证据齐备';
-  }
-
-  return (
-    <div className="page path-page website-path">
-      <h1>从零做网站</h1>
-      <WebsiteLens />
-      <div className="website-start">
-        <Link className="button primary" to={position?.href || '/projects/backend-foundations'}>
-          {position ? '继续搭建我的网站' : pending || positionUnavailable ? '打开第 1 站' : '从第 1 站开始，点亮我的第一个网页'}
-          <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-        {pending && <small role="status">正在查找续学位置…</small>}
-        {positionUnavailable && <small role="status">暂时读不到续学位置，可以先打开第 1 站。</small>}
-      </div>
-
-      <section className="website-capabilities" aria-labelledby="website-capabilities-title">
-        <h2 id="website-capabilities-title">我的网站现在学会了什么</h2>
-        <ul>
-          {capabilities.map(({ title, detail, state }) => (
-            <li key={title} data-state={state}>
-              {state === '已点亮' ? <Check size={17} aria-hidden="true" /> : <Circle size={15} aria-hidden="true" />}
-              <div><strong>{title}</strong>{detail && <small>{detail}</small>}</div>
-              <span className="website-status">{state}</span>
-            </li>
-          ))}
-        </ul>
-        {resourcesUnavailable && <button className="button secondary" type="button" onClick={retry}>重新读取学习记录</button>}
-      </section>
-
-      <section className="website-map" aria-labelledby="website-map-title">
-        <div className="website-map-heading">
-          <h2 id="website-map-title">从零做出我的第一个网站</h2>
-          <button className="button secondary" type="button" aria-expanded={allExpanded}
-            onClick={() => setExpanded(allExpanded ? [] : stationIds)}>{allExpanded ? '收起全部' : '展开全部'}</button>
-        </div>
-        <ol className="website-stations">
-          {stations.map(({ course, title, result, reason, time, chapters }, index) => {
-            const href = '/projects/' + websiteProjects[course].slug;
-            return (
-              <li key={course} className="website-station" data-milestone={index === 3}>
-                <span className="website-station-number" aria-hidden="true">{index + 1}</span>
-                <section aria-labelledby={'website-station-' + course}>
-                  <h3 id={'website-station-' + course}><span className="sr-only">第 {index + 1} 站，</span>{title}</h3>
-                  <p>{result}</p>
-                  <p className="website-station-reason">{reason}</p>
-                  <div className="website-station-meta"><span><Clock3 size={15} aria-hidden="true" />{time}</span><span>{courseStatus(course)}</span></div>
-                  {course === 'sql-foundations' && <p className="website-station-reason">如果你已做过课内数据库实验，可以快速浏览，或<Link to="/projects/boot-foundations">直接进入第 3 站</Link>。</p>}
-                  <div className="website-station-actions">
-                    <Link className="button secondary" to={href}>进入第 {index + 1} 站 <ArrowRight size={15} aria-hidden="true" /></Link>
-                    {course === 'task-manager' && <Link to={taskWebsitePath}>装上真网页</Link>}
-                  </div>
-                  <Accordion type="single" collapsible value={expanded.includes(course) ? 'chapters' : ''} onValueChange={value => toggle(course, value)}>
-                    <AccordionItem value="chapters">
-                      <AccordionTrigger>详细章节与逐课练习</AccordionTrigger>
-                      <AccordionContent>
-                        <p>{chapters}</p>
-                        <JourneyDirectory selection={modulesForCourse(course)} from="/path" label={title + '逐课练习'} />
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                </section>
-              </li>
-            );
-          })}
-          <li className="website-station">
-            <span className="website-station-number" aria-hidden="true">5</span>
-            <section aria-labelledby="website-station-advanced">
-              <h3 id="website-station-advanced"><span className="sr-only">第 5 站，</span>走向完整系统与个人作品</h3>
-              <p>做好第一个网站后，可以挑一个方向自由进阶。想练多人系统、做教务网站，或把自己的点子做出来，都可以从这里出发。</p>
-              <ul className="website-advanced">
-                {capstone.map(option => (
-                  <li key={option.id}>
-                    <Link to={option.href}>{option.title} <ArrowRight size={15} aria-hidden="true" /></Link>
-                    <p>{option.outcome}</p>
-                    <small>{option.time} · {advancedStatus(option.id)}</small>
-                  </li>
-                ))}
-              </ul>
-              <Accordion type="single" collapsible value={expanded.includes('advanced') ? 'chapters' : ''} onValueChange={value => toggle('advanced', value)}>
-                <AccordionItem value="chapters">
-                  <AccordionTrigger>进阶章节与逐课练习</AccordionTrigger>
-                  <AccordionContent>
-                    <JourneyDirectory selection={modulesForCourse('collaboration')} from="/path" label="项目 B 逐课练习" />
-                    <details className="website-tlias-chapters">
-                      <summary>Tlias 教务实战 · {tliasChapters.length} 章</summary>
-                      <ol>{tliasChapters.map(chapter => <li key={chapter.id}><Link to={'/learn/tlias/' + chapter.id}>{chapter.title}</Link></li>)}</ol>
-                    </details>
-                    <JourneyDirectory selection={modulesForCourse('portfolio')} from="/path" label="独立作品 C 逐课练习" />
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </section>
-          </li>
-        </ol>
-      </section>
-      <p className="website-optional"><Link to="/learn/foundations">打开互动微练</Link>，单独练一练请求和任务表。</p>
+ return <div className="page path-page website-path" data-tour-ready="explore-home">
+  <section className="website-command" aria-labelledby="website-path-title">
+   <header className="website-command-heading">
+    <div><h1 id="website-path-title">从零做网站</h1><p>先搭自己的待办网页，再给它接上 Java 和 MySQL。透视镜与 2 分钟热身小练已融入各对应章节。</p></div>
+   </header>
+   <div className="website-start" data-tour="explore-start">
+    <div className="website-start-info">
+     <div className="website-start-eyebrow">
+      <span className="website-stage-pill">{summary.stageLabel}</span>
+      <span className="website-start-meter">已点亮能力 {litCount} / {capabilities.length}</span>
+     </div>
+     <h2>{summary.nextTitle}</h2>
+     <progress className="website-progress-bar" max={capabilities.length} value={litCount} aria-label="建站能力整体进度"/>
     </div>
-  );
+    <TaskLink className="button primary website-start-cta" to={startHref}>{summary.cta} <ArrowRight size={17} aria-hidden="true"/></TaskLink>
+   </div>
+   <details className="website-evidence">
+    <summary>查看建站能力记录（{litCount} / {capabilities.length} 已点亮）</summary>
+    <ul className="website-milestones" aria-label="建站能力记录">{capabilities.map(({title,detail,state},index)=><li key={title} data-state={state} title={detail?title+' · '+detail:title}>
+     {state==='已点亮'?<Check size={14} aria-hidden="true"/>:<Circle size={13} aria-hidden="true"/>}
+     <span>{capabilityLabels[index]}</span><small>{state}</small>{detail&&<span className="sr-only">{detail}</span>}
+    </li>)}</ul>
+   </details>
+   {unavailable && <button className="text-button" type="button" onClick={retry}>重新读取学习记录</button>}
+  </section>
+  <section className="website-map website-stage-map" aria-label="建站路线">
+   {pathStages.map((stage,index)=><section className="website-stage" data-stage={index+1} key={stage.title} aria-labelledby={'website-stage-'+index}>
+    <header className="website-stage-header" data-tour={index===0?"explore-stages":undefined}>
+     <span className="website-stage-badge" aria-hidden="true">{stageBadges[index]}</span>
+     <div className="website-stage-title">
+      <div className="website-stage-heading-row">
+       <h2 id={'website-stage-'+index}>{stageTags[index]} · {stage.title}</h2>
+       <DifficultyBadge level={stage.level} to={stage.through}/>
+      </div>
+      <p>{stage.goal}</p>
+     </div>
+    </header>
+    <ol className="website-stage-grid" role="list">
+     {stage.entries.map((entry,entryIndex)=>{
+      const progress=status(entry.id);
+      const entryHref=entry.id==='http-json-basics'?httpEntryHref:entry.id==='sql-foundations'?sqlEntryHref:
+        entry.id==='collaboration'?collaborationEntryHref:entry.id==='tlias'?tliasEntryHref:entry.href;
+      const isCurrent=startHref===entryHref||(entry.id==='web-basics'&&startHref.startsWith('/learn/web-basics'));
+      return <li key={entry.id} className="website-stage-card" data-complete={progress?.complete||undefined} data-current={isCurrent||undefined}>
+       <div className="website-card-head">
+        <h3>{index===0?(entryIndex+1)+'. ':''}{entry.title}</h3>
+        {progress?.complete&&<span className="website-done-badge"><Check size={12} aria-hidden="true"/>已通关</span>}
+       </div>
+       <div className="website-station-meta"><DifficultyBadge level={entry.level}/>{'detail' in entry&&<span>{entry.detail}</span>}{'time' in entry&&<span><Clock3 size={14} aria-hidden="true"/>{entry.time}</span>}</div>
+       <p>{entry.result}</p>
+       {progress&&<small className="website-card-progress">{progress.text}</small>}
+       <div className="website-station-actions"><TaskLink className={`button ${isCurrent?'primary':'secondary'}`} to={entryHref}>{entry.action}<ArrowRight size={15} aria-hidden="true"/></TaskLink></div>
+       {('links' in entry||'course' in entry)&&<details className="website-stage-details">
+        <summary>{'links' in entry?'配套关卡与网页步骤':'详细章节与逐课练习'}</summary>
+        {'links' in entry&&<ul>{entry.links.map(([label,href])=><li key={href}><TaskLink to={href}>{label}</TaskLink></li>)}</ul>}
+        {'course' in entry&&<JourneyDirectory newTabs selection={modulesForCourse(entry.course)} from="/path" label={entry.title+'逐课练习'}/>}
+       </details>}
+      </li>;
+     })}
+    </ol>
+    {index===1&&<details className="website-recipe-details" open={hash==='#website-recipes'||undefined}>
+     <summary>选做 · 换张表就是另一个网站 <DifficultyBadge level="实战"/></summary>
+     <WebsiteRecipes hideHeading finished={taskApiPassed(courses['task-manager']) && selected.size===taskWebsiteChecks.length}/>
+    </details>}
+   </section>)}
+  </section>
+ </div>;
 }

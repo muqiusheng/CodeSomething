@@ -7,11 +7,14 @@ import {tmpdir} from 'node:os';
 import {basename,dirname,join,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
+import {contentDepth} from './content-depth-stage-1.mjs';
 
 const exec=promisify(execFile);
 const system=fileURLToPath(new URL('../../../',import.meta.url));
 const frontend=join(system,'frontend');
-const output=join(system,'docs/acceptance/task-website');
+const depth=process.argv.includes('--content-depth-stage-1');
+const output=join(system,'docs/acceptance',depth?'content-depth-stage-1':'task-website');
+const build=depth?'content-depth-stage-1-build':'task-website-qa-build';
 const root=resolve(tmpdir());
 const scratch=await mkdtemp(join(root,'maqibu-task-website-'));
 const data=join(scratch,'platform');
@@ -29,7 +32,7 @@ const children=[];
 const result={viewports:[],modals:[],runs:[]};
 const editor='.browser-workspace .monaco-editor textarea';
 const preview='.workspace-results .mini-web-preview';
-const capability='.website-capabilities li:nth-child(5)';
+const capability='.website-milestones li:nth-child(5)';
 const route=(stage,course='task-manager')=>'/learn/'+course+'/1.0/'+stage;
 const reference=(course,stage)=>join(system,'course-packs',course,'1.0.0',stage,'reference');
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
@@ -237,6 +240,19 @@ async function checkWebsite(page,clipboard){
  let server=await serve();
  await page.goto('http://localhost:8080/index.html',{waitUntil:'domcontentloaded'});
  await visibleText(page,'#tasks','学习 HTTP');
+ if(depth){
+  for(const [width,height] of [[1440,900],[980,900],[390,844]]){
+   await page.setViewport({width,height,isMobile:width===390,hasTouch:width===390});
+   for(const mode of ['light','dark']){
+    await page.emulateMediaFeatures([{name:'prefers-color-scheme',value:mode},{name:'prefers-reduced-motion',value:'reduce'}]);
+    assert.ok((await geometry(page)).page<=width+1);
+    assert.ok(await page.$eval('main',el=>parseFloat(getComputedStyle(el).borderRadius)>=12));
+    await screenshot(page,'real-website-'+width+'-'+mode);
+   }
+  }
+  await page.setViewport({width:1440,height:900});
+  await page.emulateMediaFeatures([{name:'prefers-color-scheme',value:'light'}]);
+ }
  const observed=[];
  page.on('response',response=>{
   const url=new URL(response.url());
@@ -265,6 +281,12 @@ async function checkWebsite(page,clipboard){
  await visibleText(page,'#tasks','联调任务已改名');
  await screenshot(page,'real-website-filtered');
  const id=await page.$$eval('#tasks li',rows=>rows.find(row=>row.textContent.includes('联调任务已改名')).querySelector('button[aria-label^=删除]').getAttribute('aria-label').match(/\d+$/)[0]);
+ if(depth){
+  await page.type('#task-id',id);
+  await click(page,'#lookup-form button');
+  await visibleText(page,'#feedback','联调任务已改名');
+  await page.$eval('#task-id',el=>{el.value='';});
+ }
  page.once('dialog',dialog=>void dialog.accept());
  await click(page,'#tasks button[aria-label="删除任务 '+id+'"]');
  await visibleText(page,'#feedback','任务已删除');
@@ -276,6 +298,7 @@ async function checkWebsite(page,clipboard){
  await page.type('#task-id',id);
  await click(page,'#lookup-form button');
  await visibleText(page,'#error','HTTP 404');
+ if(depth)await screenshot(page,'real-website-not-found');
  for(const [method,status] of [['POST',201],['PUT',200],['DELETE',204]])
   assert.ok(observed.some(row=>row[0]===method&&row[2]===status));
  assert.ok(observed.some(row=>row[0]==='GET'&&row[1].includes('completed=true')&&row[2]===200));
@@ -286,12 +309,12 @@ async function checkWebsite(page,clipboard){
 try{
  await mkdir(data,{recursive:true});
  await mkdir(output,{recursive:true});
- const apiServer=start(java,['-jar',join(system,'runtime/task-website-qa-build/codesomething-backend-0.12.0.jar'),'--server.address=127.0.0.1'],system,{
+ const apiServer=start(java,['-jar',join(system,'runtime',build,'codesomething-backend-0.12.0.jar'),'--server.address=127.0.0.1'],system,{
   JAVA_HOME:javaHome,PATH:join(javaHome,'bin')+';'+process.env.PATH,
   CS_PUBLIC:'false',CS_DATA_DIRECTORY:data,CS_BACKEND_PORT:'5488',CS_FRONTEND_ORIGIN:app,
   CS_RUNNER_MODE:'local_first',CS_CHECK_TIMEOUT_SECONDS:'180',
  });
- const ui=start(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5478','--strictPort'],frontend,{CS_BACKEND_URL:backend});
+ const ui=start(process.execPath,['node_modules/vite/bin/vite.js',...(depth?['preview']:[]),'--host','127.0.0.1','--port','5478','--strictPort'],frontend,{CS_BACKEND_URL:backend});
  await ready(backend+'/api/v1/health',apiServer);
  await ready(app+'/api/v1/auth/config',ui);
  await seedPrerequisites();
@@ -300,12 +323,25 @@ try{
  await browser.defaultBrowserContext().overridePermissions(app,['clipboard-read','clipboard-sanitized-write']);
  const page=await browser.newPage();
  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+ if(depth){
+  await contentDepth({browser,app,workshop,open,click,visibleText,byText,screenshot,theme,geometry,result});
+  await open(page,workshop,'.task-website');
+  await page.bringToFront();
+  await click(page,'.task-website-template button');
+  await visibleText(page,'.task-website-template [role=status]','已复制');
+  const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
+  const original=await readFile(join(frontend,'src/features/learning/boot/task-website-template.html'),'utf8');
+  assert.equal(clipboard.replaceAll('\r\n','\n'),original.replaceAll('\r\n','\n'));
+  await page.setViewport({width:1440,height:900});
+  await checkWebsite(page,clipboard);
+  result.complete=true;
+ }else{
  for(const [width,height] of [[1440,900],[1024,768],[390,844]]){
   await page.setViewport({width,height,isMobile:width===390,hasTouch:width===390});
   for(const mode of ['light','dark']){
    await open(page,route('a-read'),'.workshop-notes');
    await theme(page,mode);
-   await visibleText(page,'.workshop-notes','今天的代码拆解');
+   await visibleText(page,'.workshop-notes','关键代码提示');
    const ratio=await page.$eval('.workshop-layout',el=>el.querySelector('.workspace-task-pane').getBoundingClientRect().width/el.clientWidth);
    const size=await geometry(page);
    assert.ok(size.page<=size.width+1,JSON.stringify(size));
@@ -351,7 +387,8 @@ try{
  await click(page,'.task-website-checks label:first-child span');
  await page.reload({waitUntil:'domcontentloaded'});
  await visibleText(page,'.task-website-progress','1/4');
- await open(page,'/path',capability);
+ await open(page,'/path','.website-evidence');
+ await page.click('.website-evidence summary');
  await visibleText(page,capability,'接口待通过（平台） · 本机网页自查 1/4');
  assert.equal(await page.$eval(capability,e=>e.dataset.state),'进行中');
  await screenshot(page,'capability-pending');
@@ -405,6 +442,7 @@ try{
   await visibleText(page,'#main',needle);
  }
  result.complete=true;
+ }
 }catch(error){
  result.failure=error.stack;
  throw error;

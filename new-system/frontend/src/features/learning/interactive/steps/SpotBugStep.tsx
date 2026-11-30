@@ -19,7 +19,7 @@ export function SpotBugStep({ step, answer, update, checked }: Props<Bug>) {
         label={step.fileLabel}
         lines={step.code}
         language={language}
-        active={answer.line}
+        active={answer.line || undefined}
         locked={located}
         note={answer.line > 0 && !located ? step.guidance : undefined}
         onLine={(line) => update({ line, choice: '' })}

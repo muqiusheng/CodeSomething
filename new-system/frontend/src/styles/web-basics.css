@@ -1,0 +1,44 @@
+.web-basics { max-width: 1360px; }
+.web-basics header { margin: var(--space-3) 0; }
+.web-basics h1, .web-basics h2, .web-basics h3, .web-basics p { margin: 0; }
+.web-basics header p { margin-top: var(--space-2); color: var(--text-secondary); }
+.web-basics-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.web-basics-card { min-width: 0; display: grid; gap: var(--space-3); padding: clamp(12px, 2vw, 22px); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.web-basics-card .workshop-lines code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.web-basics-hints { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)); gap: var(--space-2); }
+.web-basics-hints details { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 var(--space-2); }
+.web-basics-hints summary { cursor: pointer; min-height: 44px; align-content: center; }
+.web-basics-hints p { padding-bottom: var(--space-2); overflow-wrap: anywhere; }
+.web-basics-card textarea { display: block; width: 100%; min-height: 12rem; resize: vertical; padding: var(--space-2); font: 14px/1.55 ui-monospace, monospace; color: var(--text); background: var(--canvas); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.web-basics-card :is(textarea, summary, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.web-basics-card select { max-width: 100%; min-height: 36px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.web-basics-frame { display:grid; flex:1; min-height:240px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-muted); }
+.web-basics-preview-empty { display:grid; place-content:center; justify-items:center; gap:var(--space-3); padding:var(--space-4); text-align:center; color:var(--text-secondary); }
+.web-basics-preview-empty strong { color:var(--text); }
+.web-basics-frame iframe { display:block; border:0; width:100%; height:100%; min-height:240px; }
+.web-basics-notes h2 { font-size: 1rem; }
+.web-basics-editor-label { font-size: 13px; font-weight: 650; color: var(--text); }
+.web-basics-editor .code-editor-shell:not([open]) .code-editor-area { height: 230px; min-height: 200px; resize: none; }
+.web-basics-editor [role=status]:empty { display: none; }
+.web-basics-editor [data-status=passed] { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-3); border:1px solid var(--success); border-radius:var(--radius-md); background:var(--success-soft); font-weight:650; color:var(--success); }
+.web-basics-feedback[data-status=retry] { display:flex; align-items:flex-start; gap:var(--space-2); padding:var(--space-3); border:1px solid var(--warning); border-radius:var(--radius-md); color:var(--warning); background:var(--warning-soft); font-weight:600; }
+.web-basics-feedback svg { flex:none; margin-top:2px; }
+.web-basics .web-basics-preview-note { margin-block-end:var(--space-2); padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); background:var(--info-soft); border:1px solid var(--info-border); color:var(--info-ink); font-size:12px; }
+
+
+.web-basics .web-basics-card:not(.project-workshop-pane) { border:0; border-radius:0; padding:0; }
+.web-basics .web-basics-card :is(dt,dd) { margin-inline:0; }
+.web-basics .web-basics-code { gap:var(--space-4); }
+.web-basics .web-basics-output { display:grid; border-top:1px solid var(--border); padding-block-start:var(--space-4); }
+.web-basics .web-basics-hints { display:block; }
+.web-basics .web-basics-hints details { border:0; border-block-start:1px solid var(--border); border-radius:0; padding:0; }
+
+.web-basics .web-basics-notes .workshop-lines>div { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:6px 0; }
+.web-basics .web-basics-notes .workshop-lines code { width:auto; max-width:100%; overflow-wrap:break-word; }
+
+.web-basics-lesson-title {display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap;margin-block:var(--space-3);}
+.web-basics .web-basics-lesson-title h2 {margin:0;}
+.web-basics-notes .practice-before {margin:var(--space-3) 0 var(--space-4);border-block:1px solid var(--border);}
+.web-basics-notes .practice-before summary {padding-inline:var(--space-2);}
+.web-basics-notes .practice-before[open] p {padding-inline:var(--space-2);}
+.web-basics-notes .practice-expected {margin-block-end:var(--space-3);}

@@ -1,7 +1,4 @@
 .onboarding-trigger {position:relative;flex:none;min-width:36px;min-height:36px;}
-.personal-menu-panel .personal-guide {display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:46px;padding:var(--space-3);border-radius:var(--radius-md);background:none;color:inherit;text-align:start;font-size:14px;cursor:pointer;}
-.personal-menu-panel .personal-guide:hover,.personal-menu-panel .personal-guide:focus {background:var(--surface-muted);}
-.personal-menu-panel .personal-guide:focus-visible {outline:2px solid var(--focus);outline-offset:-2px;}
 .onboarding-unread {position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--surface);}
 .onboarding-tab-unread {display:inline-block;width:6px;height:6px;margin-inline-start:6px;border-radius:50%;background:var(--primary);}
 .onboarding-center.modal-content {width:min(42rem,calc(100vw - 24px));overscroll-behavior:contain;}

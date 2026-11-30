@@ -316,3 +316,19 @@ R4.1构建余项：Gradle9.2.1官方SHA-256/Wrapper生成/项目配置/本机SDK
 2026-11-29 课外项目区前端 0.40.1 已发布至 codesomething，构建源 b1b7990 已合入 GitHub main。发布候选前端 81 通过，后端专项 55 通过、3 按条件跳过，三尺寸 Chromium 复验及源站健康、页面资源、测试学员登录和四站进度通过。上海同批加密版本包和快照均校验通过，17 份 SQLite 库检查通过，含 6 份 MySQL 快照。
 
 2026-11-29 GitHub 上传复核。前端 82 项单测与构建、网关 8 项、后端专项累计 49 项通过。后台统计性能用例首次 p95 为 103 毫秒，单独复测为 37 毫秒；补跑 5 项 MySQL Docker 测试通过。
+
+2026-11-29 前端0.41.0本地候选完成「从零做网站」内容深度扩充阶段1。网页工坊四关、SQL六章及三套原理微演练、项目A新版模板与三项挑战完成。前端82项测试和构建通过，后端常规回归179项通过、SQL判题专项7项通过。Chromium三尺寸浅深色与真实Spring Boot + MySQL联调通过，验收截图和结果见new-system/docs/acceptance/content-depth-stage-1。
+
+2026-11-29 前端0.42.0：内容深度扩充阶段2落地，HTTP 12步、Boot 16节、三站三列工作台、吸顶页签修复、通关彩带与失败对照、个人菜单主题样式。验收见new-system/docs/acceptance/content-depth-stage-2/README.md。
+
+2026-11-29 前端 0.43.0 本地候选完成内容深度扩充阶段 3。项目 A 18 步、复述卡、/path 四题材配方及工作台主题收口通过验收。前端 82 项与构建、后端常规 179 项及项目 A 六关真实正反判题通过。Chromium 三尺寸测 12 组布局与 12 组失败对照，九套配色浅深组合抽测对比度最低 4.70:1。345 个课包文件 SHA-256 一致。证据见 new-system/docs/acceptance/content-depth-stage-3/README.md。
+
+2026-11-29 课外探索视觉抛光完成本地验收。前端 82 项与构建、后端常规 179 项通过，44 项按条件跳过。Chromium 三尺寸浅深色共 6 组，检查了 SQL 首屏、微演练、980px 项目 A 工作台、透视镜与迷你工坊对齐及导览请求。九套配色的主按钮与禁用态抽测达到 4.5:1。证据见 new-system/docs/acceptance/exploration-polish/README.md。
+
+2026-11-29 课外探索布局重构阶段一完成本地验收。前端单测 82 项、TypeScript/Vite 构建、浏览器 48 组布局通过。九套配色明暗共测关键文字 1,098 次，最低 4.63:1。SQL 真库执行待本机隔离 MySQL 可用后验证。见 new-system/docs/acceptance/exploration-layout-stage-1/README.md。
+
+2026-11-29 课外探索阶段二：三阶段建站路线、极简网页草稿承接、独立作品 C 五步工坊。本地前端单测86项、构建通过。独立 SQLite、Docker/MySQL 核心27项与迁移33项、讲解回访导出通过。浏览器验收记录见 new-system/docs/acceptance/exploration-stage-2/README.md。
+
+2026年11月30日课内外导航与工作台验收。课内侧栏改为单个课外探索新标签页入口，课外空间有独立导航和按账号保存在浏览器的导览。工作台目标正文13.5px，代码提示与解释分层，工具栏根据内容伸缩。首页复用网站透视镜，难度改为四格中文徽章，彩带改为双角双波。95项前端单测和TS+Vite构建通过。Chrome完成双桌面尺寸和18套主题核对。明细见new-system/docs/acceptance/exploration-navigation/README.md。
+
+2026年11月30日调整具体课内实验页。全站侧栏在实验页隐藏，工作台占满页面宽度，题号目录和返回实验列表入口继续可用。Chrome实测1440、1280、390px三种宽度及从实验页返回列表通过。

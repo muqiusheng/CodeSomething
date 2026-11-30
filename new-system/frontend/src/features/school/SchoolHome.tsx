@@ -1,3 +1,4 @@
+import {TaskLink} from '../../components/layout/NewTabLink';
 import {PageSkeleton} from '../../components/shared/LoadingState';
 import {useSchoolCourses} from './SchoolLearningProgress';
 import {ArrowUpRight, Check, Database, GraduationCap} from 'lucide-react';
@@ -30,15 +31,14 @@ export function SchoolHome() {
           </header>
           <p className="school-course-summary">{course.summary}</p>
           <CourseRoutes courseId={course.id} examCount={examCount}><ul className="school-lab-list">
-            {labs.map(lab => <li key={lab.id}><Link to={'/school/' + course.id + '/' + lab.id}>
+            {labs.map(lab => <li key={lab.id}><TaskLink to={'/school/' + course.id + '/' + lab.id + (course.engine==='mysql'&&onboarding?.workbenchReplayPending?'?guide=workbench':'')}>
               <span>{lab.title}</span>
               <span className="school-lab-progress">{course.engine === 'mysql'
                 ? <>共 {lab.totalQuestions} 题 {lab.questions > 0 && lab.executed === lab.questions
                   ? <span className="badge badge-success school-badge"><Check size={13} aria-hidden="true"/>已完成</span>
                   : <> · 必做 {lab.executed}/{lab.questions} 已通过</>}</>
                 : `共 ${lab.totalQuestions} 项任务`}</span>
-              <ArrowUpRight size={16} aria-hidden="true"/>
-            </Link></li>)}
+            </TaskLink></li>)}
           </ul></CourseRoutes>
         </article>)}
       </section>)}

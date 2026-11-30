@@ -137,6 +137,8 @@ async function preview(kind,stage,width){
 async function exercise(kind,stage,width){
  await open(route(kind,stage));
  if(width===390)await click('.workspace-view-switch button:first-child');
+ await click('.practice-reference > summary');
+ await click('details:has(> .embedded-practice-launch) > summary');
  await click('.embedded-practice-launch');
  await page.waitForSelector(modal,{visible:true});
  if(stage==='boot-start'){
@@ -171,7 +173,9 @@ async function exercise(kind,stage,width){
  evidenceData.notes.push('微演练 '+stage+' '+width);
 }
 async function lens(width){
- await open('/path','.website-lens');
+ await open('/path','.website-tools button');
+ await click('.website-tools button');
+ await page.waitForSelector('.website-lens',{visible:true});
  await press('.lens-add button','添加任务');
  await has('.lens-trace','浏览器提前拦下了空输入，请求没发给 Java');
  assert.equal(await page.$('.lens-request'),null);
@@ -248,7 +252,7 @@ try{
  await page.waitForSelector('.website-stations');
  for(const [index,project] of ['backend-foundations','sql-foundations','boot-foundations','task-manager'].entries()){
   await click('.website-stations a[href="/projects/'+project+'"]');
-  await has('.website-station-nav','第 '+(index+1)+' 站 · 从零做网站');
+  await has('.website-station-nav',['第 2 步 · Java 请求','第 3 步 · MySQL','模块 A · Spring Boot','项目 A · 分段拼装'][index]);
   assert.equal(await page.$eval('#project-lessons',details=>details.open),false);
   await click('#project-lessons > summary');
   await page.waitForSelector('#project-lessons[open] .journey-directory',{visible:true});

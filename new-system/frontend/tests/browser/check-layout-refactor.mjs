@@ -175,9 +175,9 @@ try {
  run('press','Escape');
  viewport(1600,900);
  assert.ok(ev('!document.querySelector(".journey-workspace-entry")'));
- const currentStep=ev('document.querySelector(".practice-current h2").textContent');
- click('下一步操作');
- assert.notEqual(ev('document.querySelector(".practice-current h2").textContent'),currentStep);
+ const currentStep=ev('document.querySelector(".practice-current-heading").textContent');
+ click('下一步');
+ assert.notEqual(ev('document.querySelector(".practice-current-heading").textContent'),currentStep);
  assert.equal(ev('document.querySelectorAll(".workspace-output .completion-card[data-state=passed]").length'),0);
  connect('layout-boot', bootFiles);
  wait('document.querySelector(".project-tree-trigger").getAttribute("aria-expanded") === "true"');

@@ -1,8 +1,8 @@
 /** Original project-specific lessons. Published checkpoints and learner code keep their identity. */
 export type LessonUnit={id:string;title:string;file:string;instruction:string;expected:string;sample?:string};
 export type ChapterPlan={title:string;before:string;after:string;lessons:LessonUnit[]};
-type Unit=[title:string,instruction:string,expected:string,sample?:string];
-function chapter(title:string,file:string,before:string,after:string,units:Unit[]):ChapterPlan{return {title,before,after,lessons:units.map(([title,instruction,expected,sample],i)=>({id:'lesson-'+(i+1),title,file,instruction,expected,sample}))}}
+type Unit=[title:string,instruction:string,expected:string,sample?:string,file?:string];
+function chapter(title:string,file:string,before:string,after:string,units:Unit[]):ChapterPlan{return {title,before,after,lessons:units.map(([title,instruction,expected,sample,lessonFile],i)=>({id:'lesson-'+(i+1),title,file:lessonFile??file,instruction,expected,sample}))}}
 const http:Record<string,ChapterPlan>={
  workspace:chapter('创建任务接口','TaskServer.java','只有main、端口与服务启动代码。','写出的第一个响应会在后续请求、状态和JSON章节持续完善。',[
  ['认识工程入口','找到main和server.start()。main只在启动时执行；请求到来后执行的是处理器。先不要改端口。','能分别指出启动入口与待添加的请求入口。'],
@@ -62,24 +62,28 @@ const sql:Record<string,ChapterPlan>={
  ['认识库和表','数据库是表的容器，表才保存行。先点击启动教学环境；暂时没有自己的tasks表是正常状态。','环境状态可用；不把网页连接成功当成已建表。'],
  ['写第一条查询','亲手输入SELECT 1 AS connected;，通过试运行看一行常量。不需要FROM，因为这次不是读表。','返回字段名connected，值为1。','SELECT 1 AS connected;'],
  ['识别当前数据库','在同一SELECT中加入DATABASE() AS current_database。正式检查换临时库，不要把库名写死到答案里。','结果同时说明查询可用及当前库名。'],
+ ['核对列名和结果','检查输出第一列叫 connected 且值为 1，第二列叫 current_database 且为当前库名。','知道输出列名来自 AS，库名来自当前连接。'],
  ['保存并正式检查','试运行用于探索，不生成章节完成。当前脚本保存在工程，点击提交正式检查核对本章输出，再完成编码。','脚本可回看，下一章新增建表脚本。'],
  ]),
  'db-model':chapter('为任务建立表结构','02-db-model.sql','已确认可连接数据库；还没有自己设计的任务表。','建表脚本保留，后续查询脚本使用相同字段。',[
  ['把任务翻译成字段','任务编号、标题、完成状态分别用id、title、completed。先决定编号主键、标题必填和完成默认值。','能解释每个字段存什么及是否允许为空。'],
  ['创建主键和标题','写CREATE TABLE tasks，id INT PRIMARY KEY，title VARCHAR(100) NOT NULL。每列之间有逗号。','同一编号不能重复；标题不能为NULL。','CREATE TABLE tasks (\n    id INT PRIMARY KEY,\n    title VARCHAR(100) NOT NULL\n    -- 继续补完成状态\n);'],
  ['补布尔默认值','加入completed BOOLEAN NOT NULL DEFAULT 0。MySQL用0/1表示布尔；默认值只影响未提供该列的新行。','省略completed写入时默认未完成。'],
+ ['读约束和默认值','在可用的练习表执行 SHOW COLUMNS FROM tasks;，先找到 Key、Null、Default 三列。','能指出主键、必填字段和 completed 的默认值。','SHOW COLUMNS FROM tasks;'],
  ['观察表再检查','用SHOW COLUMNS FROM tasks;试查结构。表已存在时不要反复执行建表；正式检查使用独立空库，不会删除练习表。','正式报告展示实际表结构，已写脚本继续保留。'],
  ]),
  'sql-read':chapter('从表里读取任务','03-sql-read.sql','已有任务表；正式检查会准备约定数据。','查询脚本成为后续写入前核对影响范围的工具。',[
  ['先只取需要的列','写SELECT id,title FROM tasks;。字段列表决定结果包含什么，FROM决定数据从哪张表来。','返回编号和标题，不额外返回completed。'],
  ['加入未完成条件','用WHERE completed=0过滤。先预测哪几行保留，再试运行；条件不是给所有行改值。','结果不再包含已完成任务。'],
  ['让结果稳定','使用ORDER BY id ASC。没有排序时数据库不承诺返回顺序，不依赖某次碰巧的排列。','编号按升序显示。'],
+ ['对照返回的列与行','核对只有 id 和 title 两列，把结果中的编号与未完成任务对一遍。','列数由 SELECT 决定，行数由 WHERE 决定。','SELECT id, title FROM tasks WHERE completed=0 ORDER BY id ASC;'],
  ['做一次反向查询','试着改成completed=1观察差异，再恢复本章未完成查询并正式提交。保留建表脚本。','能用一次条件变化解释结果集变化。'],
  ]),
  'sql-write':chapter('安全地修改任务','04-sql-write.sql','已经会按条件读取任务。','保留增改删脚本，分页章继续查看结果。',[
  ['先预测影响行','用SELECT检查id=1与id=2，写下新增9、完成1、删除2后的最终数据。WHERE首先是安全边界。','能在运行前说出哪些行会变、哪些保持原样。'],
  ['新增一条任务','写INSERT INTO tasks(id,title,completed) VALUES(...)，加入9号整理笔记，状态0。一次只调通新增。','新增行可以查询到；重复执行会触发主键冲突。'],
  ['只完成目标任务','写UPDATE tasks SET completed=1 WHERE id=1;。先用同样WHERE做SELECT，防止漏条件影响全表。','只有1号完成状态改变。'],
+ ['确认更新范围','用 SELECT 核对 1 号已完成，并检查其他已有任务的状态。','只有目标行发生变化。','SELECT id, completed FROM tasks ORDER BY id;'],
  ['删除并回看全部数据','DELETE用WHERE id=2，最后查询所有行。练习库会被试运行改变；正式检查每次从固定数据开始。','2号消失，其他原任务未被误改。'],
  ['再做一组安全练习','在草稿副本中练习只改9号标题，观察后恢复本章约定。错误变式是学习过程，正式结果以当前脚本为准。','知道如何把查询条件复用到写入。'],
  ]),
@@ -87,85 +91,88 @@ const sql:Record<string,ChapterPlan>={
  ['先列完整排序','按completed升序，再按唯一id升序。相同完成状态必须有第二排序字段。','每条任务在排序中都有稳定位置。'],
  ['只取第一页','LIMIT 2 OFFSET 0表示跳过0条后取2条。先观察第一页，LIMIT不是任务编号。','最多返回两行。'],
  ['算出第二页','偏移量=(页码-1)×每页条数；每页2条的第二页偏移2。只改OFFSET，对照两页是否重叠。','本章最终查询使用LIMIT 2 OFFSET 2。'],
+ ['把两页摆在一起','比较 OFFSET 0 与 OFFSET 2 的编号，按完整排序数一遍第二页从第几条开始。','第二页从排好序的第 3 条开始。','ORDER BY completed ASC, id ASC\nLIMIT 2 OFFSET 2'],
  ['换数据再验证','正式检查会用另一组数据核对顺序。不要按样本编号硬编码IN列表，恢复id/title/completed字段顺序后提交。','分页由规则计算，换数据仍正确。'],
  ]),
  'sql-transfer':chapter('在数据库工程新增书签','06-sql-transfer.sql','任务表相关脚本完整保留。','得到同时包含tasks与bookmarks的数据库脚本工程。',[
  ['设计新资源而非改旧表','新建bookmarks表，id主键、title必填、saved必填默认0。tasks表和脚本保留。','书签状态saved与任务状态completed分别表达。'],
  ['建立三条书签','插入1号Java文档、2号SQL手册、3号接口笔记。先核对插入数据，再做状态更新。','三个编号与标题可分别读取。'],
  ['更新和删除','只把1号saved改为1，删除2号。复用前章的WHERE安全方法，不整表更新。','剩余1号已保存、3号未保存。'],
+ ['筛选未保存的书签','先查全表，确认 1 号保留且已保存、2 号已经删除，再只读 saved=0 的编号和标题。','只剩 3 号符合筛选条件。','SELECT id, title FROM bookmarks WHERE saved=0 ORDER BY id;'],
  ['交付完整脚本','最后查询未保存书签的id和title并按id排序。正式检查从空库执行整个当前脚本，需包含建表及前面的写入。','只返回3号接口笔记，六个SQL文件一起保存。'],
  ]),
 };
+export const httpMicroLessons = [
+ {id:'console',stage:'workspace',proof:'workspace',title:'打印第一句话',file:'TaskServer.java · main',instruction:'在 main 的花括号里加一行 System.out.println。把引号内文字换成你自己的第一句话，按 Ctrl+Enter 运行。',expected:'实际控制台输出出现你写的文字，程序正常结束。',sample:'System.out.println("你好，这是我的网站");'},
+ {id:'text',stage:'workspace',proof:'workspace-http-text',title:'浏览器看到纯文本',file:'TaskServer.java · main 和请求处理器',instruction:'保留同一个类。在 main 注册 /api/tasks/ 处理器，再启动 HttpServer。把你写的欢迎词按 UTF-8 编码，发送 200 与字节数，再写入响应流。',expected:'结果区的迷你网页收到 HTTP 200、text/plain 和你写的文字。',sample:'byte[] bytes = text.getBytes(StandardCharsets.UTF_8);'},
+ {id:'request-log',stage:'request',title:'打印每次请求日志',file:'TaskServer.java · 处理器开头',instruction:'把 println 放进 createContext 的处理器，打印本次方法和路径。运行并展开日志，连续比较平台发来的两次请求。',expected:'日志包含 GET /api/tasks/1 和 GET /api/tasks/2。若只打印一次，看看 println 是否还在 main。',sample:'System.out.println(exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath());'},
+ {id:'routes',stage:'request',title:'用 if/else 区分两个网址',file:'TaskServer.java · 路径分支',instruction:'读取请求路径。用 equals 判断 /api/tasks/1，两个分支各赋一段不同的正文。把共同的发送代码留在分支后。',expected:'切换任务 1 和任务 2，实际正文不同。',sample:'String path = exchange.getRequestURI().getPath();'},
+ {id:'object',stage:'json',title:'把文字改成结构化 JSON',file:'TaskServer.java · 正文',instruction:'只换两个分支的正文。成功对象写 id、title 和 completed，找不到的对象写 message。id 和 false 不加引号，键名和文字加双引号。',expected:'原始响应可读为 JSON，任务 1 有数字 id、文字 title 和布尔 completed。',sample:'{"id":1,"title":"学习 HTTP","completed":false}'},
+ {id:'content-type',stage:'response',title:'声明 Content-Type 防乱码',file:'TaskServer.java · 编码与响应头',instruction:'用 StandardCharsets.UTF_8 取字节，在发响应前设置 JSON Content-Type。用 bytes.length 计算长度；正文里保留中文标题。',expected:'响应头含 application/json，字节按 UTF-8 发送，中文标题完整。',sample:'exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");'},
+ {id:'status',stage:'response',title:'区分 200 和 404',file:'TaskServer.java · 两个分支',instruction:'在 if 前声明 status。任务 1 分支赋 200，找不到的分支赋 404；把固定的响应码换成 status。',expected:'任务 1 显示 200，任务 2 显示 404 和错误说明。',sample:'exchange.sendResponseHeaders(status, bytes.length);'},
+ {id:'boolean',stage:'json',title:'改坏布尔值再修好',file:'TaskServer.java · completed 字段',instruction:'先给 false 加双引号，运行观察原始 JSON，再去掉引号重跑。在 F12 的 Network 面板中也可以对照响应。',expected:'第一次收到文字 "false"，恢复后收到布尔值 false；最终代码保留布尔值。'},
+ {id:'trace',stage:'trace',proof:'run-server',title:'用日志追踪请求走到哪一行',file:'TaskServer.java · 两条分支',instruction:'给成功分支和找不到分支各加一条写有路径与状态的日志。在报告里对照两次请求，指出状态码由哪一行赋值。',expected:'两个路径仍分别返回 200 和 404，日志能指回设定状态的分支。',sample:'System.out.println(path + " -> " + status);'},
+ {id:'contract',stage:'fix-response',proof:'fix-response',title:'跑通完整任务接口检查',file:'TaskServer.java · 任务处理器',instruction:'先核对 1 号任务的三个字段和类型，再核对未知编号的 404 和非空消息。提交后按报告一次修正一处。',expected:'任务接口的正式检查全部通过。'},
+ {id:'notes',stage:'transfer',proof:'transfer',title:'在同一工程新增笔记接口',file:'TaskServer.java · 新的 /api/notes/ 处理器',instruction:'保留任务处理器，再注册 /api/notes/。给笔记独立的文字、编号和 archived 布尔字段，处理不存在的编号后运行正式检查。',expected:'笔记入口可用，原来的任务入口仍能回答，找不到的资源返回 404。'},
+ {id:'recap',stage:'transfer',title:'第 1 站复盘总结',file:'TaskServer.java',instruction:'打开复述卡，拿最近一次任务或笔记响应作证据，按自己的话向同学讲三句。',expected:'能指着代码讲清网站收到什么、怎么选择分支、把什么还给网页。'},
+] satisfies (LessonUnit & {stage:string;proof?:string})[];
+
 const boot:Record<string,ChapterPlan>={
- 'boot-start':chapter('亲手创建Boot健康接口','你的启动类 → HealthController.java','从自己创建的Maven配置和启动类开始；已有工程继续保留源码。','保留健康接口，下一章增加接收参数的接口。',[
- ['从Java入口认识Boot','打开Application，main把启动交给SpringApplication。@SpringBootApplication开启组件扫描；同包与子包里的Controller才会被发现。','能找到自己工程的启动类与根包。'],
- ['创建控制器文件','点击＋Java文件，输入HealthController。类留在lab包，导入RestController并在类上添加@RestController。已有该文件就继续编辑。','新类被Spring识别为返回数据的控制器。'],
- ['建立健康路由','创建公开health方法并加@GetMapping("/api/health")。返回Map.of("status","ok")或包含status的record，注意导入Map和GetMapping。','GET健康路径得到200与status=ok。','@GetMapping("/api/health")\npublic Map<String, String> health() {\n    // 返回健康信息\n}'],
- ['比较Java返回值和JSON','这里返回的是Java对象，Spring完成JSON序列化；不用自己写输出流。与前面HttpServer的发送过程作比较。','知道框架接替了请求分派与对象转JSON。'],
- ['运行、排错和留存','运行并检查；404先查路由和包，编译错误先查import。通过后保留Application和HealthController，继续下一章。','亲手完成的第一个Boot接口保留在工程。'],
+ 'boot-start':chapter('启动与健康','pom.xml 和同一个 Java 根包','已有 Maven 配置和最小启动类。','保留第一个健康接口，下一章增加接收参数的接口。',[
+ ['从 pom.xml 找到启动入口','在 pom.xml 找到 Web 依赖，再打开 Application.java，把 main、SpringApplication.run 和根包连成一条线。在 IDEA 启动并在控制台找到端口；网页可查看运行日志。','能指出哪个类启动了服务器，控制台显示实际启动端口。'],
+ ['写第一个返回文字的 @GetMapping','在 Application 同包新建 HealthController 并加 @RestController。增加 GET /api/hello，先返回一句自己的文字。在本地打开该路径核对。','/api/hello 返回 200 与你写的文字，旧启动类保留。','@GetMapping("/api/hello")'],
+ ['返回 Java 对象，验收健康接口','保留 hello 路由，再加 /api/health。方法返回 Map 或 record，status 写字符串 ok；观察原始响应和 Content-Type 后运行正式检查。','GET /api/health 返回 200 和 {"status":"ok"}。','return Map.of("status", "ok");'],
  ]),
- 'boot-http':chapter('读取请求参数并返回数据','EchoController.java','已有Application和健康接口。','健康与echo接口保留，下一章新增Controller→Service→Repository调用链。',[
- ['为新功能增加类','保留HealthController。创建EchoController并添加@RestController，本章先接收路径编号与名字，再学习POST请求体。','两个Controller在同一Boot工程内。'],
- ['建立GET路由','给公开方法加@GetMapping("/api/echo/{id}")。用@PathVariable接收整数id，用@RequestParam接收name。路径参数与查询参数来自不同位置。','GET /api/echo/7?name=Java能返回id和name。'],
- ['构造读取响应','返回包含id和name的Map或record。id保留数值类型，name保留传入字符串；保留健康接口。','响应随路径和查询参数一起变化。','@GetMapping("/api/echo/{id}")\npublic Object get(@PathVariable int id, @RequestParam String name) {\n    // 返回id与name\n}'],
- ['接收POST JSON','另加POST /api/echo和@RequestBody输入，定义title与Object completed。先验证completed instanceof Boolean，再返回201与相同字段。','合法输入201；缺字段或字符串布尔返回400。'],
- ['做多组请求实验','运行检查比较GET参数、POST合法JSON、缺字段与错误类型。回看健康接口仍在，下一章新增三层调用。','请求参数和请求体两种输入都亲手处理过。'],
+ 'boot-http':chapter('接收网页参数','EchoController.java','保留启动类和健康接口。','沿用参数接口，再增加任务业务的三层调用。',[
+ ['用 @PathVariable 读编号','新建同包 EchoController。把 /api/echo/{id} 的 id 交给 int 参数，先在本地请求 7 和 9，观察返回值随网址变化。','两次请求读到不同编号。','@GetMapping("/api/echo/{id}")'],
+ ['用 @RequestParam 读问号后的条件','在同一 GET 方法增加 name 查询参数。分别打开 ?name=Java 和 ?name=Spring；保持路径编号相同。','编号不变，name 跟着问号后的值变化。','@RequestParam String name'],
+ ['用 @RequestBody 接住 POST JSON','保留 GET，再增加 POST /api/echo；读取请求体中的 title 和 completed。先发送一份合法 JSON，观察字段是否原样返回。','POST 能读到正文里的两个字段，GET 依旧可用。','@PostMapping("/api/echo")'],
+ ['拦住坏输入，验收 201 与 400','检查必需字段及 completed 是否真的是 Boolean。合法输入返回 201，缺字段或字符串假布尔值返回 400。运行正式检查后逐条对照。','合法输入与两类坏输入得到各自状态和正文。'],
  ]),
- 'boot-layers':chapter('建立三层与构造器注入','TaskController.java → TaskService.java → TaskRepository.java','健康与echo接口已存在；本章给任务业务建立分层入口。','保留已有接口，下一章让Repository访问数据库。',[
- ['先画职责边界','新增GET /api/layers的调用链。Controller处理HTTP，Service处理业务，Repository提供数据；已有EchoController保留。','能说清三个类各负责什么。'],
- ['先写最底层','在lab包创建TaskRepository并加@Repository，公开title()暂返回构造器注入。先用固定数据观察调用关系，再接真实数据库。','数据来源只有一处，后续可替换。'],
- ['注入数据依赖','创建@Service TaskService，通过构造器接收TaskRepository，公开title()调用repository.title()。不要在方法中new Repository。','业务层不需要知道HTTP请求。'],
- ['让Controller调用Service','创建TaskController，构造器注入TaskService。GET /api/layers返回包含title的对象，值来自service.title()。','响应为title=构造器注入，三层调用贯通。'],
- ['沿调用链定位变化','临时只改Repository返回值并运行观察，再恢复约定。路径、健康与echo代码不删除，下一章替换数据访问实现。','能从JSON追到Service再追到数据来源。'],
+ 'boot-layers':chapter('三层分工','TaskController / TaskService / TaskRepository','已有健康与 echo 接口。','保留同一调用链，下一章换成真实数据。',[
+ ['先看代码全塞 Controller 会多乱','临时在同包建 /api/layers，把固定任务标题和响应组装放在同一个方法里。标出哪行负责接请求、哪行提供数据。','简单接口可运行，能指出待搬走的两种职责。'],
+ ['拆出 Repository 和 Service','建 Repository 提供标题，建 Service 负责把数据交给控制器。先各自写一个方法，把固定值留在 Repository。','数据来源只剩一处，打印两个方法的输出能对上同一标题。'],
+ ['用构造器注入接通三层','把 Repository 注入 Service，再把 Service 注入 Controller。保留两条旧接口，把 /api/layers 的标题交给 Service 取。','正式结果为构造器注入；改 Repository 的值就能在 HTTP 响应中看到变化，最后恢复约定。','TaskService(TaskRepository repository) { this.repository = repository; }'],
  ]),
- 'boot-jdbc':chapter('在已有Boot工程接入数据库','Controller → Service → JdbcTemplate','已有HTTP接收与Service业务分层。','连接SQL工程中的表概念，为项目A的持久化CRUD准备。',[
- ['认识连接由谁提供','网页检查准备隔离数据库并注入连接配置。JdbcTemplate通过构造器注入，不把本机密码写入源码。','能区分程序类与环境连接参数。'],
- ['确认表和字段','按本章约定使用tasks表及id/title/completed。列名来自SQL设计，Java返回字段来自接口契约，两者需要映射。','可以手工画出一行数据库记录对应一个响应对象。'],
- ['写参数化读取','使用jdbc.queryForList或queryForObject，条件中的变量使用?和参数传入。不要拼接用户输入进SQL。','相同SQL可读取不同编号且不混淆引号。','jdbc.queryForList("SELECT id,title,completed FROM tasks WHERE id = ?", id);'],
- ['处理没有数据','无行返回时按契约提供404或空列表。不要通过catch所有异常把数据库连接失败也伪装成未找到。','缺数据与环境失败有不同解释。'],
- ['添加写入并验证持久化','在同工程增加POST /api/tasks，接收title与completed，使用生成键返回201。单引号标题用参数绑定，创建后通过GET读取。','连续新增编号不同，应用重启后新任务仍在数据库。'],
- ['从请求追到数据再运行','依次指出路径参数、Service、SQL参数、行映射和JSON。保存后运行，旧健康与参数接口代码继续留存。','得到会读数据库的同一Boot工程。'],
+ 'boot-jdbc':chapter('接上 MySQL','TaskRepository、TaskService 和 TaskController','已有通畅的三层调用。','保留 tasks，独立验证 bookmarks；项目 A 继续扩展数据库网站。',[
+ ['连上数据库跑通第一条 SELECT','在 Repository 接入 JdbcTemplate。先用 SELECT 1 核对连接，再读 tasks 的三个字段。网页运行使用隔离库；IDEA 使用本地练习配置。','能区分连接失败和查询成功，实际查询读到练习库中的任务。','SELECT id, title, completed FROM tasks'],
+ ['用 ? 占位符按编号查','把编号作为参数传给 JdbcTemplate，SQL 写 WHERE id = ?。轮流查询两个编号，对照各自数据。','SQL 字符串保持不变，返回的行随参数变化。','SELECT id, title, completed FROM tasks WHERE id = ?'],
+ ['用 RowMapper 把一行装进 Task','把 ResultSet 的 id、title、completed 分别取出，封装成 Task。沿 Repository → Service → Controller 核对 JSON 类型。','一行数据对应一个 Task，completed 在响应里是布尔值。','(rs, rowNum) -> new Task(rs.getLong("id"), rs.getString("title"), rs.getBoolean("completed"))'],
+ ['查不到返回 404，保留连接故障','让空结果触发 404。换一个确实不存在的编号，再临时使用错误的本地连接端口。恢复配置后比较这两种结果。','缺记录得到 404；数据库连不上时可看到连接故障。'],
+ ['INSERT 后取回生成编号','用参数化 INSERT 写入任务，并让 PreparedStatement 返回生成键。传入 GeneratedKeyHolder，再用返回编号 GET 一次。','新增返回 201 和数据库编号，带单引号的标题可原样读回。'],
+ ['独立扩展 bookmarks，完成本章验收','保留 tasks，再给 bookmarks 独立的入口和映射，使用 saved 字段。在 IDEA 本地运行并请求 /api/bookmarks/1。回网页运行 JDBC 正式检查。','本地书签有 saved；正式报告核对 tasks 的查询、写入和重启持久化。'],
  ]),
 };
 const tasks:Record<string,ChapterPlan>={
- 'a-read':chapter('建立持久化任务查询','HealthController / TaskController / TaskService / TaskRepository','新项目从自己的启动类和Maven配置开始，平台准备隔离练习数据库。','同一工程随后增加写入，已有读取保留。',[
- ['先让项目可启动','创建HealthController和GET /api/health，返回status=ok。保留启动类在你自己的根包，运行配置无需另装依赖。','最小应用能提供健康接口。'],
- ['设计任务的表示','根据验收清单确定id/title/completed类型。先创建record或普通Java类，再决定如何从数据库行映射，别直接把所有逻辑堆进main。','编号是数值，完成是布尔值。'],
- ['实现列表读取','在Repository注入JdbcTemplate查询tasks；Service组织结果，Controller用GET /api/tasks返回列表。先完成列表，再实现单条。','已有数据以数组返回，空表是空数组。'],
- ['增加单条和404','为GET /api/tasks/{id}接收路径参数，用?查询。找不到返回404和message；列表入口继续可用。','存在与未知编号得到不同结果。'],
- ['运行并解释一次','对照列表、已存在和未知编号报告。指出每个类的职责，下一章只新增POST方法和写入方法。','查询功能由你写出并成为后续基础。'],
+ 'a-read':chapter('读取任务','', '从最小 Maven 工程和自己的启动类开始。','保留读取路径，在同一工程加入 POST。',[
+  ['搭起工程与健康检查','从现有启动类和 pom.xml 开始，在根包下新建健康控制器。注册 GET /api/health，启动应用后发一次 GET。','看到 200 和 {"status":"ok"}。在本机先确认服务启动，再接数据库。',undefined,'pom.xml / Application.java / HealthController.java'],
+  ['查全部任务，空表返回 []','在练习库核对 tasks 的 id、title、completed。在仓储用 JdbcTemplate 映射每一行，服务交给 GET /api/tasks 返回。用空的独立练习库核对空列表。','有行时返回 200 和任务数组，空表时仍是 200，正文是 []。',undefined,'Task.java / TaskRepository.java / TaskService.java / TaskController.java'],
+  ['按编号查单条，找不到返回 404','在同一控制器接收路径 id，仓储在 SELECT 加 WHERE id = ?。查不到时走 404 分支，返回可读 message。','用存在的编号得到一条任务，用未知编号得到 404；原列表仍可读。',undefined,'TaskController.java / TaskRepository.java'],
  ]),
- 'a-create':chapter('让任务能被创建','TaskController / TaskService / TaskRepository','列表和单条读取已完成。','下一章在同样的资源路径增加修改与删除。',[
- ['先写请求和响应草图','确定POST接收title/completed，创建成功返回201与新任务。id由系统产生，不能信任用户提交的id。','明确请求对象与数据库实体的区别。'],
- ['接收JSON请求','在已有Controller添加@PostMapping和@RequestBody输入对象，先确认字段类型和缺省处理。GET方法保留。','POST进入新方法而不影响查询。'],
- ['写参数化插入','Service调用Repository，INSERT列名与参数一一对应。获取新生成编号后再构造响应，不把固定编号写死。','连续创建得到不同编号。'],
- ['验证写后可读','按本章检查提交新增，再通过原GET读取新编号。标题含单引号时不应破坏SQL。','新增和查询走通同一份数据库数据。'],
- ['复盘一次完整数据流','从JSON→输入对象→参数化SQL→新编号→响应说一遍。记录哪些方法本章新建，哪些继续复用。','能解释任务怎样真正留下来。'],
+ 'a-create':chapter('新增与生成编号','', '同一工程能读取列表和单条任务。','保留创建与读取，在同一资源上加修改和删除。',[
+  ['接住 POST 请求体与字段校验','在原控制器增加 POST /api/tasks，用输入对象接收 title、completed。进写库方法前确认标题可用、状态是 JSON 布尔值；第四章再补齐反例和统一提示。','合法输入进入创建逻辑，非法输入在写库之前停下。编号从数据库取得。',undefined,'TaskController.java / TaskService.java'],
+  ['写入 MySQL 并取回新编号','写参数化 INSERT，按 SQL 的顺序绑定标题和状态。用 RETURN_GENERATED_KEYS 和 GeneratedKeyHolder 读取新增行的主键。','临时用测试请求连续创建两条，数据库给出不同编号，含单引号的标题可原样保存。',undefined,'TaskRepository.java'],
+  ['返回 201，重启后按编号读回','用创建结果构造 201 响应。记录新编号，停止并重启本机应用，保持同一个练习 MySQL，再用原 GET 按编号查一遍。','本地重启后仍读到同一条任务。网页正式检查会核对 201、新编号、写后读取及数据库中的实际行。',undefined,'TaskController.java / 原有 GET /api/tasks/{id}'],
  ]),
- 'a-update-delete':chapter('修改和删除已有任务','TaskController / TaskRepository','同工程已经能够创建和读取任务。','后续在现有写入路径统一校验。',[
- ['按编号定位对象','先用上一章查询方法确认目标。更新与删除都必须限定id；未知编号与成功操作分别处理。','不会误改整张表。'],
- ['实现更新方法','添加PUT /api/tasks/{id}，SQL的SET赋新值，WHERE限定路径id。参数顺序和占位符逐一对照。','更新返回200，GET看到新标题和完成状态。'],
- ['实现删除方法','写DELETE FROM tasks WHERE id=?，观察受影响行数。成功返回204且无响应体，未知编号或重复删除返回404。','已删任务再读不可见，其他任务不变。'],
- ['做边界回归','创建两条任务，只改其中一条再删它；核对另一条仍在。运行正式检查，不用手工猜测通过。','新增、查询、修改、删除在同工程同时成立。'],
+ 'a-update-delete':chapter('修改、删除与 404','', '同一工程支持读取和新增。','下一章收拢新增和更新的校验及错误响应。',[
+  ['用 PUT 更新标题与完成状态','在原控制器增加 PUT /api/tasks/{id}。绑定新标题、新状态及路径编号，写 UPDATE ... WHERE id = ?。更新后从同一个编号读回。','响应 200，读取可见新标题和状态，另一个编号的数据保持原样。',undefined,'TaskController.java / TaskService.java / TaskRepository.java'],
+  ['用 DELETE 删除一行并返回 204','在同一资源添加 DELETE /api/tasks/{id}。用路径编号限定 SQL，受影响一行时返回 204 空正文。用两条自己新增的练习记录核对。','目标记录查不到，另一条仍在。浏览器对 204 无需解析 JSON。',undefined,'TaskController.java / TaskRepository.java'],
+  ['统一未知编号的 404','让单条 GET 查无数据，以及 PUT、DELETE 影响零行时，复用同一种找不到任务的处理。用未分配编号和重复删除各试一次。','三个入口对不存在的编号都返回 404，已删除任务不会再次显示删除成功。',undefined,'TaskService.java / TaskController.java'],
  ]),
- 'a-validation':chapter('在写库前校验输入','TaskService与错误响应','CRUD已经可用，现在补失败路径而非重写CRUD。','下一章读取分页继续复用安全输入规则。',[
- ['列有效与无效输入','对照契约列空白、缺字段、标题过长、错误布尔类型。先写期望400，别让无效数据写入后再删除。','每种输入有明确失败规则。'],
- ['归一化标题','在Service中先检查空值与类型，再trim，再检查长度。顺序不同会造成空值异常或接受纯空格。','有效标题去首尾空白，空白标题被拒绝。'],
- ['保护数据库边界','completed必须是布尔输入；类型不对不要用字符串转成真假凑结果。校验全部通过才调用Repository写入。','错误输入不增加记录数。'],
- ['统一失败结果','用400和message描述输入错误，404继续表示资源不存在。运行正例与反例，确认旧CRUD仍然有效。','能从状态和说明区分两类错误。'],
+ 'a-validation':chapter('校验与统一错误','', '读取、新增、修改和删除已打通。','下一章用同样的边界检查处理分页参数。',[
+  ['拦住空白、超长与非法布尔值','在写入入口先判断类型，再清理标题首尾空白、检查长度 1 至 100。completed 缺失或为字符串都要拒绝，并把有效的清理后标题交给仓储。','空白、101 字符和字符串 "false" 都返回 400，库中行数不变；有效标题会去掉首尾空白。',undefined,'TaskService.java / 创建与修改的请求输入'],
+  ['用全局异常处理器统一错误 JSON','在同一根包下加 ApiErrors，用 @RestControllerAdvice 收拢非法字段与不可读 JSON。给 400 返回同一种含 message 的 JSON，保留 404 的状态。','发送合法 JSON 但字段错误，再发送语法破损的 JSON，两个 400 响应都带非空 message。',undefined,'ApiErrors.java'],
+  ['核对 400 能直接展示给网页','对照状态、Content-Type 和 message，用请求工具核对 400；如果已接网页，在失败分支读取 message 并写入状态区，再提交一个合法标题。','错误能提示怎么改，成功后提示会清除，非法请求没有增加任务。',undefined,'ApiErrors.java / 网页请求函数（联调时）'],
  ]),
- 'a-pagination':chapter('给任务列表增加分页筛选','TaskController列表方法 / Repository查询','同工程的CRUD与输入校验完整保留。','最终章把这套方法用于新增书签资源。',[
- ['拆分分页输入','接收page、size及契约中的筛选条件。先确定默认值、最小值和size上限，不让负数进入OFFSET。','参数缺省与无效输入都有定义。'],
- ['先数总量再取当前页','COUNT与分页查询使用相同WHERE。总量表示所有符合条件记录数，不是当前页长度。','total和items分别承担不同含义。'],
- ['计算偏移与稳定排序','本API从page=0开始，offset=page*size。按id稳定排序，LIMIT/OFFSET参数化，复用行映射。与SQL章按自然页码换算的方式区分。','page=0返回第一批，page=1返回第二批，筛选后total正确。'],
- ['验证筛选后的分页','先筛选再分页，测试末页和超出页。检查报告换数据仍可通过，原单条GET和写入保持可用。','能解释为何总量随筛选而改变。'],
+ 'a-pagination':chapter('稳定分页与筛选','', '任务 CRUD 和输入校验已经可用。','同一套查询和校验思路将用于新增书签。',[
+  ['按 completed 筛选，固定 ORDER BY id','在列表请求接收可选 completed。仓储构建有筛选和无筛选两种查询，参数绑定状态，排序统一使用 id。','先准备完成与未完成混合记录，多查几次，状态吻合且始终按编号升序。',undefined,'TaskController.java / TaskRepository.java'],
+  ['算 offset 与 COUNT(*)，拼装分页','page 从 0 开始，偏移量取 page × size。用相同筛选条件查总量与当前页，返回 items、total、page、size。','例如三个匹配项且 size=2，三页分别有 2、1、0 项，total 都是 3。',undefined,'TaskService.java / TaskRepository.java / 分页响应对象'],
+  ['拦住非法 page 和 size','在进仓储前拒绝负页码、越界页大小和非整数参数。确认 size 范围 1 至 50，偏移用 long 计算，转换和业务错误都接到已建的错误处理。','page=-1、page=bad、size=0、size=51 返回 400；合法超出末页返回空 items。',undefined,'TaskController.java / TaskService.java / ApiErrors.java'],
  ]),
- 'a-transfer':chapter('扩展书签并补自动化测试','BookmarkController / BookmarkService / Repository / TaskServiceTest / RUN.md','任务管理已经完成；书签是同工程新增资源。','交付可解释、有测试的任务与书签项目。',[
- ['新增书签资源边界','保留tasks类和表，新增bookmarks。按本章契约使用saved字段，复用校验与分页思路，不把两个资源共用同一集合。','写入书签不改变任务数据。'],
- ['贯通书签CRUD','依次实现列表、单条、新增、修改和删除，每做一个方法就用约定请求核对。不要一次复制一整套未理解的业务实现。','各方法遵循明确状态及字段约定。'],
- ['写校验单元测试','按验收接口创建公开TaskService、嵌套Input(String title,Object saved)与title(Input)。测试空白拒绝和去首尾空白。','JUnit能抓到故意放行空白的错误。'],
- ['写运行和数据流说明','在RUN.md描述环境、启动与测试命令、HTTP→Service→SQL，以及重启后保留数据的原因。代码中不保存凭据。','别人能按说明运行并理解作品。'],
- ['提交完整回归','保存同一工程全部文件，运行检查及错误变式测试。回看任务章节仍保留书签与测试。','功能、测试和说明对应当前快照。'],
+ 'a-transfer':chapter('独立迁移：书签接口','', '待办接口、错误处理和分页都已就绪。','保留任务和书签，继续给同一任务接口接上真实网页。',[
+  ['保留任务接口，新增书签表与实体','保留 tasks 及原控制器。在自己的练习库和建表文件增加 bookmarks，定义 id、title、saved，给新表单独的行映射。平台检查环境会预建两张表。','两表都能查询，任务仍返回 completed，书签使用布尔字段 saved。',undefined,'本地建表脚本 / Bookmark.java / 书签仓储'],
+  ['复现书签读取、新增与修改删除','先通 /api/bookmarks 的分页列表和单条查询，再依次实现 POST、PUT、DELETE。复用输入约束、生成编号和状态码约定，SQL 只访问 bookmarks。','书签可筛选、翻页及增改删，未知编号得到 404；在书签写入前后查询同一条任务，结果一致。',undefined,'书签控制器 / 服务 / 仓储'],
+  ['写 JUnit 测试，接到装上真网页','按契约公开 TaskService、嵌套 Input(String title, Object saved) 和 title(Input)，用 JUnit 覆盖空白拒绝、清理空白。补 RUN.md 的环境、启动、测试和数据流，再提交本关；随后继续网页联调。','mvn test 可复现，书签的回归检查通过。打开「装上真网页」继续用同一工程的任务接口。',undefined,'TaskServiceTest.java / RUN.md'],
  ]),
 };
 const collaboration:Record<string,ChapterPlan>={
