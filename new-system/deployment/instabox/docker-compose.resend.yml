@@ -1,0 +1,37 @@
+# Resend remains reachable from the internal API network through a fixed TLS relay.
+services:
+  backend:
+    environment:
+      CS_MAIL_MODE: http
+      CS_MAIL_FROM: ${CS_MAIL_FROM:?Set the verified Resend sender}
+      CS_MAIL_FROM_NAME: ${CS_MAIL_FROM_NAME:-码起步}
+      CS_MAIL_API_URL: https://api.resend.com/emails
+      CS_MAIL_API_TOKEN: ${CS_MAIL_API_TOKEN:?Set the Resend sending key}
+    extra_hosts:
+      - "api.resend.com=172.30.37.4"
+
+  resend-relay:
+    image: haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    pids_limit: 32
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 443
+    volumes:
+      - type: bind
+        source: ./resend-relay.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      api:
+        ipv4_address: 172.30.37.4
+      resend-egress: {}
+
+networks:
+  resend-egress: {}
