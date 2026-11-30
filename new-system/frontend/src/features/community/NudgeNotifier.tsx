@@ -8,7 +8,7 @@ import '../../styles/nudges.css';
 type Nudge = {id: string; kind: string; title: string; message: string; created_at: string; sender_username: string};
 const time = new Intl.DateTimeFormat('zh-CN', {dateStyle: 'medium', timeStyle: 'short'});
 
-export function NudgeNotifier() {
+export function NudgeNotifier({paused = false}: {paused?: boolean}) {
   const [items, setItems] = useState<Nudge[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,7 +66,7 @@ export function NudgeNotifier() {
     }
   }
 
-  if (!current) return null;
+  if (paused || !current) return null;
   const shortcut = current.kind === 'lab' ? {label: '去课内实验', path: '/school'}
     : current.kind === 'exam' ? {label: '去备考', path: '/school/database-systems/exams'} : null;
   return <Modal key={current.id} open title={current.title} description="管理员提醒" className="learner-nudge"

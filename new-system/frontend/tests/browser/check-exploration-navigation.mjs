@@ -185,7 +185,8 @@ try {
   await (await control(pathTab,'dialog[data-onboarding-tour] button','完成导览')).click();
   await pathTab.waitForSelector('dialog[open]',{hidden:true});
   assert.equal(await pathTab.$('#site-sidebar [aria-label="主导航"]'),null);
-  assert.equal(await pathTab.$$eval('.explore-top-nav a',links=>links.length),4);
+  assert.equal(await pathTab.$('.explore-top-nav'),null);
+  assert.equal(await pathTab.$$eval('#site-sidebar nav[aria-label="课外探索"] a',links=>links.length),4);
   assert.ok(!(await pathTab.$eval('main',node=>node.innerText)).includes('\u2605'));
   await pathTab.evaluate(()=>window.scrollTo(0,0));
   await shot(pathTab,'1440-explore-home');
@@ -199,7 +200,7 @@ try {
   await workTab.waitForFunction(()=>document.querySelector('.web-basics-lesson-title h2')?.textContent.includes('加样式'));
   assert.equal(new URL(workTab.url()).pathname,'/learn/web-basics');
   await workTab.close();
-  await pathTab.click('.explore-top-nav a[href="/projects"]');
+  await pathTab.click('#site-sidebar nav[aria-label="课外探索"] a[href="/projects"]');
   await pathTab.waitForSelector('.project-library');
   assert.equal(new URL(pathTab.url()).pathname,'/projects');
   await pathTab.close();
@@ -277,7 +278,7 @@ try {
     for(const palette of palettes) {
       await appearance(theme,palette);
       await contrast(palette,theme,['.difficulty-badge','.website-start-cta','.website-stage-card .button.secondary',
-        '.website-stage-title p','.explore-top-nav .active','.explore-top-nav a:not(.active)']);
+        '.website-stage-title p','#site-sidebar nav[aria-label="课外探索"] .active','#site-sidebar nav[aria-label="课外探索"] a:not(.active)']);
     }
   }
   await shot(page,'1440-exploration-dark');

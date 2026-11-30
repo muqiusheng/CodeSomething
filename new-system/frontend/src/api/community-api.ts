@@ -1,5 +1,10 @@
 import {apiFetch} from './auth-api';
 
+export type AnnouncementImage = {
+  id: string;
+  url: string;
+};
+
 export type Announcement = {
   id: string;
   title: string;
@@ -9,6 +14,9 @@ export type Announcement = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  read?: boolean;
+  images?: AnnouncementImage[];
+  imageUrl?: string | null;
 };
 
 export type LearnerFeedback = {
@@ -56,6 +64,14 @@ async function request(path: string, init?: RequestInit) {
 
 export async function fetchAnnouncements(): Promise<Announcement[]> {
   return (await request('/announcements')).json();
+}
+
+export async function markAnnouncementRead(id: string): Promise<void> {
+  await request('/announcements/' + encodeURIComponent(id) + '/read', {method: 'POST'});
+}
+
+export async function markAllAnnouncementsRead(): Promise<void> {
+  await request('/announcements/read-all', {method: 'POST'});
 }
 
 export async function fetchMyFeedback(): Promise<LearnerFeedback[]> {

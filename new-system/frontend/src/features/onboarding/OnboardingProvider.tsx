@@ -28,7 +28,7 @@ function writeCache(owner:string,data:Cached) {
   try {localState.setItem(cacheKey,JSON.stringify(data),owner);} catch { /* Keep the change in memory. */ }
 }
 
-type Controls={openCenter:()=>void;unread:boolean;workbenchReplayPending:boolean};
+type Controls={openCenter:()=>void;unread:boolean;workbenchReplayPending:boolean;tourActive:boolean;tourPending:boolean};
 const Context=createContext<Controls|null>(null);
 export function useOnboarding() {return useContext(Context);}
 
@@ -41,6 +41,7 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
   const [cache,setCache]=useState(()=>readCache(owner));
   const latest=useRef(cache);
   const [ready,setReady]=useState(false);
+  const [settled,setSettled]=useState(!signedIn);
   const [centerTab,setCenterTab]=useState<CenterTab|null>(null);
   const center=centerTab!==null;
   const [active,setActive]=useState<{kind:TourKind;path:string}|null>(null);
@@ -93,6 +94,7 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
         inFlight=false;
         if (!controller.signal.aborted && sameOwner()) {
           setReady(!!latest.current.progress.updatedAt);
+          setSettled(true);
           void flush();
         }
       }
@@ -153,7 +155,21 @@ export function OnboardingProvider({owner,signedIn,children}:{owner:string;signe
   }
 
   const unread=ready&&hasUnreadUpdates(cache.progress.lastSeenChangelog,LATEST_CHANGELOG_VERSION);
-  return <Context.Provider value={{openCenter:()=>setCenterTab(initialCenterTab(unread)),unread,workbenchReplayPending:replay==='workbench'}}>
+  const currentTour=page ? tours[page] : null;
+  const currentTourField: 'homeTourVersion' | 'workbenchTourVersion' | null =
+    page==='home' ? 'homeTourVersion' : page==='workbench' ? 'workbenchTourVersion' : null;
+  const currentManual=!!(page && (replay===page || schoolReplay));
+  const currentField=page==='explore-home'?'exploreHome':'exploreWorkbench';
+  const currentAutomatic=currentTour
+    ? (currentTourField
+        ? signedIn && ready && shouldOfferTour(cache.progress[currentTourField],currentTour.version)
+        : shouldOfferTour(Math.max(exploreProgress[currentField] ?? 0,readExploreProgress(owner)[currentField] ?? 0),currentTour.version))
+    : false;
+  const waitingTourStatus=!!(currentTourField && signedIn && !settled);
+  const tourActive=!!(active?.path===pathname && active.kind===page);
+  const tourPending=center || waitingTourStatus || currentManual || currentAutomatic;
+
+  return <Context.Provider value={{openCenter:()=>setCenterTab(initialCenterTab(unread)),unread,workbenchReplayPending:replay==='workbench',tourActive,tourPending}}>
     {children}
     <OnboardingCenter tab={centerTab} onTabChange={setCenterTab} unread={unread} replay={start}
       onReadUpdates={()=>{if (hasUnreadUpdates(latest.current.progress.lastSeenChangelog,LATEST_CHANGELOG_VERSION))

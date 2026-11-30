@@ -1,9 +1,15 @@
-import {useState, type FormEvent} from 'react';
+import {useRef, useState, type ChangeEvent, type DragEvent, type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
-import {Megaphone, MessageSquareText, Pin, Plus} from 'lucide-react';
-import {adminDelete, adminWrite, query, type Page} from '../../api/admin-api';
-import {announcementCategories, feedbackCategories, feedbackStates} from '../../api/community-api';
+import {ArrowLeft, ArrowRight, ImagePlus, Megaphone, MessageSquareText, Pin, Plus, Trash2} from 'lucide-react';
+import {adminDelete, adminUpload, adminWrite, query, type Page} from '../../api/admin-api';
+import {announcementCategories, feedbackCategories, feedbackStates, type AnnouncementImage} from '../../api/community-api';
+import {
+  ANNOUNCEMENT_IMAGE_ACCEPT,
+  ANNOUNCEMENT_IMAGE_MAX_COUNT,
+  validateAnnouncementImageFile,
+} from '../auth/avatar-validation.mjs';
 import {InlineSpinner} from '../../components/shared/LoadingState';
+import {UserAvatar} from '../../components/shared/UserAvatar';
 import {Modal} from '../../components/ui/modal';
 import {
   AdminNotice,
@@ -31,12 +37,15 @@ type AdminAnnouncement = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  images?: AnnouncementImage[];
+  imageUrl?: string | null;
 };
 
 type AdminFeedback = {
   id: string;
   user_id: string;
   username: string;
+  avatarUrl?: string | null;
   category: 'feature' | 'bug' | 'course' | 'chat';
   title: string;
   content: string;
@@ -66,10 +75,12 @@ const blankAnnouncement: AdminAnnouncement = {
   published_at: null,
   created_at: '',
   updated_at: '',
+  images: [],
+  imageUrl: null,
 };
 
 export function AdminCommunity() {
-  const {filters, applied, page, pageSize, setPage, setFilter, apply, reset} = useAdminFilters({
+  const {filters, applied, page, pageSize, setPage, setPageSize, setFilter, apply, reset} = useAdminFilters({
     tab: 'announcements',
     status: '',
     category: '',
@@ -198,11 +209,21 @@ export function AdminCommunity() {
                 {announcements.data.items.map(item => (
                   <tr key={item.id}>
                     <th scope="row">
-                      <span className="admin-announcement-title">
-                        {item.pinned ? <Pin size={13} aria-hidden="true" className="admin-pin-icon"/> : null}
-                        {item.title}
-                      </span>
-                      <small>{item.content.length > 72 ? item.content.slice(0, 72) + '…' : item.content}</small>
+                      <div className="admin-announcement-cell">
+                        {item.imageUrl && (
+                          <div className="admin-announcement-thumb">
+                            <img src={item.imageUrl} alt="" aria-hidden="true"/>
+                            {item.images && item.images.length > 1 && <span>{item.images.length}图</span>}
+                          </div>
+                        )}
+                        <div className="admin-user-cell-text">
+                          <span className="admin-announcement-title">
+                            {item.pinned ? <Pin size={13} aria-hidden="true" className="admin-pin-icon"/> : null}
+                            {item.title}
+                          </span>
+                          <small>{item.content.length > 72 ? item.content.slice(0, 72) + '…' : item.content}</small>
+                        </div>
+                      </div>
                     </th>
                     <td>{announcementCategories[item.category] || item.category}</td>
                     <td><Status value={item.status}/></td>
@@ -236,7 +257,7 @@ export function AdminCommunity() {
             </table>
           </TableFrame>
         ) : <p className="admin-empty">暂无全站公告，点击右上角「发布全站公告」即可推送新功能或通知。</p>)}
-        {announcements.data && <Pager data={announcements.data} setPage={setPage}/>}
+        {announcements.data && <Pager data={announcements.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
       </section>
     )}
 
@@ -273,7 +294,10 @@ export function AdminCommunity() {
                 {feedback.data.items.map(item => (
                   <tr key={item.id}>
                     <th scope="row">
-                      <Link to={'/admin/users' + query({profile: item.user_id})}>{item.username}</Link>
+                      <Link className="admin-user-cell" to={'/admin/users' + query({profile: item.user_id})}>
+                        <UserAvatar src={item.avatarUrl} name={item.username} size="xs" decorative/>
+                        <span>{item.username}</span>
+                      </Link>
                     </th>
                     <td>
                       <strong>{item.title}</strong>
@@ -296,7 +320,7 @@ export function AdminCommunity() {
             </table>
           </TableFrame>
         ) : <p className="admin-empty">当前筛选下暂无用户留言。</p>)}
-        {feedback.data && <Pager data={feedback.data} setPage={setPage}/>}
+        {feedback.data && <Pager data={feedback.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
       </section>
     )}
 
@@ -330,11 +354,74 @@ export function AdminCommunity() {
 
 function AnnouncementEditor({item, onClose, onSaved}: {item: AdminAnnouncement; onClose: () => void; onSaved: () => void}) {
   const [busy, setBusy] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const [pinned, setPinned] = useState(!!item.pinned);
+  const [images, setImages] = useState<AnnouncementImage[]>(() => item.images ?? []);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function uploadFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setError('');
+    const remaining = ANNOUNCEMENT_IMAGE_MAX_COUNT - images.length;
+    if (remaining <= 0) {
+      setError(`最多只能上传 ${ANNOUNCEMENT_IMAGE_MAX_COUNT} 张配图。`);
+      return;
+    }
+    const candidates = Array.from(fileList).slice(0, remaining);
+    if (fileList.length > remaining) {
+      setError(`最多可再添加 ${remaining} 张图片，超出部分已忽略。`);
+    }
+    for (const file of candidates) {
+      const check = validateAnnouncementImageFile(file);
+      if (!check.ok) {
+        setError(check.message);
+        continue;
+      }
+      setUploadingCount(c => c + 1);
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const uploaded = await adminUpload<AnnouncementImage>('/announcements/images', formData);
+        setImages(prev => {
+          if (prev.length >= ANNOUNCEMENT_IMAGE_MAX_COUNT || prev.some(entry => entry.id === uploaded.id)) return prev;
+          return [...prev, uploaded];
+        });
+      } catch (failure) {
+        setError(message(failure));
+      } finally {
+        setUploadingCount(c => Math.max(0, c - 1));
+      }
+    }
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    void uploadFiles(event.target.files);
+    event.target.value = '';
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (busy) return;
+    void uploadFiles(event.dataTransfer.files);
+  }
+
+  function moveImage(index: number, delta: -1 | 1) {
+    setImages(prev => {
+      const target = index + delta;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (uploadingCount > 0) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setError('');
@@ -345,6 +432,7 @@ function AnnouncementEditor({item, onClose, onSaved}: {item: AdminAnnouncement; 
         category: form.get('category'),
         status: form.get('status'),
         pinned,
+        imageIds: images.map(img => img.id),
       });
       onSaved();
     } catch (failure) {
@@ -354,8 +442,10 @@ function AnnouncementEditor({item, onClose, onSaved}: {item: AdminAnnouncement; 
     }
   }
 
+  const editorBusy = busy || uploadingCount > 0;
+
   return (
-    <Modal open title={item.id ? '编辑全站公告' : '发布全站公告'} description="发布后，所有学员在学习工作台顶部和公告中心都会看到该消息。" className="admin-dialog" onOpenChange={open => {if (!open && !busy) onClose();}}>
+    <Modal open title={item.id ? '编辑全站公告' : '发布全站公告'} description="发布后，所有学员进入学习工作台时都会优先收到强提醒弹窗与配图展示。" className="admin-dialog" onOpenChange={open => {if (!open && !editorBusy) onClose();}}>
       <form className="access-fields" onSubmit={save}>
         <label>公告标题<input className="csx-input w-full" name="title" required maxLength={120} defaultValue={item.title} placeholder="例如：新增「考试冲刺备考」与「我的收藏」功能"/></label>
         <div className="admin-two-col">
@@ -367,15 +457,91 @@ function AnnouncementEditor({item, onClose, onSaved}: {item: AdminAnnouncement; 
           </select></label>
         </div>
         <label>公告正文<textarea className="csx-textarea w-full" name="content" rows={5} required maxLength={4000} defaultValue={item.content} placeholder="简要说明本次新功能亮点、使用入口或通知事项…"/></label>
+        <div className="admin-image-uploader">
+          <div
+            className="admin-image-dropzone"
+            data-drag={dragging || undefined}
+            onDragOver={event => { event.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+          >
+            <div>
+              <strong>公告配图（{images.length} / {ANNOUNCEMENT_IMAGE_MAX_COUNT}）</strong>
+              <p>支持 PNG、JPG、WebP、GIF（单张不超过 5 MB）；第一张将作为列表封面图。</p>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept={ANNOUNCEMENT_IMAGE_ACCEPT}
+              className="avatar-file-input"
+              aria-label="选择公告配图"
+              disabled={editorBusy || images.length >= ANNOUNCEMENT_IMAGE_MAX_COUNT}
+              onChange={handleFileChange}
+            />
+            <button
+              type="button"
+              className="csx-btn csx-btn-outline"
+              disabled={busy || images.length >= ANNOUNCEMENT_IMAGE_MAX_COUNT}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploadingCount > 0 ? <InlineSpinner active/> : <ImagePlus size={15} aria-hidden="true"/>}
+              {uploadingCount > 0 ? `正在上传 (${uploadingCount})…` : '上传配图'}
+            </button>
+          </div>
+          {images.length > 0 && (
+            <div className="admin-image-grid">
+              {images.map((img, index) => (
+                <div className="admin-image-item" key={img.id}>
+                  <div className="admin-image-item-preview">
+                    <img src={img.url} alt={`公告配图 ${index + 1}`}/>
+                    {index === 0 && <span className="admin-image-item-cover">封面</span>}
+                  </div>
+                  <div className="admin-image-item-actions">
+                    <div className="admin-tools">
+                      <button
+                        type="button"
+                        className="csx-btn csx-btn-ghost"
+                        aria-label="前移图片"
+                        disabled={busy || index === 0}
+                        onClick={() => moveImage(index, -1)}
+                      >
+                        <ArrowLeft size={13} aria-hidden="true"/>
+                      </button>
+                      <button
+                        type="button"
+                        className="csx-btn csx-btn-ghost"
+                        aria-label="后移图片"
+                        disabled={busy || index === images.length - 1}
+                        onClick={() => moveImage(index, 1)}
+                      >
+                        <ArrowRight size={13} aria-hidden="true"/>
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className="csx-btn csx-btn-ghost"
+                      aria-label={`移除第 ${index + 1} 张配图`}
+                      disabled={busy}
+                      onClick={() => setImages(prev => prev.filter((_, pos) => pos !== index))}
+                    >
+                      <Trash2 size={13} aria-hidden="true"/>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         <label className="admin-checkbox-row">
           <input type="checkbox" checked={pinned} onChange={event => setPinned(event.target.checked)}/>
-          <span>置顶优先提醒（优先展示在学员顶部公告条）</span>
+          <span>置顶优先提醒（优先向学员弹窗并置顶展示）</span>
         </label>
         {error && <p role="alert" className="csx-alert csx-alert-error">{error}</p>}
         <div className="admin-tools">
-          <button type="button" className="csx-btn" disabled={busy} onClick={onClose}>取消</button>
-          <button type="submit" className="csx-btn csx-btn-primary" disabled={busy}>
-            <InlineSpinner active={busy}/>{busy ? '正在保存…' : '保存公告'}
+          <button type="button" className="csx-btn" disabled={editorBusy} onClick={onClose}>取消</button>
+          <button type="submit" className="csx-btn csx-btn-primary" disabled={editorBusy}>
+            <InlineSpinner active={busy}/>{busy ? '正在保存…' : uploadingCount > 0 ? '等待图片上传…' : '保存公告'}
           </button>
         </div>
       </form>
