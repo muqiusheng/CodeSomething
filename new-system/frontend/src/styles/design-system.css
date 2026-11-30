@@ -84,8 +84,8 @@ h1 { font-size:28px; font-weight:600; letter-spacing:-.6px; }
 .intro h1, .page-title h1 { font-size:28px; margin:0; line-height:1.5; }
 .daily { font-size:12px; color:var(--muted); border-radius:var(--radius-md); padding:var(--space-2) 0 var(--space-2) var(--space-2); min-height:36px; }
 .daily:hover { color:var(--text); background:var(--surface-muted); }
-.button { min-height:40px; padding:var(--space-3) var(--space-4); border-radius:var(--radius-control); font-size:13px; gap:var(--space-2); }
-.button.primary { background:var(--primary); border-color:var(--primary); }
+.button { min-height:44px; padding:var(--space-2) var(--space-4); border-radius:var(--radius-control); font-size:13px; gap:var(--space-2); }
+.button.primary { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
 .button.primary:hover { background:var(--primary-hover); border-color:var(--primary-hover); }
 .button.secondary { background:var(--surface); border-color:var(--border); }
 .button.secondary:hover { background:var(--surface-muted); border-color:var(--border); }
@@ -507,21 +507,21 @@ html[data-motion=reduce] .project-preview-trigger .project-cover { transform:non
 .check-versions dd { margin:var(--space-1) 0 0; overflow-wrap:anywhere; }
 
 /* Shared disclosure controls for teaching content and review history. */
-:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.coding-chapters,.folder-project-options,.folder-file-directory details) > summary {
+:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.folder-project-options,.folder-file-directory details) > summary {
  cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
  min-height:40px;padding:8px;border-radius:var(--radius-sm);font-weight:550;color:var(--text);overflow-wrap:anywhere;
 }
-:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.coding-chapters,.folder-project-options,.folder-file-directory details) > summary::-webkit-details-marker { display:none; }
-:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.coding-chapters,.folder-project-options,.folder-file-directory details) > summary:is(:hover,:focus-visible) {
+:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.folder-project-options,.folder-file-directory details) > summary::-webkit-details-marker { display:none; }
+:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.folder-project-options,.folder-file-directory details) > summary:is(:hover,:focus-visible) {
  background:color-mix(in srgb,var(--primary-soft) 55%,transparent);
 }
-:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.coding-chapters,.folder-project-options,.folder-file-directory details) > summary:not(:has(>.summary-chevron))::after {
+:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details:not(.folder-project-options,.folder-file-directory details) > summary:not(:has(>.summary-chevron))::after {
  content:"";display:block;width:7px;height:7px;margin-inline:5px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
 }
 .summary-chevron { flex:none;color:var(--text-secondary); }
 .summary-chevron, summary::after { transition:transform 150ms ease-out; }
 details[open]>summary>.summary-chevron { transform:rotate(90deg); }
-:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details[open]:not(.coding-chapters,.folder-project-options,.folder-file-directory details)>summary:not(:has(>.summary-chevron))::after { transform:rotate(45deg); }
+:is(.lesson-page,.boot-content,.sql-reading-pane,.practice-steps,.journey-article,.learner-page,.tlias-lesson,.local-project-guide) details[open]:not(.folder-project-options,.folder-file-directory details)>summary:not(:has(>.summary-chevron))::after { transform:rotate(45deg); }
 @media (prefers-reduced-motion:reduce) { .summary-chevron,summary::after { transition:none; } }
 html[data-motion=reduce] :is(.summary-chevron,summary)::after,html[data-motion=reduce] .summary-chevron { transition:none; }
 
@@ -531,7 +531,7 @@ html[data-motion=reduce] :is(.summary-chevron,summary)::after,html[data-motion=r
  --radius-inset:13px;
  --radius-pill:9999px;
 }
-.app :is(.phase-surface,.project-card,.profile-panel,.empty-panel,.interactive-review,.portfolio-empty,.detail-section,.school-course-card,.sql-environment) {
+.app :is(.phase-surface,.project-card,.profile-panel,.empty-panel,.interactive-review,.portfolio-empty,.detail-section,.school-course-card) {
  border-radius:var(--radius-panel);
  box-shadow:var(--shadow-panel);
 }
@@ -542,3 +542,27 @@ html[data-motion=reduce] :is(.summary-chevron,summary)::after,html[data-motion=r
 .brand-stroke-secondary {fill:var(--brand-accent)}
 .admin-header .brand-stroke-secondary {fill:currentColor}
 .brand-symbol svg {display:block;width:100%;height:100%}
+
+:root {
+ --button-tool-height:32px;
+ --button-secondary-height:36px;
+ --button-primary-height:40px;
+}
+@media (pointer:fine) {
+ .button { min-height:var(--button-secondary-height);padding:6px 14px;line-height:1.45; }
+ .button.primary { min-height:var(--button-primary-height);padding:var(--space-2) var(--space-4); }
+}
+.new-tab-icon { flex:none;vertical-align:middle;margin-inline-start:var(--space-1); }
+a:has(> .new-tab-icon) > :is(svg.lucide-arrow-right,svg.lucide-arrow-up-right:not(.new-tab-icon)) { display:none; }
+.difficulty-badge {
+ display:inline-flex;align-items:center;gap:6px;max-width:100%;
+ padding:2px var(--space-2);border-radius:999px;
+ background:var(--surface-muted);color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;
+}
+.difficulty-steps {display:inline-flex;align-items:end;gap:2px;height:12px;}
+.difficulty-steps i {width:3px;height:calc(3px + 2px * var(--bar, 1));border-radius:1px;background:var(--border-strong);}
+.difficulty-steps i:nth-child(2) {--bar:2;}
+.difficulty-steps i:nth-child(3) {--bar:3;}
+.difficulty-steps i:nth-child(4) {--bar:4;}
+.difficulty-steps i[data-fill=full] {background:var(--primary-ink);}
+.difficulty-steps i[data-fill=range] {background:color-mix(in oklab,var(--primary-ink) 60%,var(--surface-muted));}

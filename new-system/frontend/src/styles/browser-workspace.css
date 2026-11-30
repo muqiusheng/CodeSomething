@@ -57,20 +57,36 @@
   flex-wrap: wrap;
 }
 .workspace-status {
-  display: flex;
-  gap: var(--space-2);
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  padding: var(--space-3) var(--space-6);
-  color: var(--muted);
-  font-size: 13px;
-  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
 }
-.workspace-status span {
-  margin-left: auto;
+.workspace-status svg { flex: none; }
+.workspace-status-label small { font-size: inherit; }
+.workspace-toolbar { container-type: inline-size; }
+@container (width < 630px) {
+ .workspace-status-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+ }
 }
 .workspace-files {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
   gap: 2px;
   padding: var(--space-2) var(--space-4);
   background: var(--surface-muted);
@@ -78,16 +94,17 @@
 }
 .workspace-files button {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: var(--space-2);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   color: var(--muted);
-  min-height: 44px;
+  min-height: 40px;
   font-size: 13px;
-  overflow-wrap: anywhere;
 }
 .workspace-files button.active {
   background: var(--surface);
@@ -346,4 +363,9 @@
 
 .coding-app .browser-workspace[data-starter-notice] {
   overflow: auto;
+}
+
+.browser-workspace .workspace-primary-actions {flex-wrap:wrap;gap:var(--space-2);}
+@media (pointer:fine) {
+ .browser-workspace .workspace-files button {min-height:var(--button-tool-height);padding:var(--space-1) 10px;}
 }

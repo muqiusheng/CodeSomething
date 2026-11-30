@@ -71,6 +71,8 @@ async function run(page,needle){
 }
 async function exercise(page,name,width){
  const launcher='.embedded-practice-launch';
+ await click(page,'.practice-reference > summary');
+ await click(page,'details:has(> .embedded-practice-launch) > summary');
  await click(page,launcher);
  const dialog='.workshop-exercise-modal';
  await page.waitForSelector(dialog,{visible:true});
@@ -89,7 +91,9 @@ async function exercise(page,name,width){
  await page.waitForFunction(()=>!document.querySelector('.workshop-exercise-modal'));
  assert.ok(await page.evaluate(()=>document.activeElement.matches('.embedded-practice-launch')));
  if(name==='boot-start'&&width===1440){
-  await click(page,launcher);
+  await click(page,'.practice-reference > summary');
+ await click(page,'details:has(> .embedded-practice-launch) > summary');
+ await click(page,launcher);
   for(const spot of await page.$$(dialog+' .ia-hotspot'))await spot.click();
   await text(page,dialog,'3 / 3');
   await click(page,dialog+' .workshop-exercise-footer button');
@@ -130,7 +134,7 @@ try{
    if(width>=1024)assert.ok(layout.ratio>.39&&layout.ratio<.45,JSON.stringify(layout));
    await screenshot(page,station+'-'+width+'-'+theme);
    if(width===390)await click(page,'.workspace-view-switch button:first-child');
-   await text(page,'.workshop-notes','今天的代码拆解');
+   await text(page,'.workshop-notes','关键代码提示');
    const instruction=await page.$eval('.workspace-task-pane',e=>e.innerText);
    assert.doesNotMatch(instruction,/New Project|重启后显示新句|打开 IDEA/);
    result.viewports.push({station,width,height,theme,ratio:layout.ratio});

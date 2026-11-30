@@ -124,7 +124,7 @@ export function TourOverlay({kind,onFinish}:{kind:TourKind;onFinish:()=>void}) {
       style={placement?.card ?? undefined}>
       {current && <p className="onboarding-step" role="status">第 {step+1} / {steps.length} 步</p>}
       <h2 id={id+'-title'}>{current?.title ?? '欢迎来到码起步'}</h2>
-      <p id={id+'-description'}>{current?.description ?? '从课内实验通关和考前复习开始，也可按兴趣动手做课外项目。'}</p>
+      <p id={id+'-description'}>{current?.description ?? '从课内实验通关和考前复习开始。'}</p>
       <div className="onboarding-actions">
         {current && <button type="button" className="btn button secondary" onClick={()=>move('back')} disabled={step===0}>
           <ArrowLeft size={15} aria-hidden="true"/>上一步

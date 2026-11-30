@@ -1,13 +1,63 @@
-.task-website {display:grid;gap:clamp(20px,4vw,36px);min-width:0}
-.task-website>.back-link {justify-self:start}
+.page.task-website {max-width:1160px;width:100%;margin-inline:auto;display:grid;gap:clamp(20px,3vw,32px);min-width:0}
+.task-website>.back-link {justify-self:start;margin-block-end:0}
 .task-website>section,.task-website-heading {min-width:0}
+.task-website-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,28px);align-items:start;min-width:0}
+.task-website-main,.task-website-side {display:grid;gap:var(--space-6);min-width:0}
+@media (min-width: 1024px) {
+ .task-website-columns {grid-template-columns:minmax(0,1.18fr) minmax(320px,.82fr)}
+ .task-website-side {position:sticky;top:var(--space-4)}
+}
+.task-website-disclosure > summary {
+ list-style:none;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:var(--space-2);
+ cursor:pointer;
+ min-height:44px;
+}
+.task-website-disclosure > summary::-webkit-details-marker {display:none}
+.task-website-disclosure .disclosure-chevron {flex:none;color:var(--text-secondary);transition:transform 160ms ease}
+.task-website-disclosure[open] > summary .disclosure-chevron {transform:rotate(180deg)}
+.task-website-practice-cards {
+ list-style:none;
+ margin:var(--space-2) 0 var(--space-3);
+ padding:0 !important;
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+ gap:var(--space-2);
+}
+.task-website-practice-cards li {margin:0 !important}
+.task-website-practice-card {
+ display:flex;
+ align-items:center;
+ gap:var(--space-2);
+ padding:10px 12px;
+ border:1px solid transparent;
+ border-radius:var(--radius-md);
+ background:var(--surface-muted);
+ color:var(--text);
+ text-decoration:none;
+ font-size:13px;
+ min-height:44px;
+ transition:background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.task-website-practice-card:hover {border-color:color-mix(in srgb,var(--primary) 26%,transparent);background:var(--primary-soft);color:var(--primary-ink)}
+.task-website-practice-num {
+ display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:999px;
+ background:var(--surface);border:0;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.task-website-practice-title {flex:1;min-width:0}
 .task-website-heading h1 {margin:0}
+.task-website-actions {display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .task-website h2 {margin:0 0 12px}
 .task-website p,.task-website-install {max-width:67ch;overflow-wrap:anywhere}
 .task-website-install {padding-inline-start:1.4rem}
 .task-website-install li+li {margin-top:8px}
-.task-website-template {padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-muted)}
+.task-website-template {padding:12px 16px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent);border-radius:var(--radius-md);background:var(--surface-muted)}
 .task-website-template .copyable-code {margin:0}
+.task-website-template .copyable-code-tools button {padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface);color:var(--text)}
+.task-website-template .copyable-code-tools button:hover {border-color:var(--primary-ink)}
 .task-website-template summary,.task-website-step summary {cursor:pointer;padding:10px 0;font-weight:600}
 .task-website-template summary {font-size:.9rem}
 .task-website-step {border-bottom:1px solid var(--border);min-width:0}
@@ -17,7 +67,7 @@
 .task-website-step .workshop-lines code {width:100%;overflow-wrap:normal;word-break:normal}
 .task-website-step ol {padding-inline-start:1.4rem}
 .task-website-step ol li+li {margin-top:5px}
-.task-website-checks {padding:clamp(14px,3vw,24px);border:1px solid var(--border);border-radius:var(--radius-md)}
+.task-website-checks {padding:clamp(14px,3vw,24px);border:1px solid color-mix(in srgb,var(--text) 7%,transparent);border-radius:var(--radius-md)}
 .task-website-checks ul {padding:0;list-style:none;margin:12px 0 20px}
 .task-website-checks label {display:flex;align-items:flex-start;gap:10px;padding:9px 0;cursor:pointer}
 .task-website-checks input {margin-top:.24em;inline-size:18px;block-size:18px;flex:none;accent-color:var(--primary)}
@@ -28,3 +78,5 @@
 .task-website-code-step > summary {cursor:default}
 .task-website-mysql li {margin-block:var(--space-2);line-height:1.65}
 .task-website-next {background:var(--surface-muted);padding:var(--space-3);border-radius:var(--radius-md)}
+
+.task-website-recipe-link {margin-block:var(--space-4) 0}

@@ -1,6 +1,42 @@
 type LineNote = [code:string, explanation:string];
-type CodeNotes = {file:string; shell:LineNote[]; core:LineNote[]};
+type CodeNotes = {file:string; shell:LineNote[]; core:LineNote[]; ref?:string};
 export const chapterCodeNotes:Record<string,CodeNotes>={
+ "db-connect": {
+  file:"01-db-connect.sql",
+  core:[["SELECT 1 AS connected","让 MySQL 回一个常量 1，并把列名叫 connected，先证明 SQL 跑得起来。"],["DATABASE() AS current_database","问当前连接正在使用哪个数据库。括号里不用填库名。"]],
+  shell:[[",","同一条 SELECT 的两个输出列用逗号分开。"],[";","标记脚本中的一条语句到此结束。"]],
+  ref:"SELECT 1 AS connected, DATABASE() AS current_database;",
+ },
+ "db-model": {
+  file:"02-db-model.sql",
+  core:[["id INT PRIMARY KEY","编号存整数，主键拒绝相同编号。"],["title VARCHAR(100) NOT NULL","最多 100 个字符，列不能是 NULL。空字符串需要应用另行校验。"],["completed BOOLEAN NOT NULL DEFAULT 0","状态必须有值，插入时省略这一列就填 0。"]],
+  shell:[["CREATE TABLE tasks ( … );","括号里是列定义，列与列之间用逗号分隔。"]],
+  ref:"CREATE TABLE example (id INT PRIMARY KEY);",
+ },
+ "sql-read": {
+  file:"03-sql-read.sql",
+  core:[["SELECT id, title","只在结果中放编号和标题。"],["WHERE completed = 0","每行问一次「完成状态是 0 吗」，满足才留下。"],["ORDER BY id ASC","让编号从小到大。"]],
+  shell:[["FROM tasks","沿用上一章的表名；写在 SELECT 和 WHERE 之间。"]],
+  ref:"SELECT id, title FROM tasks WHERE completed = 0 ORDER BY id ASC;",
+ },
+ "sql-write": {
+  file:"04-sql-write.sql",
+  core:[["INSERT INTO tasks (id, title, completed) VALUES (9, '整理笔记', 0);","按列的顺序给 9 号任务填入三个值。"],["UPDATE tasks SET completed = 1 WHERE id = 1;","SET 说明改什么，WHERE 找到要改的 1 号。"],["DELETE FROM tasks WHERE id = 2;","删除 2 号整条记录。"]],
+  shell:[["SELECT id, title, completed FROM tasks ORDER BY id;","沿用读表查询查看最终状态，不把这条查询当作写入操作。"]],
+  ref:"SELECT id FROM tasks WHERE id = 1;\nUPDATE tasks SET completed = 1 WHERE id = 1;",
+ },
+ "sql-page": {
+  file:"05-sql-page.sql",
+  core:[["ORDER BY completed ASC, id ASC","先按完成状态分组，同组再按唯一编号从小到大。"],["LIMIT 2 OFFSET 2","跳过排好的两行，最多取两行。"]],
+  shell:[["SELECT id, title, completed FROM tasks","使用上一章的任务表和三列，排序之前先写清读取对象。"]],
+  ref:"SELECT id, title, completed FROM tasks\nORDER BY completed ASC, id ASC\nLIMIT 2 OFFSET 2;",
+ },
+ "sql-transfer": {
+  file:"06-sql-transfer.sql",
+  core:[["saved BOOLEAN NOT NULL DEFAULT 0","为书签定义「是否保存」，默认还没保存。"],["UPDATE bookmarks SET saved = 1 WHERE id = 1;","只把 1 号书签标成已保存。"],["DELETE FROM bookmarks WHERE id = 2;","按编号删除 2 号书签。"],["SELECT id, title FROM bookmarks WHERE saved = 0 ORDER BY id;","最后只读仍未保存的书签，按编号排序。"]],
+  shell:[["CREATE TABLE bookmarks ( … );","沿用任务表的列定义写法，表名换成 bookmarks。"],["INSERT INTO bookmarks (id, title, saved) VALUES …;","沿用任务表的写入顺序，先准备三条可核对的数据。"]],
+  ref:"SELECT id, title FROM bookmarks WHERE saved = 0 ORDER BY id;",
+ },
  'workspace-console':{
   file:'TaskServer.java · main 方法',
   shell:[
@@ -190,5 +226,113 @@ export const chapterCodeNotes:Record<string,CodeNotes>={
    ['assertThrows(ResponseStatusException.class, () -> service.title(blankInput));','让测试亲自调用校验并检查失败，再用另一条断言核对合法标题去掉首尾空格。'],
    ['mvn test','把测试、启动和接口复现步骤写进 RUN.md，供下一位使用者照着运行同一工程。'],
   ],
+ },
+};
+
+
+export const workshopLineNotes: Record<string,LineNote[]> = {
+ text:[
+  ['server.createContext("/api/tasks/", exchange -> { … })','先把路径交给服务登记。浏览器每发一次请求，花括号才执行一次。'],
+  ['exchange.sendResponseHeaders(200, bytes.length)','状态 200 告诉浏览器请求成功，长度要按 UTF-8 编码后的字节数计算。'],
+  ['try (var output = exchange.getResponseBody())','把字节写进输出流，退出代码块时关闭这次响应，浏览器便知道正文已经收完。'],
+ ],
+ 'request-log':[['exchange.getRequestURI().getPath()','只取路径部分，GET 方法和问号后的查询条件各有自己的位置。'],['System.out.println(method + " " + path)','放在处理器里会为每次请求打印一条。放在 main 里只会在启动时打印一次。']],
+ 'content-type':[['Content-Type: application/json; charset=utf-8','告诉客户端正文是 JSON 并按 UTF-8 读；此行本身不会转换字符串。'],['text.getBytes(StandardCharsets.UTF_8)','这里才把 Java 文字转为 UTF-8 字节。中文常占多个字节，所以用 bytes.length。']],
+ 'boot-start':[['<artifactId>spring-boot-starter-web</artifactId>','把 Web 服务所需的依赖交给 Maven。启动位置仍是自己的 Application.main。'],['return Map.of("status", "ok")','Java 返回的是对象。Spring 按 Web 接口规则将它转换为 JSON。']],
+ 'boot-http':[['@PathVariable int id','从 /api/echo/7 的路径槽里取 7。'],['@RequestParam String name','从 ?name=Java 的查询条件里取 Java。'],['@RequestBody','读取 JSON 正文。保留原始字段类型才能分辨 true 和 "true"。']],
+ 'boot-layers':[['TaskService(TaskRepository repository)','构造器声明自己需要仓库。Spring 创建 Service 时交给它已准备好的 Repository。'],['return repository.title()','Service 指定要取什么；Controller 不需要知道数据存在哪里。']],
+ 'boot-jdbc':[['WHERE id = ?','SQL 结构固定。把编号交给 JdbcTemplate 绑定，数据不会被当成 SQL 语句。'],['rs.getBoolean("completed")','RowMapper 每次只处理当前一行，把数据库里的完成状态转换成 Java 布尔值。'],['keyHolder.getKey()','读取数据库为这条 INSERT 分配的编号。用这个编号 GET 验证刚写入的记录。']],
+};
+
+export const taskStepCodeNotes:Record<string,Pick<CodeNotes,"core"|"shell"|"ref">> = {
+ "a-read/lesson-1": {
+  core:[['@GetMapping("/api/health")','收到这个 GET 时运行健康检查方法。'],['return Map.of("status", "ok");','Spring 把 Map 写成 JSON，浏览器可以看到 status 字段。']],
+  shell:[['@RestController','告诉 Spring 该类的方法可直接返回响应数据。'],['class HealthController { … }','与 Application 放在同一个根包，Spring 启动时会扫描它。']],
+  ref:'curl.exe -i http://localhost:8080/api/health',
+ },
+ "a-read/lesson-2": {
+  core:[['SELECT id, title, completed FROM tasks ORDER BY id','读取三列并固定列表顺序。'],['rs.getBoolean("completed")','把数据库状态准确映射成 JSON 布尔值。'],['return repository.findAll();','让空列表通过原有链路返回，Spring 会将它写成 []。']],
+  shell:[['record Task(long id, String title, boolean completed) {}','用三种 Java 类型明确响应中三个字段的类型。'],['jdbc.query(sql, rowMapper)','JdbcTemplate 查每一行，交给同一个映射函数。']],
+  ref:'SELECT id, title, completed FROM tasks ORDER BY id;',
+ },
+ "a-read/lesson-3": {
+  core:[['@GetMapping("/{id}")','同一个资源下的编号路径与列表路径分开。'],['WHERE id = ?','由 JDBC 绑定 URL 提取的编号。'],['ResponseEntity.status(404).body(Map.of("message", "任务不存在"))','用状态说明未找到，用 message 说明原因。']],
+  shell:[['@PathVariable("id") long id','把路径中的编号读进 Java 方法参数。'],['@RequestMapping("/api/tasks")','在类上统一资源路径，方法只写相对路径。']],
+  ref:'curl.exe -i http://localhost:8080/api/tasks/99999',
+ },
+ "a-create/lesson-1": {
+  core:[['@PostMapping','在已有 /api/tasks 资源下新增 POST 方法。'],['@RequestBody TaskInput input','让 Spring 读取请求体，而不是从 URL 中取标题。'],['input.completed() instanceof Boolean','先核对是否为 JSON 布尔值，非法输入不进仓储。']],
+  shell:[['record TaskInput(String title, Object completed) {}','输入只接可提交字段，编号由数据库负责。']],
+  ref:'{"title":"读 Java","completed":false}',
+ },
+ "a-create/lesson-2": {
+  core:[['connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)','让 JDBC 在插入后带回主键。'],['statement.setString(1, title);','第一个问号只接标题，单引号也作为普通字符。'],['statement.setBoolean(2, completed);','第二个问号接真实布尔状态。'],['Objects.requireNonNull(keyHolder.getKey()).longValue()','把 JDBC 返回的数字变成可查询的编号。']],
+  shell:[['var keyHolder = new GeneratedKeyHolder();','为本次写入单独准备一个收集生成键的对象。'],['jdbc.update(connection -> { … }, keyHolder);','返回已经绑定参数的语句，JdbcTemplate 执行并填入生成键。']],
+  ref:'INSERT INTO tasks (title, completed) VALUES (?, ?);',
+ },
+ "a-create/lesson-3": {
+  core:[['Task created = service.create(input);','用数据库生成的编号和有效字段得到新任务。'],['return ResponseEntity.status(HttpStatus.CREATED).body(created);','标记 201 并返回实体，新编号随 JSON 交给浏览器。']],
+  shell:[['GET /api/tasks/{id}','在重启之前记下编号，重启后继续用原有读取入口。']],
+  ref:'curl.exe -i http://localhost:8080/api/tasks/7',
+ },
+ "a-update-delete/lesson-1": {
+  core:[['@PutMapping("/{id}")','把修改请求和指定的任务编号绑定。'],['UPDATE tasks SET title = ?, completed = ? WHERE id = ?','前两个参数是新值，第三个参数限定目标行。'],['jdbc.update(sql, title, completed, id)','按问号从左到右传入值。']],
+  shell:[['@PathVariable("id") long id, @RequestBody TaskInput input','URL 确定改谁，正文说明改成什么。']],
+  ref:'UPDATE tasks SET title = ?, completed = ? WHERE id = ?;',
+ },
+ "a-update-delete/lesson-2": {
+  core:[['DELETE FROM tasks WHERE id = ?','数据库只操作匹配编号的一行。'],['int affected = jdbc.update(sql, id);','保留行数，给未知编号分支使用。'],['return ResponseEntity.noContent().build();','成功响应 204，无需构造 JSON。']],
+  shell:[['@DeleteMapping("/{id}")','沿用同一资源路径，根据 HTTP 方法进入删除。']],
+  ref:'DELETE FROM tasks WHERE id = ?;',
+ },
+ "a-update-delete/lesson-3": {
+  core:[['if (affected == 0) throw new TaskNotFound(id);','写操作影响零行时，转到统一的资源未找到分支。'],['result.orElseThrow(() -> new TaskNotFound(id))','查单条为空时，复用同一异常。'],['return ResponseEntity.status(404).body(Map.of("message", error.getMessage()));','三类请求用同样的状态和正文结构。']],
+  shell:[['@ExceptionHandler(TaskNotFound.class)','把指定的未找到异常交给这段响应代码。']],
+  ref:'curl.exe -i -X DELETE http://localhost:8080/api/tasks/99999',
+ },
+ "a-validation/lesson-1": {
+  core:[['String title = input.title() == null ? "" : input.title().strip();','先处理缺失，再清掉首尾空白。'],['title.isBlank() || title.length() > 100','在写库之前拦住空白与超长。'],['input.completed() instanceof Boolean','同时拒绝字符串、其他类型与缺失值。']],
+  shell:[['throw new IllegalArgumentException("标题需要 1 至 100 个字符");','失败原因交给错误响应层，让网页可以解释。']],
+  ref:'{"title":"  ","completed":"false"}',
+ },
+ "a-validation/lesson-2": {
+  core:[['@RestControllerAdvice','让一个类处理多个控制器的错误。'],['@ExceptionHandler(HttpMessageNotReadableException.class)','请求体语法损坏时，控制器方法还没运行，需要从这里转换。'],['return ResponseEntity.badRequest().body(Map.of("message", reason));','统一 400 和可读的 message。']],
+  shell:[['@ExceptionHandler(IllegalArgumentException.class)','在另一个处理方法处理字段校验失败；404 走自己的方法。']],
+  ref:'ResponseEntity.badRequest().body(Map.of("message", "请检查请求内容"))',
+ },
+ "a-validation/lesson-3": {
+  core:[['const body = await response.json();','对有正文的 JSON 响应读取服务端字段。'],['if (!response.ok) showError(body.message);','失败时把服务端给的原因呈现在页面上。'],['errorNode.textContent = message;','按文字显示错误，状态区可以让读屏读到。']],
+  shell:[['if (response.status === 204) return;','删除成功的空正文要先分流，再复用 JSON 处理。']],
+  ref:'{"message":"标题需要 1 至 100 个字符"}',
+ },
+ "a-pagination/lesson-1": {
+  core:[['WHERE completed = ?','只留下请求指定的状态，布尔值走参数绑定。'],['ORDER BY id ASC','让查询始终按唯一编号排序。'],['completed == null','缺省时使用不带筛选条件的查询。']],
+  shell:[['@RequestParam(required = false) Boolean completed','包装类型允许区分缺省和 false。']],
+  ref:'SELECT id, title, completed FROM tasks WHERE completed = ? ORDER BY id;',
+ },
+ "a-pagination/lesson-2": {
+  core:[['long offset = (long) page * size;','页码从零起，先转更宽类型再乘。'],['SELECT COUNT(*) FROM tasks WHERE completed = ?','计数使用相同筛选，不带 LIMIT。'],['ORDER BY id LIMIT ? OFFSET ?','从排序后的匹配结果取当前页。'],['new TaskPage(items, total, page, size)','把当前数据、总量和分页输入一起交给网页。']],
+  shell:[['record TaskPage(List<Task> items, long total, int page, int size) {}','固定分页 JSON 的四个字段。']],
+  ref:'{"items":[],"total":3,"page":2,"size":2}',
+ },
+ "a-pagination/lesson-3": {
+  core:[['page < 0 || size < 1 || size > 50','在计算偏移和访问数据库之前检查边界。'],['@ExceptionHandler(MethodArgumentTypeMismatchException.class)','把 page=bad 归入清晰的 400 输入提示。']],
+  shell:[['@RequestParam(defaultValue = "0") int page','没有给页码便取第一页；非整数参数交给框架的转换错误。']],
+  ref:'curl.exe -i "http://localhost:8080/api/tasks?page=0&size=51"',
+ },
+ "a-transfer/lesson-1": {
+  core:[['id BIGINT PRIMARY KEY AUTO_INCREMENT','新表单独生成书签编号。'],['saved BOOLEAN NOT NULL DEFAULT 0','书签使用自己的状态列。'],['record Bookmark(long id, String title, boolean saved) {}','实体映射也用 saved，原任务实体保持 completed。']],
+  shell:[['CREATE TABLE IF NOT EXISTS bookmarks ( … );','在自己的练习库创建独立表，平台判题会预建。']],
+  ref:'SELECT id, title, saved FROM bookmarks ORDER BY id;',
+ },
+ "a-transfer/lesson-2": {
+  core:[['@RequestMapping("/api/bookmarks")','给书签独立资源路径，保留原任务入口。'],['WHERE saved = ? ORDER BY id LIMIT ? OFFSET ?','沿用分页套路，更换状态条件。'],['UPDATE bookmarks SET title = ?, saved = ? WHERE id = ?','写入只影响自己的表和指定行。']],
+  shell:[['@GetMapping("/{id}") / @PostMapping / @PutMapping("/{id}") / @DeleteMapping("/{id}")','沿用查单条和写操作的 HTTP 方法。']],
+  ref:'curl.exe -i "http://localhost:8080/api/bookmarks?page=0&size=2&saved=false"',
+ },
+ "a-transfer/lesson-3": {
+  core:[['@Test','把每种可验证的预期变成一个测试方法。'],['assertThrows(IllegalArgumentException.class, () -> service.title(new TaskService.Input("  ", false)));','校验全空白会被拦住，异常类型按你的校验实现选择。'],['assertEquals("Java", service.title(new TaskService.Input("  Java  ", false)));','合法输入的首尾空白会被清理。']],
+  shell:[['public record Input(String title, Object saved) {}','保留 TaskService 中约定的公开输入形状，平台用它回归验证。']],
+  ref:'mvn test -Dtest=TaskServiceTest',
  },
 };

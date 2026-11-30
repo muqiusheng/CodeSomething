@@ -41,28 +41,28 @@ html[data-theme=dark] .foundation-lesson .tabs button[data-state=active]{color:v
 .sql-workbench.sql-page{max-width:none;padding:var(--space-3) var(--space-4);}
 .sql-workbench>.back-link{font-size:12px;margin:0;}
 .sql-workbench>.page-title{margin:var(--space-1) 0 var(--space-2);min-height:44px;}
+.sql-page .bookmark-heading{flex-wrap:nowrap;}
+.sql-page .bookmark-heading .bookmark-button{flex:none;}
 .sql-workbench h1{font-size:18px;line-height:1.5;margin:0;}
 .sql-workbench .sql-eyebrow{font-size:12px;}
-.sql-workbench .sql-chapter-select{margin:0;font-size:0;display:flex;min-width:0;max-width:min(100%,360px);}
-.sql-workbench .sql-chapter-select select{font-size:12px;max-width:100%;min-height:40px;}
 
 .sql-workbench{position:relative;}
+.sql-workbench .workshop-frame{flex:1;}
 .sql-workspace{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:var(--space-3);min-height:0;flex:1;}
 .sql-reading-pane,.sql-code-pane{min-width:0;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);overflow:auto;scrollbar-gutter:stable;}
+.sql-workbench .workshop-frame .sql-reading-pane{scroll-padding-top:54px;}
 .sql-reading-pane>.tabs-root{height:100%;}
-.sql-workbench .sql-reading-pane .tabs{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface-muted);padding-inline:var(--space-6);min-height:44px;gap:var(--space-6);}
+.sql-workbench .sql-reading-pane .tabs{position:sticky;top:0;z-index:var(--z-sticky);background:var(--surface);padding-inline:var(--space-4);min-height:44px;gap:var(--space-4);}
 .sql-reading-pane [role=tabpanel]{padding:var(--space-6) var(--space-6);}
-.sql-reading-pane .sql-task-brief{display:block;}
-.sql-reading-pane .practice-steps{padding:0;}
-.sql-reading-pane .practice-current{padding:0!important;background:transparent;border:0;box-shadow:none;}
-.sql-reading-pane .sql-task{max-width:none;}
 .sql-reading-pane .sql-teaching,.sql-reading-pane .sql-report{padding-top:0;}
 .sql-code-pane{padding:var(--space-4) var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);}
-.sql-code-pane .sql-editor-heading{margin:0;gap:var(--space-3);font-size:13px;flex-wrap:wrap;}
 .sql-code-pane>:not(#sql-current-code){flex-shrink:0;}
-.sql-code-pane #sql-current-code{flex:1 0 auto;min-height:320px;display:flex;flex-direction:column;}
-.sql-code-pane .code-editor-shell:not([open]){flex:1;min-height:0;display:flex;flex-direction:column;margin:0;width:100%;}
-.sql-code-pane .code-editor-shell:not([open]) .code-editor-area{height:auto;min-height:280px;flex:1;resize:none;}
+.sql-code-pane #sql-current-code{flex:none;min-width:0;}
+.sql-code-pane .code-editor-shell:not([open]){min-height:0;display:flex;flex-direction:column;margin:0;width:100%;}
+.sql-code-pane .code-editor-shell:not([open]) .code-editor-area{height:220px;min-height:180px;resize:none;}
+html[data-theme=dark] .sql-code-pane :is(.monaco-editor,.monaco-editor-background,.monaco-editor .margin) {background-color:var(--code-bg);}
+html[data-theme=dark] .sql-code-pane .monaco-editor .current-line {background-color:color-mix(in srgb,var(--surface) 72%,var(--code-bg));}
+html[data-theme=dark] .sql-code-pane .monaco-editor .selected-text {background-color:color-mix(in srgb,var(--primary) 24%,var(--code-bg));}
 .sql-code-pane .sql-actions{margin-top:var(--space-1);gap:var(--space-2);}
 .sql-code-pane .sql-meta{font-size:12px;margin:0;}
 .sql-workbench .sql-position{margin:var(--space-1) 0 0;font-size:11px;min-height:18px;}
@@ -73,14 +73,12 @@ html[data-theme=dark] .foundation-lesson .tabs button[data-state=active]{color:v
  .sql-workbench .sql-code-pane{overflow:auto;}
 }
 @media (width <= 768px){
- .sql-workbench .sql-chapter-select{position:static;max-width:100%;font-size:13px;flex-direction:row;margin:var(--space-1) 0 var(--space-3);}
  .sql-workbench>.page-title{padding:0;}
  .sql-pane-switch{display:flex;gap:var(--space-2);margin:0 0 var(--space-3);}
  .sql-pane-switch button{flex:1;min-height:44px;}
  .sql-pane-switch button[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-ink);}
  .sql-workspace{display:block;}
  .sql-workspace[data-pane=reading]>.sql-code-pane,.sql-workspace[data-pane=code]>.sql-reading-pane{display:none;}
- .sql-code-pane #sql-current-code{flex:none;height:clamp(320px,43dvh,400px);}
  .sql-code-pane{padding:var(--space-4);}
  .sql-reading-pane [role=tabpanel]{padding:var(--space-4) var(--space-4);}
 }
@@ -97,8 +95,6 @@ html[data-theme=dark] .foundation-lesson .tabs button[data-state=active]{color:v
  .path-page .phase-heading{flex-wrap:wrap;gap:var(--space-2);}
  .path-page .phase-footer{flex-wrap:wrap;gap:var(--space-3);}
  .sql-workbench.sql-page{padding:var(--space-3);}
- .sql-workbench .sql-chapter-select{align-items:center;flex-direction:row;gap:var(--space-2);}
- .sql-workbench .sql-chapter-select select{flex:1;min-width:0;}
  .sql-workbench>.page-title .text-pill{font-size:11px;}
  .sql-code-pane .sql-actions .button{white-space:normal;}
 }

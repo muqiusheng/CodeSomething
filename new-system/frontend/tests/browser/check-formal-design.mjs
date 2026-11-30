@@ -59,7 +59,7 @@ try {
   run('fill','#task-id','2');run('find','role','button','click','--name','发送请求');run('wait','--text','404 Not Found');
   assert(evaluate(`document.querySelector('.demo-output').textContent.startsWith('404 Not Found')`),'Request example returns 404');
   run('open',base+'/path');run('wait','.website-stations');
-  run('click','.website-stations > li:nth-child(4) .website-station-actions a.button');
+  run('click','.website-stage-card a[href*="tab=website"].button');
   run('wait','--url','**/projects/task-manager');
   assert(evaluate("location.pathname==='/projects/task-manager'"),'The station opens Project A directly');
   run('open',base+'/projects');run('snapshot','-i');run('find','role','textbox','fill','--name','搜索项目','no-matching-project');

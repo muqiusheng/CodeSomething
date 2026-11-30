@@ -1,6 +1,7 @@
+import {TaskLink} from '../../../components/layout/NewTabLink';
 import {BookmarkButton} from '../../bookmarks/BookmarkButton';
 import {useEffect,useRef,useState} from 'react';
-import {Link,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {errorMessage,schoolRequest} from '../school-api';
 import {discardExamDraft,draftPath,examApi,examRoute,kindNames,kinds,useExamRead,type Mistake,type Overview,type Work} from './exam-api';
 import {DiscardDraftButton,ExamHeader,ExamReadState,ExportActions,ItemFeedback,itemMarkdown,SyntaxGuide,questionHeading} from './ExamShared';
@@ -77,7 +78,7 @@ export default function ExamMistakes() {
         </div>
         <div className="exam-actions">
           {overview.data?.reviewDraft ? <>
-            <Link className="button primary" to={base+'/'+draftPath('mistake-review',overview.data.reviewDraft)}>继续错题组卷</Link>
+            <TaskLink className="button primary" to={base+'/'+draftPath('mistake-review',overview.data.reviewDraft)}>继续错题组卷</TaskLink>
             <DiscardDraftButton onDiscard={async()=>{
               const endpoint=courseApi+'/mistake-review/drafts/'+encodeURIComponent(overview.data!.reviewDraft!);
               const current=await schoolRequest<Work>(endpoint);
@@ -121,7 +122,7 @@ function MistakeCard({mistake,base,api,courseId,selected,onChange}:{mistake:Mist
   return <article ref={card} className="card exam-panel exam-bookmark-entry">
     <p className="exam-muted">{kindNames[item.question.kind]} · 错 {mistake.count} 次 · {item.question.tags.join('、')}</p>
     <h2>{questionHeading(item.question.prompt)}</h2>
-    <p><Link to={base+'/'+mistake.paperId}>{mistake.paperTitle}</Link> · <strong>{mistake.mastered?'已掌握':'待攻克'}</strong></p>
+    <p><TaskLink to={base+'/'+mistake.paperId}>{mistake.paperTitle}</TaskLink> · <strong>{mistake.mastered?'已掌握':'待攻克'}</strong></p>
     <div className="exam-actions exam-screen">
       <BookmarkButton target={{id:['school-mistake',courseId,item.question.id].join('.'),category:'school',
         source:mistake.paperTitle+' · 错题本',title:questionHeading(item.question.prompt),

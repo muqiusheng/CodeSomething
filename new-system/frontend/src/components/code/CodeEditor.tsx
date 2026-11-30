@@ -21,13 +21,16 @@ export function loadEditor(){return runtime??=Promise.all([
  import('monaco-editor/languages/definitions/java/register.js'),
  import('monaco-editor/languages/definitions/sql/register.js'),
  import('monaco-editor/languages/definitions/xml/register.js'),
+ import('monaco-editor/languages/definitions/html/register.js'),
+ import('monaco-editor/languages/definitions/css/register.js'),
+ import('monaco-editor/languages/definitions/javascript/register.js'),
 ]).then(([api])=>{
  for(const language of ['java','sql'])api.languages.registerCompletionItemProvider(language,{triggerCharacters:['.','@'],provideCompletionItems(model,position){const word=model.getWordUntilPosition(position),line=model.getLineContent(position.lineNumber).slice(0,position.column-1);const start=word.startColumn>1&&model.getLineContent(position.lineNumber)[word.startColumn-2]==='@'?word.startColumn-1:word.startColumn;return {suggestions:completionCandidates(language,line,model.getValue()).filter(item=>start===word.startColumn||item.label.startsWith('@')).map(item=>({...item,kind:item.snippet?api.languages.CompletionItemKind.Snippet:api.languages.CompletionItemKind.Keyword,insertTextRules:item.snippet?api.languages.CompletionItemInsertTextRule.InsertAsSnippet:undefined,range:new api.Range(position.lineNumber,start,position.lineNumber,word.endColumn)}))}}});
  return api;
 });}
 export type CodeEditorHandle = {getSelectedText(): string; getSelectionStartLine(): number};
 
-export function CodeEditor({path,value,onChange,readOnly=false,line,errorLine,traceRange,selectionRef,wordWrap=true,sqlWorkbench=false}:{path:string;value:string;onChange:(value:string)=>void;readOnly?:boolean;line?:number;errorLine?:number;traceRange?:{start:number;end:number};selectionRef?:Ref<CodeEditorHandle>;wordWrap?:boolean;sqlWorkbench?:boolean}){
+export function CodeEditor({path,value,onChange,readOnly=false,line,errorLine,traceRange,selectionRef,wordWrap=false,sqlWorkbench=false}:{path:string;value:string;onChange:(value:string)=>void;readOnly?:boolean;line?:number;errorLine?:number;traceRange?:{start:number;end:number};selectionRef?:Ref<CodeEditorHandle>;wordWrap?:boolean;sqlWorkbench?:boolean}){
  const host=useRef<HTMLDivElement>(null),instance=useRef<Monaco.editor.IStandaloneCodeEditor|null>(null),api=useRef<typeof Monaco|null>(null);
  const applyingValue=useRef(false);
  const models=useRef(new Map<string, {model:Monaco.editor.ITextModel;view:Monaco.editor.ICodeEditorViewState|null}>());
@@ -139,7 +142,7 @@ export function CodeEditor({path,value,onChange,readOnly=false,line,errorLine,tr
  function expand(){panel.current?.showModal();setExpanded(true)}
  useEffect(()=>{if(!expanded)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[expanded]);
  useEffect(()=>{let active=true;let dispose:(()=>void)|undefined;
-  void loadEditor().then(monaco=>{if(!active||!host.current)return;api.current=monaco;monaco.editor.defineTheme('cs-code-light',{base:'vs',inherit:true,rules:[{token:'annotation',foreground:'626270'}],colors:{'editor.lineHighlightBorder':'#00000000','editor.lineHighlightBackground':'#f5f7f9'}});monaco.editor.defineTheme('cs-code-dark',{base:'vs-dark',inherit:true,rules:[{token:'comment',foreground:'92AD9B'},{token:'annotation',foreground:'D6A0A8'}],colors:{'editor.background':'#160d2e','editorGutter.background':'#160d2e','editor.lineHighlightBorder':'#00000000','editor.lineHighlightBackground':'#21153b','editor.selectionBackground':'#523875'}});
+  void loadEditor().then(monaco=>{if(!active||!host.current)return;api.current=monaco;monaco.editor.defineTheme('cs-code-light',{base:'vs',inherit:true,rules:[{token:'comment',foreground:'54645b'},{token:'annotation',foreground:'626270'}],colors:{'editor.lineHighlightBorder':'#00000000','editor.lineHighlightBackground':'#f5f7f9'}});monaco.editor.defineTheme('cs-code-dark',{base:'vs-dark',inherit:true,rules:[{token:'comment',foreground:'A9C4B2'},{token:'annotation',foreground:'D6A0A8'}],colors:{'editor.background':'#160d2e','editorGutter.background':'#160d2e','editor.lineHighlightBorder':'#00000000','editor.lineHighlightBackground':'#21153b','editor.selectionBackground':'#523875'}});
    const editor=monaco.editor.create(host.current,{model:null,readOnly:latest.current.readOnly,automaticLayout:true,editContext:false,minimap:{enabled:false},fontSize:14,lineHeight:23,fontFamily:'Consolas, monospace',fontLigatures:false,scrollBeyondLastLine:false,wordWrap:latest.current.wordWrap?'on':'off',tabSize:4,insertSpaces:true,quickSuggestions:false,suggestOnTriggerCharacters:false,tabCompletion:'off',snippetSuggestions:'top',wordBasedSuggestions:'off',suggest:{showWords:false,preview:true},accessibilitySupport:'on',ariaLabel:'代码编辑器 '+latest.current.path,theme:document.documentElement.dataset.theme==='dark'?'cs-code-dark':'cs-code-light',padding:{top:14,bottom:14}});
    instance.current=editor;
    if(suggestionsRef.current)editor.updateOptions(completionOptions(true));
@@ -174,6 +177,7 @@ export function CodeEditor({path,value,onChange,readOnly=false,line,errorLine,tr
  useEffect(()=>{if(instance.current)showError(instance.current,errorLine)},[errorLine,path]);
  useEffect(()=>{if(instance.current)showTrace(instance.current,traceRange)},[traceRange?.start,traceRange?.end,path]);
  useEffect(()=>{api.current?.editor.setTheme(resolved==='dark'?'cs-code-dark':'cs-code-light')},[resolved]);
+ useEffect(()=>{instance.current?.updateOptions({wordWrap:wordWrap?'on':'off'})},[wordWrap]);
  useEffect(()=>{if(line&&instance.current){instance.current.revealLineInCenter(line);instance.current.setPosition({lineNumber:line,column:1});instance.current.focus()}},[line,path]);
  return <dialog ref={panel} className="code-editor-shell" role={expanded?'dialog':'region'} aria-label={'编辑 '+path} aria-modal={expanded?true:undefined} onKeyDownCapture={e=>{if(expanded&&e.key==='Escape'){e.preventDefault();e.stopPropagation();restore()}}} onCancel={e=>{e.preventDefault();restore()}} onClose={()=>setExpanded(false)}>
  <div className="editor-topbar"><span>{path.split(/[\\/]/).at(-1)}</span><div className="editor-toolbar">
@@ -190,7 +194,7 @@ export function CodeEditor({path,value,onChange,readOnly=false,line,errorLine,tr
   {showLoading&&<div ref={loadingOverlay} className="editor-loading-overlay" data-ready={ready} aria-hidden={ready||undefined}><PageSkeleton variant="editor" label="正在准备代码编辑器…"/></div>}
  </>}</div></dialog>;
 }
-function language(path:string){return path.endsWith('.java')?'java':path.endsWith('.sql')?'sql':path.endsWith('.xml')?'xml':'plaintext'}
+function language(path:string){return path.endsWith('.java')?'java':path.endsWith('.sql')?'sql':path.endsWith('.xml')?'xml':path.endsWith('.html')?'html':path.endsWith('.css')?'css':path.endsWith('.js')?'javascript':'plaintext'}
 
 function completionOptions(enabled:boolean):Monaco.editor.IEditorOptions {
  return {

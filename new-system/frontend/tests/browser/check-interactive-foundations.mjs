@@ -268,7 +268,7 @@ try {
   assert.equal(await page.$('.ia-outpost'), null);
   await button('详细章节与逐课练习', '.website-stations > li:first-child');
   await page.waitForSelector('.website-stations > li:first-child .journey-directory', { visible: true });
-  assert.equal(await page.$eval('.website-station-actions a', link => link.getAttribute('href')), '/projects/backend-foundations');
+  assert.equal(await page.$eval('.website-station-actions a', link => link.getAttribute('href')), '/learn/web-basics');
   await go(academyPath);
   await page.waitForSelector('.ia-map');
   assert.equal(await page.$eval('.ia-bridge', link => link.getAttribute('href')), modules[0].bridge);

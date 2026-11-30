@@ -49,6 +49,7 @@
   --learning-violet: var(--secondary-ink);
   --learning-violet-soft: var(--secondary-soft);
   --ink-deep: var(--code-bg);
+  --code-comment: #54645b;
   --radius-control: 10px;
   --radius-panel: var(--radius-bento);
   --shadow-panel: 0 4px 20px rgb(15 23 42 / .045), 0 1px 2px rgb(15 23 42 / .03);
@@ -73,6 +74,7 @@ html[data-theme="dark"] {
   --danger: #ff9baf;
   --focus: var(--secondary);
   --shadow-color: #070310;
+  --code-comment: #a9c4b2;
   --scrim: #090416bd;
 }
 
@@ -102,12 +104,19 @@ html[data-palette="emerald"] {
 .button.primary { color: var(--on-primary); background: var(--primary); border-color: var(--primary-border); }
 .brand-symbol, .button.primary, .csx-btn-primary { forced-color-adjust: none; }
 /* Switch filled backgrounds and content colors together. */
-.button.primary, .csx-btn.csx-btn-primary { transition-property: box-shadow, transform, scale; }
+.button, .csx-btn.csx-btn-primary { transition-property: box-shadow, transform, scale; }
 .button.primary:active, .csx-btn-primary:active { filter: none; }
 .button.primary:hover { background: var(--primary-hover); border-color: var(--primary-border); }
 .button.secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .button.secondary:hover { background: var(--surface-muted); border-color: var(--primary-ink); }
-.button:disabled { opacity: .55; }
+button.button:disabled, button.button:disabled:hover {
+  opacity: 1;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  cursor: not-allowed;
+}
 .tabs button[data-state=active], .tabs button.selected { color: var(--primary-ink); }
 .tabs button[data-state=active]::after, .tabs button.selected::after { background: var(--primary-ink); }
 .tabs button[data-state=active] .tab-index { color: var(--primary-ink); }

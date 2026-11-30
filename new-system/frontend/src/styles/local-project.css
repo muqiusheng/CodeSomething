@@ -41,12 +41,12 @@
  display: flex;
  align-items: center;
  justify-content: start;
- flex: 0 0 44px;
- flex-wrap: nowrap;
- height: 44px;
+ flex: 0 0 auto;
+ flex-wrap: wrap;
+ height: auto;
  min-height: 44px;
  gap: var(--space-2);
- padding: 0 var(--space-2);
+ padding: 6px 10px;
  border-bottom: 1px solid var(--border);
 }
 .folder-workspace-toolbar h3 { margin: 0; font-size: 14px; white-space: nowrap; }
@@ -182,7 +182,6 @@
  border: 1px solid var(--border);
  border-radius: var(--radius-md);
  background: var(--surface-muted);
- transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 .project-open-tab[data-active="true"] { border-color: var(--text); background: var(--surface); }
 .project-open-tab .button { border: 0; background: transparent; box-shadow: none; }
@@ -254,14 +253,14 @@
 }
 @media (width <= 640px) {
  .folder-project-content { --project-tab-height:56px; }
- .project-tab-toolbar { height:var(--project-tab-height); }
+ .project-tab-toolbar { min-height:var(--project-tab-height); }
  .project-file-drawer { width:100%;max-height:min(65dvh,100%); }
  .folder-workspace-toolbar h3 { display: none; }
 }
 .folder-workspace-toolbar .project-sync-actions { display: flex; flex: none; padding: 0; margin: 0; gap: var(--space-1); }
 .folder-workspace-toolbar .project-sync-actions .button { min-height: 34px; min-width: 0; padding: var(--space-1) var(--space-2); white-space: nowrap; }
-.folder-workspace-toolbar .project-run { inline-size: 88px; }
-.folder-workspace-toolbar .project-save { inline-size: 112px; overflow: hidden; }
+.folder-workspace-toolbar .project-sync-actions { margin-inline-start:auto; }
+.folder-workspace-toolbar :is(.project-run,.project-save) { inline-size:auto; }
 .folder-editor-content {
  display: flex;
  flex-direction: column;

@@ -11,7 +11,8 @@ import {Modal} from '../../components/ui/modal';
 import {ReportExportModal} from './ReportExportModal';
 import {currentLabGrade,justCompletedLab} from './lab-progress.mjs';
 import {rememberSchoolLab} from './school-api';
-import {celebrations,celebrationPalettes,useLabCelebration,type CelebrationStyle} from './useLabCelebration';
+import {CelebrationOptions} from './CelebrationOptions';
+import {celebrations,useLabCelebration} from './useLabCelebration';
 import {QuestionSolution} from './QuestionSolution';
 import {LabTablePreview} from './LabTablePreview';
 import {SchoolOriginalMaterials} from './SchoolOriginalMaterials';
@@ -461,19 +462,8 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
       </div>
     </div>
     {celebrationSettings && <Modal className="lab-celebration-modal" open onOpenChange={setCelebrationSettings} title="通关彩带"
-      description="完成实验全部必做题时播放。切换样式可预览。">
-      <div className="lab-celebration-setting" role="group" aria-label="彩带样式">
-        {(Object.keys(celebrations) as CelebrationStyle[]).map(style=><button key={style} type="button"
-          className="btn btn-outline lab-celebration-option" aria-pressed={celebration.style===style}
-          onClick={()=>celebration.choose(style)}>
-          <span className="lab-celebration-swatches" aria-hidden="true">
-            {style==='off' ? <span className="lab-celebration-off">—</span>
-              : celebrationPalettes[style].map(color=><i key={color} style={{backgroundColor:color}}/>)}
-          </span>
-          <span>{celebrations[style]}</span>
-          {celebration.style===style && <Check size={15} aria-hidden="true"/>}
-        </button>)}
-      </div>
+      description="完成实验全部必做题时播放。选择配色可预览双角彩带。">
+      <CelebrationOptions {...celebration}/>
     </Modal>}
     {objectsOpen && <Modal open onOpenChange={setObjectsOpen} title="课程练习库"
       description="这里的对象独立于每题判分使用的初始数据。" className="school-objects-modal">

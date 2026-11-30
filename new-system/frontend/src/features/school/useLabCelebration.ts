@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import {celebrationBurst} from './celebration-motion.mjs';
 import { localState } from '../../api/browser-state.mjs';
 
 export const celebrations = {
   classic: '经典多彩纸屑',
-  double: '左右双礼炮',
+  double: '暖橙冰蓝',
   stars: '星光几何彩带',
   green: '清新绿金',
   off: '关闭彩带',
@@ -43,28 +44,15 @@ function animate(style: EffectStyle, preview: boolean, onStop: () => void) {
   document.body.append(canvas);
 
   const colors = celebrationPalettes[style];
-  const particles = Array.from({ length: preview ? 60 : 124 }, (_, index) => {
-    const side = index % 2 === 0 ? 1 : -1;
-    const speed = Math.sqrt(height / 850);
-    return {
-      x:
-        width * (style === 'double' ? (side === 1 ? 0.08 : 0.92) : 0.5) +
-        (Math.random() - 0.5) * width * 0.12,
-      vx:
-        style === 'double'
-          ? side * (60 + Math.random() * 340)
-          : (Math.random() - 0.5) * Math.min(width, 1100) * 0.8,
-      vy: -(330 + Math.random() * 410) * speed,
-      size: 4 + Math.random() * 7,
-      angle: Math.random() * Math.PI,
-      spin: (Math.random() - 0.5) * 13,
-      delay: Math.random() * 0.24,
-      color: colors[index % colors.length],
-      shape: style === 'stars' ? index % 3 : style === 'green' ? 2 : 0,
-    };
-  });
-  const duration = 2450;
-  const gravity = 610;
+  const {particles, gravity, drag} = celebrationBurst(width, height, preview);
+  const duration = 2950;
+  const star = new Path2D();
+  for (let point = 0; point < 10; point++) {
+    const angle = point * Math.PI / 5;
+    const radius = point % 2 ? .21 : .5;
+    star.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+  }
+  star.closePath();
   const start = performance.now();
   let frame = 0;
 
@@ -83,30 +71,30 @@ function animate(style: EffectStyle, preview: boolean, onStop: () => void) {
     }
     context!.clearRect(0, 0, width, height);
     context!.globalAlpha = Math.min(1, (duration - elapsed) / 700);
-    for (const particle of particles) {
+    for (let index = 0; index < particles.length; index++) {
+      const particle = particles[index];
       const t = elapsed / 1000 - particle.delay;
       if (t < 0) continue;
-      const y = height + 12 + particle.vy * t + (gravity * t * t) / 2;
+      const y = height + 5 + particle.vy * t + gravity * t * t / 2;
+      if (y > height + 20) continue;
+      const distance = particle.vx * -Math.expm1(-drag * t) / drag;
       context!.save();
-      context!.translate(particle.x + particle.vx * t + Math.sin(t * 5 + particle.angle) * 13, y);
+      context!.translate(particle.x + distance + Math.sin(t * 5 + particle.angle) * 13, y);
       context!.rotate(particle.angle + particle.spin * t);
-      context!.fillStyle = particle.color;
-      const radius = particle.size;
-      if (particle.shape === 1) {
+      const flip = .16 + .84 * Math.abs(Math.cos(particle.angle + t * particle.flip));
+      context!.scale(flip, 1);
+      context!.fillStyle = colors[(index + Math.floor(index / 5)) % colors.length];
+      const size = particle.size;
+      const shape = index % (style === 'stars' ? 3 : 7);
+      if (shape === 1) {
+        context!.scale(size, size);
+        context!.fill(star);
+      } else if (shape === 2) {
         context!.beginPath();
-        for (let point = 0; point < 10; point++) {
-          const angle = (point * Math.PI) / 5;
-          const length = point % 2 ? radius * 0.43 : radius;
-          context!.lineTo(Math.cos(angle) * length, Math.sin(angle) * length);
-        }
-        context!.closePath();
-        context!.fill();
-      } else if (particle.shape === 2) {
-        context!.beginPath();
-        context!.ellipse(0, 0, radius * 0.8, radius * 0.35, 0, 0, Math.PI * 2);
+        context!.ellipse(0, 0, size * .5, size * .26, 0, 0, Math.PI * 2);
         context!.fill();
       } else {
-        context!.fillRect(-radius / 2, -radius / 4, radius, radius / 2);
+        context!.fillRect(-size / 2, -size * .19, size, size * .38);
       }
       context!.restore();
     }
@@ -137,7 +125,7 @@ export function useLabCelebration() {
     };
   }, []);
 
-  function play(next = style, preview = false) {
+  function play(next = readPreference(), preview = false) {
     stop.current?.();
     if (
       !mounted.current ||

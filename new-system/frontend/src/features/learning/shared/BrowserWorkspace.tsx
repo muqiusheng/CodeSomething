@@ -10,7 +10,10 @@ import { Modal } from '../../../components/ui/modal';
 import {useWorkspaceView} from './WorkspaceLayout';
 import type {ReactNode} from 'react';
 import {WorkspaceDivider} from './WorkspaceDivider';
+import {inspectTrial,matchSource,type SourceLocation,type WorkshopTrial} from './workshop-check';
 import { WorkspaceResults } from './WorkspaceResults';
+import { WorkspaceToolsModal } from './WorkspaceToolsModal';
+import { PageSkeleton } from '../../../components/shared/LoadingState';
 type Files = Record<string, string>;
 type Draft = {
   id: string;
@@ -30,14 +33,17 @@ export function BrowserWorkspace({
   onJobChange,
   onContinue,
   modeControl,
+  toolbarNotice,
   nextHref,
   nextLabel,
   verifyRef,
   starterOverride,
   practiceOnly=false,
+  trial,
 }: {
   starterOverride?: Files;
   practiceOnly?: boolean;
+  trial?: WorkshopTrial;
   nextHref?: string;
   nextLabel?: string;
   verifyRef?: React.RefObject<(() => Promise<void>) | null>;
@@ -45,6 +51,7 @@ export function BrowserWorkspace({
   onJobChange?: (job: CheckJob | null, identity: string, token?: string, submissionId?: string) => void;
   onContinue?: () => void;
   modeControl?: ReactNode;
+  toolbarNotice?: ReactNode;
 }) {
   const legacyStorageKey =
     'cs-browser-' + [context.courseId, context.courseVersion, context.stageId].join('-');
@@ -74,6 +81,7 @@ export function BrowserWorkspace({
   const output = useRef<HTMLDivElement>(null),
     requestedRun = useRef(false);
   const [resultsOpen, setResultsOpen] = useState(Boolean(modeControl)||context.courseId!=='http-json-basics');
+  const [runId,setRunId]=useState<string>();
   const [restoreOpen, setRestoreOpen] = useState(false);
   const runButton = useRef<HTMLButtonElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +89,7 @@ export function BrowserWorkspace({
   const needsRestore = Boolean(
     draft && replacement !== undefined && /\bHttpServer\b/.test(files['TaskServer.java'] ?? ''),
   );
-  const needsHttpHandler = draft && context.stageId === 'run-server' && !practiceOnly &&
+  const needsHttpHandler = draft && context.stageId === 'run-server' && (!practiceOnly||!!trial) &&
     !/\bcreateContext\s*\(/.test(files['TaskServer.java'] ?? '');
   const [newFileKind, setNewFileKind] = useState<'java' | 'test' | null>(null),
     [newFileName, setNewFileName] = useState('');
@@ -132,6 +140,14 @@ export function BrowserWorkspace({
       let next = Object.fromEntries(value.files.map((f) => [f.path, f.content]));
       saved.current = JSON.stringify(next);
       let restore = false;
+      const starterFile = starterOverride?.['TaskServer.java'];
+      const hasPristineStarter = Boolean(
+        starterFile !== undefined &&
+          !value.jobId &&
+          !value.submissionId &&
+          value.revision <= 2 &&
+          /\bHttpServer\b/.test(next['TaskServer.java'] ?? ''),
+      );
       try {
         const raw =
           localState.getItem(storageKey + '-draft') || localState.getItem(legacyStorageKey + '-draft');
@@ -149,6 +165,9 @@ export function BrowserWorkspace({
         }
       } catch {
         setError('本机恢复副本无法读取，已读取服务器草稿。');
+      }
+      if (!restore && hasPristineStarter && starterFile !== undefined) {
+        next = { ...next, 'TaskServer.java': starterFile };
       }
       current.current = next;
       setFiles(next);
@@ -324,7 +343,8 @@ export function BrowserWorkspace({
         token.current,
       );
       requestedRun.current = true;
-      if (matchMedia('(width < 640px)').matches && modeControl) workspaceView?.select('report');
+      setRunId(next.id);
+      if (matchMedia('(width <= 640px)').matches && modeControl) workspaceView?.select('report');
       setResultsOpen(true);
       setJob(next);
       setStatus('代码快照已提交到隔离运行环境');
@@ -400,76 +420,128 @@ export function BrowserWorkspace({
         freshness: changedSinceReport ? ('changed' as const) : job.freshness,
       }
     : null;
-  const locations = [...new Set((job?.report?.log || '').match(/(?:[\w/]+\.java):\d+/g) || [])];
+  const workshop=Boolean(modeControl)&&['http-json-basics','boot-foundations','task-manager'].includes(context.courseId);
+  const trialEvidence=trial&&report?inspectTrial(report,trial.step):null;
+  const trialPassed=trialEvidence?.passed&&report?.id===runId;
+  useEffect(()=>{if(trialPassed)trial?.onPass()},[trialPassed,trial]);
+  function locate(location:SourceLocation){
+    const path=matchSource(Object.keys(files),location.path);
+    if(!path)return;
+    workspaceView?.select('code');
+    setSelected(path);
+    setLine(location.line);
+    requestAnimationFrame(()=>document.querySelector('.workshop-frame .code-editor-area')?.scrollIntoView({block:'nearest',behavior:'instant'}));
+  }
+  const completionAction=!practiceOnly&&(!modeControl||report)&&<CodeCompletion
+    job={report} token={token.current} context={context} nextHref={nextHref} nextLabel={nextLabel}
+    beforeComplete={verifyCurrent} autoSave={workshop&&report?.id===runId}
+    supplement={modeControl&&onContinue?<button type="button" className="text-button" onClick={onContinue}>补充巩固（可选）</button>:undefined}
+  />;
   return (
     <section
       className="browser-workspace" data-unified={!!modeControl||undefined}
       data-starter-notice={needsRestore || needsHttpHandler || undefined}
       aria-label="网页编程工作区"
     >
-      <header className="workspace-toolbar">
+      <header className="workspace-toolbar" data-tour="explore-code">
         {modeControl||<div>
           <h3>
             <FileCode2 size={20} aria-hidden="true" />
             代码
           </h3>
         </div>}
-        <div className="workspace-status" role="status">
+        <div className="workspace-status" role="status" title={draft ? status + ' · 版本 ' + draft.revision : status}>
           <Cloud size={15} aria-hidden="true" />
-          <span>{status}</span>
-          {draft && <span>版本 {draft.revision}</span>}
+          <span className="workspace-status-label">{status}{draft && <small> · 版本 {draft.revision}</small>}</span>
         </div>
         <div className="workspace-primary-actions">
-          <details className="workspace-options">
-            <summary>工程操作</summary>
-            <div className="workspace-actions">
-              <LocalDirectorySave files={files} disabled={busy} />
-              <button
-                className="text-button"
-                disabled={busy || !dirty || conflict}
-                onClick={() =>
-                  void perform(async () => {
-                    await save();
-                  })
-                }
-              >
-                立即保存
-              </button>
-              <button className="text-button" onClick={exportFile}>
-                <Download size={14} aria-hidden="true" />
-                导出当前文件
-              </button>
-              {running(job) && (
-                <button
-                  className="button secondary"
-                  disabled={busy || job?.status === 'cancelling'}
-                  onClick={() =>
-                    void perform(async () =>
-                      setJob(await learningRequest('/jobs/' + job!.id + '/cancel', {}, token.current)),
-                    )
-                  }
-                >
-                  <Square size={14} aria-hidden="true" />
-                  停止运行
-                </button>
-              )}
-              {job && !running(job) && (
-                <button
-                  className="text-button"
-                  onClick={() =>
-                    void perform(async () =>
-                      setJob(await learningRequest('/jobs/' + job.id, undefined, token.current)),
-                    )
-                  }
-                >
-                  <RefreshCw size={14} aria-hidden="true" />
-                  刷新结果
-                </button>
-              )}
-            </div>
-          </details>
+          <WorkspaceToolsModal title="工程工具" description="保存与导出当前网页工程，或查看运行控制。">
+            {(close) => (
+              <>
+                <section className="workspace-tool-card">
+                  <div className="workspace-tool-card-head">
+                    <div>
+                      <h3>保存与导出</h3>
+                      <p>将网页代码保存到本地文件夹，或导出当前打开的单个文件。</p>
+                    </div>
+                  </div>
+                  <div className="workspace-tool-actions">
+                    <LocalDirectorySave files={files} disabled={busy} />
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={busy || !dirty || conflict}
+                      onClick={() => {
+                        close();
+                        void perform(async () => {
+                          await save();
+                        });
+                      }}
+                    >
+                      立即保存到云端
+                    </button>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      onClick={() => {
+                        exportFile();
+                        close();
+                      }}
+                    >
+                      <Download size={14} aria-hidden="true" />
+                      导出当前文件
+                    </button>
+                  </div>
+                </section>
+                <section className="workspace-tool-card">
+                  <div className="workspace-tool-card-head">
+                    <div>
+                      <h3>运行状态与控制</h3>
+                      <p>{draft ? `${status} · 版本 ${draft.revision}` : status}</p>
+                    </div>
+                  </div>
+                  <div className="workspace-tool-actions">
+                    {running(job) && (
+                      <button
+                        type="button"
+                        className="button secondary"
+                        disabled={busy || job?.status === 'cancelling'}
+                        onClick={() => {
+                          close();
+                          void perform(async () =>
+                            setJob(await learningRequest('/jobs/' + job!.id + '/cancel', {}, token.current)),
+                          );
+                        }}
+                      >
+                        <Square size={14} aria-hidden="true" />
+                        停止运行
+                      </button>
+                    )}
+                    {job && !running(job) && (
+                      <button
+                        type="button"
+                        className="button secondary"
+                        onClick={() => {
+                          close();
+                          void perform(async () =>
+                            setJob(await learningRequest('/jobs/' + job.id, undefined, token.current)),
+                          );
+                        }}
+                      >
+                        <RefreshCw size={14} aria-hidden="true" />
+                        刷新检查结果
+                      </button>
+                    )}
+                    {!job && <p className="workspace-tool-muted">点击右侧「运行并检查」后可在这里刷新或停止运行任务。</p>}
+                  </div>
+                </section>
+              </>
+            )}
+          </WorkspaceToolsModal>
           <button
             ref={runButton}
+            data-workshop-run
+            aria-keyshortcuts="Control+Enter"
             className="button primary"
             disabled={busy || !draft || conflict || running(job)}
             onClick={() => void run()}
@@ -479,6 +551,7 @@ export function BrowserWorkspace({
           </button>
         </div>
       </header>
+      {toolbarNotice}
       {needsHttpHandler && <div className="workspace-starter-notice">
         <p><span>如果代码还只会打印一句话，请先在同一个 <code>TaskServer.java</code> 里用 <code>createContext</code> 注册请求路径，加上 <code>server.start()</code> 后再运行。</span></p>
       </div>}
@@ -563,6 +636,11 @@ export function BrowserWorkspace({
           )}
         </div>
       )}
+      {!draft && !error && (
+        <div className="workspace-editor-skeleton">
+          <PageSkeleton variant="editor" label="正在准备代码工作区…" />
+        </div>
+      )}
       {draft && (
         <>
           <div className="workspace-files" role="group" aria-label="工作区文件">
@@ -626,33 +704,11 @@ export function BrowserWorkspace({
           <CodeEditor
             path={selected}
             value={files[selected] || ''}
-            onChange={(value) => edit({ ...current.current, [selected]: value })}
-            line={line}
-            wordWrap={!modeControl}
+            onChange={(value) => {setLine(undefined);edit({ ...current.current, [selected]: value })}}
+            line={line} errorLine={line}
+            wordWrap={false}
           />
 
-          {locations.length > 0 && (
-            <div className="workspace-locations">
-              {locations.map((location) => (
-                <button
-                  key={location}
-                  className="text-button"
-                  onClick={() => {
-                    const [path, line] = location.split(':');
-                    const match = Object.keys(files).find(
-                      (p) => p === path || p.split('/').pop() === path.split('/').pop(),
-                    );
-                    if (match) {
-                      setSelected(match);
-                      setLine(Number(line));
-                    }
-                  }}
-                >
-                  定位 {location.split('/').pop()}
-                </button>
-              ))}
-            </div>
-          )}
           <WorkspaceResults
             open={resultsOpen}
             onOpenChange={setResultsOpen}
@@ -674,21 +730,14 @@ export function BrowserWorkspace({
             }
           >
             {report ? (
-              <CheckJobReport job={report} />
+              <CheckJobReport job={report} action={completionAction} workshop={workshop} trialStep={trial?.step}
+                nextHref={nextHref} nextLabel={nextLabel} onLocation={locate}/>
             ) : (
               <p className="workspace-result-empty">
                 {running(job) ? '正在隔离环境中编译运行…' : '运行代码后，在这里查看实际响应与检查反馈。'}
               </p>
             )}
-            {!practiceOnly&&(!modeControl||report)&&<CodeCompletion
-              job={report}
-              token={token.current}
-              context={context}
-              nextHref={nextHref}
-              nextLabel={nextLabel}
-              beforeComplete={verifyCurrent}
-              supplement={modeControl&&onContinue?<button type="button" className="text-button" onClick={onContinue}>补充巩固（可选）</button>:undefined}
-            />}
+            {!report&&completionAction}
             {report?.status === 'passed' && !report.stale && onContinue && !modeControl && (
               <button className="text-button" onClick={onContinue}>
                 补充巩固理解（可选）

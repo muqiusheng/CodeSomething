@@ -1,3 +1,4 @@
+import {TaskLink} from '../../components/layout/NewTabLink';
 import {ArrowRight,Clock3,FileCode2} from 'lucide-react';
 import {useCallback} from 'react';
 import {Link} from 'react-router-dom';
@@ -42,9 +43,9 @@ function LabHero({course,lab}: {course:SchoolCourseProgress['course'];lab:LabPro
       <h2 id="resume-title">{lab.title}</h2>
       <p>{data?.lab.objective || '按题目要求完成实验，查看运行反馈并保存进度。'}</p>
       <div className="learning-home-actions">
-        <Link className="btn button primary" to={schoolLabRoute(course.id,lab.id)}>
+        <TaskLink className="btn button primary" to={schoolLabRoute(course.id,lab.id)}>
           {continuing ? '继续当前实验' : '开始实验'}<ArrowRight size={16} aria-hidden="true"/>
-        </Link>
+        </TaskLink>
         <Link className="btn button secondary" to="/school">全部课内实验</Link>
       </div>
     </div>
@@ -68,14 +69,14 @@ function LabTrail({entry,active}: {entry:SchoolCourseProgress;active?:string}) {
       const completed = labIsComplete(lab);
       const percent = lab.questions ? Math.floor(100*lab.executed/lab.questions) : null;
       const [number,topic] = lab.title.split(' · ',2);
-      return <li key={lab.id}><Link to={schoolLabRoute(entry.course.id,lab.id)}
+      return <li key={lab.id}><TaskLink to={schoolLabRoute(entry.course.id,lab.id)}
         aria-current={current?'step':undefined} data-complete={completed}>
         <div className="trail-top"><span className="trail-state"><i className="trail-dot" aria-hidden="true"/>{current?'当前实验':completed?'已通关':number}</span>
           <strong>{percent === null ? '—' : percent+'%'}</strong></div>
         <span className="trail-name">{topic && (current || completed) ? number+' · ' : ''}{topic ?? lab.title}</span>
         {percent !== null && <progress max={100} value={percent} aria-label={lab.title+'进度'}/>}
         <span className="trail-count">{lab.questions ? '必做 '+lab.executed+'/'+lab.questions : lab.totalQuestions+' 项任务'}</span>
-      </Link></li>;
+      </TaskLink></li>;
     })}</ol>
   </section>;
 }

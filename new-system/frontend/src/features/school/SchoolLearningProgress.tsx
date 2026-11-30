@@ -1,3 +1,4 @@
+import {TaskLink} from '../../components/layout/NewTabLink';
 import {ArrowRight,Check,RotateCcw} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {useScopedRead,visibleRefreshInterval} from '../../hooks/useScopedRead';
@@ -43,12 +44,12 @@ export function SchoolProgressList({courses}: {courses: SchoolCourseProgress[]})
       {required > 0 && <StudyProgress value={passed} total={required} label={course.title+'必做进度'}/>}
       <ul className="study-list">
         {labs.map(lab => <li key={lab.id}>
-          <Link to={schoolLabRoute(course.id,lab.id)}>
+          <TaskLink to={schoolLabRoute(course.id,lab.id)}>
             <strong>{lab.title}</strong>
             <span>{!!lab.review?.length && <>待复习 {lab.review.length} 题 · </>}{labIsComplete(lab) ? <><Check size={15} aria-hidden="true"/>已通关 · </> : null}
               {lab.questions ? lab.executed+'/'+lab.questions+' 必做' : lab.totalQuestions+' 项任务'}</span>
             <ArrowRight size={15} aria-hidden="true"/>
-          </Link>
+          </TaskLink>
         </li>)}
       </ul>
     </article>;
@@ -89,7 +90,7 @@ export function SchoolReviewRadar({courses,detail=false}: {courses:SchoolCourseP
       <header className="section-heading"><h3>实验错题</h3><span>{review.length} 道待复习</span></header>
       {review.length ? <>
         <ul className="study-list">{(detail ? review : review.slice(0,3)).map(question=><li key={question.href}>
-          <Link to={question.href}><strong>{question.title}</strong><span>{question.lab}</span><ArrowRight size={15} aria-hidden="true"/></Link>
+          <TaskLink to={question.href}><strong>{question.title}</strong><span>{question.lab}</span><ArrowRight size={15} aria-hidden="true"/></TaskLink>
         </li>)}</ul>
         {!detail && review.length > 3 && <Link className="inline-action" to="/reviews">查看全部实验错题<ArrowRight size={15} aria-hidden="true"/></Link>}
       </> : <p>实验判分后，尚未通过的题目会出现在这里。</p>}

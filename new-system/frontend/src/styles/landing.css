@@ -48,7 +48,7 @@
 .landing .landing-button {
   min-height:44px; height:auto; padding:0 14px; border-radius:var(--radius-control);
   font:650 .875rem/1.25 var(--font-sans); text-align:center; border:1px solid var(--border); box-shadow:none;
-  transition:background-color 140ms ease-out, scale 120ms ease-out;
+  transition:scale 120ms ease-out;
 }
 .landing .landing-button:active { scale:.96; }
 .landing .landing-primary { background:var(--primary); color:var(--on-primary); border-color:transparent; }

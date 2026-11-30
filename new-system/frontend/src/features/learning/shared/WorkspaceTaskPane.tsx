@@ -18,7 +18,7 @@ export function WorkspaceTaskPane({className = '', children, foldable=true}: {cl
   setFolded(value=>!value);
  }
 
- return <section ref={pane} className={`workspace-task-pane ${className}`} data-folded={folded} aria-label="任务与教学">
+ return <section ref={pane} className={`workspace-task-pane ${className}`} data-folded={folded} data-tour="explore-task" aria-label="任务与教学">
   {foldable&&<button type="button" className="btn button secondary workspace-task-fold" aria-expanded={!folded}
    aria-controls={id} onClick={toggle}>{folded ? '展开任务与教学' : '收起任务与教学'}</button>}
   <div className="workspace-task-content" id={id}>{children}</div>
