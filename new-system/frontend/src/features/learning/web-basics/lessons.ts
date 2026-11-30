@@ -55,4 +55,3 @@ export const lessons = [
   hints:['预览里可以切换正常响应和 404，两种都要试。','fetch 先给响应，response.json() 再给数据。两个步骤都要 await。','先判断 response.ok，失败时 showError 并 return，成功时 renderTasks。'],
  },
 ] as const;
-

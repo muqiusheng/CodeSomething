@@ -181,4 +181,3 @@ export async function contentDepth({browser,app,workshop,open,click,visibleText,
  assert.deepEqual(errors,[]);
  await page.close();
 }
-

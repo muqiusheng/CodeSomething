@@ -205,7 +205,7 @@ try {
   await pathTab.close();
   assert.equal(new URL(page.url()).pathname,'/learn');
   result.interactions.push('首页透视镜添加任务、课外新标签、三步路线导览、工作台导览、目录和一级导航同页');
-  
+
   const workId=await page.evaluate(async()=>{
     const works=await fetch('/api/v1/portfolio').then(response=>response.json());
     return Array.isArray(works)?works[0]?.id:null;

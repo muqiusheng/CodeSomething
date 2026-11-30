@@ -267,4 +267,3 @@ export function previewDocument(options:{html:string;css:string;code:string;stag
   '<style nonce="'+nonce+'">:root{color-scheme:'+(options.dark?'dark':'light')+';font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;padding:14px;overflow-wrap:anywhere}input,button{font:inherit;max-width:100%;margin:2px}input[type=checkbox]{width:auto}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #4e8ddc;outline-offset:2px}li label{color:inherit;text-decoration:inherit}#preview-error{color:light-dark(#a51b26,#ffa6aa)}</style>'+
   '</head><body><div id="preview"></div><script nonce="'+nonce+'">('+renderPreview.toString()+')('+config+','+validateStageOneChecklist.toString()+');</script></body></html>';
 }
-

@@ -28,4 +28,3 @@ iframe 的 sandbox 值为 `allow-scripts`，父页面无法读取它的 DOM。�
 - 复跑时先执行 `frontend-build`，然后用 `new-system/tooling/backend.ps1 -Action package -SkipTests -BuildDirectory new-system/runtime/content-depth-stage-1-build` 准备隔离后端。启动 Docker 后，从项目根目录运行 `node new-system/frontend/tests/browser/check-task-website.mjs --content-depth-stage-1`。结果见 [results.json](results.json)，本目录留存 44 张截图。
 - 本轮关闭了独立 Chromium 会话、学习平台和 Spring Boot 工程，删除了临时 MySQL 容器及卷、临时工程及 SQLite 数据。单次完整验收使用约 24.7 MB 临时工程与数据。43.3 MB 验收构建和中途取消的 JUnit 临时目录移入回收站。
 - 已发布课包、SQLite 迁移及 `InteractiveLearningStore.java` 共 377 个跟踪文件。按路径核对每个文件的 SHA-256，开工和收尾汇总均为 `E5FE9B6E6EC217AD18B1BF20B335BBD9B61541A72809264ED8A4D7771344372B`。
-
