@@ -101,7 +101,7 @@ sh ./maintenance.sh cleanup
 
 在 codesomething 原有四份 Compose 文件之后追加 `-f docker-compose.mail-egress.yml`。先创建专用出站网络，设置 CS_MAIL_EGRESS_NETWORK。在宿主机转发防火墙按该网络的源网段限制出站，只允许所选邮件服务地址及端口，放行必要的 DNS 和已建立连接，拒绝其余目的地址。Compose 仅将 backend 加入已配置的外部网络。原 api 网络保持 internal，Java 判题容器继续使用 --network=none。
 
-生产优先使用 **Resend HTTPS 443**，可避开 SMTP 端口限制。Instabox 的 Resend 部署将 `instabox/docker-compose.resend.yml` 和 `instabox/resend-relay.cfg` 放到运行中的 Compose 目录，并在原有 Compose 文件之后追加 `-f docker-compose.resend.yml`。后端通过内部 API 网络连接中转容器，容器仅接受后端地址的连接并转发到 `api.resend.com:443`。后端继续校验 Resend 证书和主机名。Resend 中转容器无需邮件密钥。启动前确认内部网络的 `172.30.37.4` 未占用，并使用专用测试收件地址验证发信。 [HAProxy DNS 配置](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/proxying-essentials/dns-resolution/) · [Resend 测试收件地址](https://resend.com/changelog/sending-test-emails)
+生产优先使用 **Resend HTTPS 443**，可避开 SMTP 端口限制。Instabox 的 Resend 部署将 `instabox/docker-compose.resend.yml`、`instabox/resend-relay.cfg` 和两份 `maqibu-resend-relay` systemd 单元放到运行中的 Compose 目录，同时将单元安装到 `/etc/systemd/system/`。创建仅 `csdeploy` 可访问的 `/data/codesomething/service/.resend-relay`，启用 `maqibu-resend-relay.socket`，并在原有 Compose 文件之后追加 `-f docker-compose.resend.yml`。启动前确认内部网络的 `172.30.37.4` 未占用。中转容器只接受后端地址的连接，经主机的专用 Unix socket 转发到 `api.resend.com:443`。后端继续校验 Resend 证书和主机名，密钥只由后端读取。使用专用测试收件地址验证发信。 [Resend 测试收件地址](https://resend.com/changelog/sending-test-emails)
 
 阿里云 DirectMail 使用 **SMTP 465 隐式 TLS**，其他支持 587 的 SMTP 服务使用强制 STARTTLS。保留服务器证书与主机名校验。将同批配置模板和网络规则纳入上海恢复包，凭据经现有密钥渠道恢复。备用站保持账号写入拦截，人工接管后启用邮件。
 

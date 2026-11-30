@@ -1,0 +1,14 @@
+[Unit]
+Description=Forward the private Maqibu socket to Resend TLS
+After=network-online.target
+Wants=network-online.target
+Requires=maqibu-resend-relay.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=60s api.resend.com:443
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

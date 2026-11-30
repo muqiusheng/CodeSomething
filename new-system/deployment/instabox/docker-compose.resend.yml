@@ -13,7 +13,8 @@ services:
   resend-relay:
     image: haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb
     restart: unless-stopped
-    user: "65534:65534"
+    # In the rootless production daemon, UID 0 maps to host user csdeploy.
+    user: "0:0"
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -28,10 +29,12 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: /data/codesomething/service/.resend-relay
+        target: /run/maqibu-resend
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       api:
         ipv4_address: 172.30.37.4
-      resend-egress: {}
-
-networks:
-  resend-egress: {}

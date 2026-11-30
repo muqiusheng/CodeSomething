@@ -1,0 +1,12 @@
+[Unit]
+Description=Maqibu private Resend socket
+
+[Socket]
+ListenStream=/data/codesomething/service/.resend-relay/resend.sock
+SocketUser=csdeploy
+SocketGroup=csdeploy
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
