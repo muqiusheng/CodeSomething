@@ -20,11 +20,16 @@ function routeApp(req: import('node:http').IncomingMessage, _res: import('node:h
   next();
 }
 
+const apiProxy = {'/api': {target: process.env.CS_BACKEND_URL || 'http://127.0.0.1:5188'}};
+
 export default defineConfig({
   plugins: [appEntry, tailwindcss()],
   build: {rollupOptions: {input: {landing: 'index.html', app: 'app.html'}}},
   server: {
     host: '127.0.0.1', port: 5178, strictPort: true,
-    proxy: {'/api': {target: process.env.CS_BACKEND_URL || 'http://127.0.0.1:5188'}},
+    proxy: apiProxy,
+  },
+  preview: {
+    proxy: apiProxy,
   },
 });
