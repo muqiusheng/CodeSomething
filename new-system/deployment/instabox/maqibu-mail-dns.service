@@ -1,0 +1,15 @@
+[Unit]
+Description=Resolve Maqibu email domains through the host resolver
+Requires=maqibu-mail-dns.socket
+After=network-online.target
+
+[Service]
+ExecStart=/opt/maqibu-mail-dns-relay
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryMax=64M
+TasksMax=24

@@ -338,6 +338,7 @@ export function AccountPage({mode}: {mode: Mode}) {
           <form className="access-fields" onSubmit={submit} aria-busy={busy}>
             {(registration || forgot) && (
               <EmailCodeFields
+                key={mode}
                 purpose={registration ? 'register' : 'forgot-password'}
                 disabled={busy || paused}
                 onFailure={registration ? refreshQuota : undefined}

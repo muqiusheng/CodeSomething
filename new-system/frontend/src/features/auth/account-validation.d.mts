@@ -16,5 +16,7 @@ export interface PasswordInspection {
 }
 
 export function validateUsername(raw: string): UsernameValidation;
+export function inspectCodeEmail(raw: string, checkDomain?: boolean): {email: string; error: string; suggestion: string};
+export function suggestCodeEmail(email: string): string;
 export function inspectPassword(password: string, confirm?: string): PasswordInspection;
 export function avatarInitial(username?: string | null): string;

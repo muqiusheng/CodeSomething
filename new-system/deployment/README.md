@@ -147,3 +147,6 @@ printf 'QUIT\r\n' | timeout 15 openssl s_client -connect smtpdm.aliyun.com:465 -
 
 3. 在上线窗口用管理员打开 `/admin/runners` →「邮件服务」，核对模式、发件地址、服务地址。对专用 QQ、163、Gmail、Outlook、校内邮箱各发送一次测试邮件。每名管理员 10 分钟可请求 5 次，全站 10 分钟可请求 20 次。逐一记录收件时间、落在收件箱或垃圾邮件、From/Date、SPF/DKIM/DMARC 结果。上游接受时后台显示成功，实际到达以目标邮箱为准。未收到时查看供应商的投递、退信或延迟记录，并查看后台 24 小时失败数及脱敏告警。
 4. 使用专用测试学员完成真实邮箱注册、旧账号邮箱补验证和忘记密码，确认验证码 10 分钟有效、成功申请后 60 秒内限发。找回请求始终使用统一提示。健康页的失败计数包含三种验证码邮件和管理测试邮件，按当前后端进程统计，重启清零。
+### Instabox 邮箱域名查询
+
+`docker-compose.mail-dns.yml` 在 API 内网为后端提供私有收信域名查询，由宿主系统 DNS 处理。先用 `CGO_ENABLED=0 go build -trimpath -o maqibu-mail-dns-relay mail-dns-relay.go` 构建程序，安装至 `/opt/maqibu-mail-dns-relay`。以 `csdeploy` 所有权和 0700 权限创建 `/data/codesomething/service/.mail-dns`，安装并启用 `maqibu-mail-dns.socket`，再把配套 Compose 和 HAProxy 配置加入主站。中转只接受后端地址的连接，宿主端只收到邮箱域名。可通过 Unix socket 直接检查 `/check?domain=qq.com.` 返回 204、`/check?domain=example.com.` 返回 404 后再启动新后端。恢复包的 `mail-dns/` 保存程序和 systemd 单元。

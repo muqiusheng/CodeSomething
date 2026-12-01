@@ -20,6 +20,12 @@ test -r "$deployment/deployment/site.env"
 d inspect --format '{{.Name}} {{.Config.Image}} {{.Image}}' "$backend" "$edge" > "$work/runtime-images.txt"
 
 contents=(backend.jar frontend runtime-images.txt course-packs)
+if [[ -e "$deployment/deployment/docker-compose.mail-dns.yml" ]]; then
+    mkdir -m 0700 "$work/mail-dns"
+    cp -p /opt/maqibu-mail-dns-relay "$work/mail-dns/"
+    cp -p /etc/systemd/system/maqibu-mail-dns.{service,socket} "$work/mail-dns/"
+    contents+=(mail-dns)
+fi
 if [[ -e "$deployment/deployment/docker-compose.mysql-executor.yml" ]]; then
     mkdir -m 0700 "$work/mysql-executor"
     cp -p /data/codesomething/service/.remote-mysql/{client.json,command} "$work/mysql-executor/"

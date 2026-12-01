@@ -1,0 +1,20 @@
+services:
+  backend:
+    environment:
+      CS_MAIL_DNS_RELAY_URL: http://172.30.37.5:8080/check
+
+  mail-dns-relay:
+    image: haproxy:3.2-alpine@sha256:7816a9801a6846b912bc37e48529808e2fa87c3c47992441940f68e393ebcfeb
+    restart: unless-stopped
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    pids_limit: 32
+    volumes:
+      - ./mail-dns-relay.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - /data/codesomething/service/.mail-dns:/run/maqibu-mail-dns:ro
+    networks:
+      api:
+        ipv4_address: 172.30.37.5

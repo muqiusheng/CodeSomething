@@ -478,7 +478,7 @@ class PublicAccessTest {
 
     ConfigurableApplicationContext start(String... extra) {
         var args=new java.util.ArrayList<>(java.util.List.of("--server.port=0", "--cs.data-directory=" + data, "--cs.runner.enabled=false",
-                "--cs.public=true", "--cs.runner.mode=docker_only", "--cs.mail.mode=capture",
+                "--cs.public=true", "--cs.runner.mode=docker_only", "--cs.mail.mode=capture", "--cs.mail.check-domain=false",
                 "--cs.course-directory=" + Path.of("../course-packs").toAbsolutePath(),
                 "--cs.auth.initial-password=Initial-Admin-Password-92",
                 "--cs.auth.jwt-secret=" + signingKey));

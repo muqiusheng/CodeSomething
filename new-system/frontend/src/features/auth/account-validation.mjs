@@ -1,8 +1,51 @@
+import {suggestEmailDomain} from './email-domains.mjs';
+
 const MIN_PASSWORD_LENGTH = 9;
 const MAX_PASSWORD_LENGTH = 24;
 const MAX_PASSWORD_BYTES = 72;
 const DISALLOWED_USERNAME_CHAR = /[@\p{White_Space}\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}]/u;
 const textEncoder = new TextEncoder();
+
+// Match the address format accepted by the email-code API.
+const EMAIL_ATOM = "[a-z0-9!#$%&'*+/=?^_`{}|~-]+";
+const EMAIL_LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
+const CODE_EMAIL = new RegExp(`^${EMAIL_ATOM}(?:\\.${EMAIL_ATOM})*@${EMAIL_LABEL}(?:\\.${EMAIL_LABEL})+$`, 'i');
+const EMAIL_DOMAIN_TYPOS = new Map([
+  ['gmial.com', 'gmail.com'], ['gamil.com', 'gmail.com'], ['gmail.con', 'gmail.com'], ['gmail.co', 'gmail.com'],
+  ['gmail.cm', 'gmail.com'], ['gmil.com', 'gmail.com'], ['gmil.cm', 'gmail.com'],
+  ['qq.con', 'qq.com'], ['qq.co', 'qq.com'], ['qq.cmo', 'qq.com'],
+  ['163.con', '163.com'], ['163.co', '163.com'], ['126.con', '126.com'],
+  ['outlok.com', 'outlook.com'], ['outllook.com', 'outlook.com'], ['outlook.con', 'outlook.com'],
+  ['hotmial.com', 'hotmail.com'], ['hotmail.con', 'hotmail.com'],
+]);
+
+export function inspectCodeEmail(raw, checkDomain = true) {
+  const email = raw.trim();
+  if (!email) return {email, error: '请输入邮箱地址。', suggestion: ''};
+
+  const at = email.indexOf('@');
+  if (email.length > 254 || at > 64 || !CODE_EMAIL.test(email)) {
+    return {email, error: '请输入完整的邮箱地址，例如 name@example.com。', suggestion: ''};
+  }
+
+  const domain = checkDomain ? EMAIL_DOMAIN_TYPOS.get(email.slice(at + 1).toLowerCase()) : undefined;
+  if (domain) {
+    return {
+      email,
+      error: '邮箱域名可能拼错了，请修改后再发送。',
+      suggestion: `${email.slice(0, at + 1)}${domain}`,
+    };
+  }
+  return {email, error: '', suggestion: ''};
+}
+
+export function suggestCodeEmail(email) {
+  const at = email.lastIndexOf('@');
+  if (at < 0) return '';
+  const domain = email.slice(at + 1).toLowerCase();
+  const correction = EMAIL_DOMAIN_TYPOS.get(domain) ?? suggestEmailDomain(domain);
+  return correction ? `${email.slice(0, at + 1)}${correction}` : '';
+}
 
 export function validateUsername(raw) {
   const trimmed = String(raw ?? '').trim();

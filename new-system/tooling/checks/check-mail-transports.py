@@ -132,6 +132,7 @@ def backend(java, jar, root, trust, settings):
     origin = f"http://127.0.0.1:{port}"
     env = {name: value for name, value in os.environ.items() if not name.startswith(("CS_", "SPRING_", "SERVER_"))}
     env.update(settings, CS_PUBLIC="true", CS_RUNNER_MODE="docker_only", CS_RUNNER_ENABLED="false",
+               CS_MAIL_CHECK_DOMAIN="false",
                CS_DATA_DIRECTORY=str(root / "db"), CS_FRONTEND_ORIGIN=origin, CS_BACKEND_PORT=str(port),
                CS_JWT_SECRET=base64.b64encode(secrets.token_bytes(32)).decode(), CS_INITIAL_ADMIN_PASSWORD=ADMIN_PASSWORD)
 

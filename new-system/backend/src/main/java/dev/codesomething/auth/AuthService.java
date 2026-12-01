@@ -46,6 +46,7 @@ public class AuthService {
     private final String dummyHash;
     private final EmailCodes codes;
     private final VerificationMail mail;
+    private final EmailDomainCheck emailDomains;
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AuthService.class);
     private final ArrayDeque<Instant> mailFailures = new ArrayDeque<>();
     private final SlidingWindow mailTestSends = new SlidingWindow(5, Duration.ofMinutes(10));
@@ -67,10 +68,12 @@ public class AuthService {
                        @Value("${cs.runner.mode}") String runnerMode,
                        @Value("${cs.auth.initial-password}") String initialPassword,
                        @Value("${cs.auth.jwt-secret}") String secret,
-                       VerificationMail mail, @Value("${cs.trial.quota-default}") int defaultQuota, MediaService media) {
+                       VerificationMail mail, EmailDomainCheck emailDomains,
+                       @Value("${cs.trial.quota-default}") int defaultQuota, MediaService media) {
         jdbc = new JdbcTemplate(storage.primary());
         transactions = new TransactionTemplate(new JdbcTransactionManager(storage.primary()));
         this.mail = mail;
+        this.emailDomains = emailDomains;
         this.media = media;
         if (!publicMode) {
             if (jdbc.queryForObject("SELECT count(*) FROM users", Integer.class) != 0)
@@ -205,6 +208,7 @@ public class AuthService {
 
     void sendRegistration(String raw) {
         String email = EmailCodes.address(raw);
+        emailDomains.requireRoute(email);
         deliver(transactions.execute(tx -> {
             available(email);
             return codes.issue(codes.reserveSend(email, EmailCodes.REGISTER), null);
@@ -259,6 +263,7 @@ public class AuthService {
 
     void sendReset(String raw) {
         String email = EmailCodes.address(raw);
+        emailDomains.requireRoute(email);
         var delivery = transactions.execute(tx -> {
             var reservation = codes.reserveSend(email, EmailCodes.RESET);
             User user = resetTarget(email);
@@ -304,6 +309,7 @@ public class AuthService {
 
     void sendVerification(String id, String raw) {
         String email = EmailCodes.address(raw);
+        emailDomains.requireRoute(email);
         deliver(transactions.execute(tx -> {
             var user = verificationTarget(id,email);
             var reservation = codes.reserveSend(email, EmailCodes.VERIFY);

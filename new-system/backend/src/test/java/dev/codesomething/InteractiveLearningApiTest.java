@@ -108,6 +108,7 @@ class InteractiveLearningApiTest {
         var app = new SpringApplicationBuilder(CodeSomethingApplication.class).run("--server.port=0",
             "--cs.data-directory="+directory,"--cs.course-directory="+Path.of("../course-packs").toAbsolutePath(),
             "--cs.public="+publicMode,"--cs.runner.mode="+(publicMode ? "docker_only" : "local_first"),"--cs.runner.enabled=false","--cs.mail.mode=capture",
+            "--cs.mail.check-domain=false",
             "--cs.auth.initial-password="+PASSWORD,"--cs.auth.jwt-secret="+Base64.getEncoder().encodeToString(secret));
         base=URI.create("http://127.0.0.1:"+app.getEnvironment().getProperty("local.server.port"));
         return app;

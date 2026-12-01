@@ -40,9 +40,18 @@ function session(next: Session) {
   update({...state, user});
 }
 
+export class AuthRequestError extends Error {
+  readonly code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
 async function json<T>(response: Response): Promise<T> {
   const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.message || '服务暂时无法完成请求。');
+  if (!response.ok) throw new AuthRequestError(result?.message || '服务暂时无法完成请求。', result?.code);
   return result as T;
 }
 
