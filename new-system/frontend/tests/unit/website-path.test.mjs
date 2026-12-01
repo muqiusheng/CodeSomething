@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { demoTasks, runDemo } from '../../src/features/projects/website-demo.ts';
-import { websiteCapabilities, websiteResume } from '../../src/features/projects/website-progress.ts';
+import {
+  matchEntryIdForHref,
+  resolvePathStart,
+  websiteCapabilities,
+  websiteResume,
+} from '../../src/features/projects/website-progress.ts';
 
 const progress = (...stages) => ({
   completions: stages.map(stageId => ({ stageId, completedAt: '2026-11-28T05:00:00Z' })),
@@ -72,4 +77,54 @@ test('Project A requires platform proof and all local checks to light the capabi
   assert.equal(state(courses,4).state,'已点亮');
   assert.equal(state({},4).state,'进行中');
   assert.match(state({},4).detail,/正在读取接口记录/);
+});
+
+
+test('resolvePathStart prevents zero-progress learners from skipping ahead and keeps visited shortcut', () => {
+  const defaults = {
+    http: '/learn/http-json/1.1/workspace?tab=任务&step=console',
+    sql: '/learn/sql/1.0/db-connect',
+    collaboration: '/learn/collaboration/1.0/b-login',
+    tlias: '/learn/tlias/start',
+  };
+  const zeroWithPeek = resolvePathStart({
+    position: { courseId: 'task-manager', href: '/learn/task-manager/1.0/a-read' },
+    webDone: 0,
+    courses: empty,
+    works: [],
+    selectedChecks: 0,
+    defaultEntryHrefs: defaults,
+  });
+  assert.equal(zeroWithPeek.hasAnyProgress, false);
+  assert.equal(zeroWithPeek.href, '/learn/web-basics');
+  assert.equal(zeroWithPeek.entryId, 'web-basics');
+  assert.equal(zeroWithPeek.lastVisitedHref, '/learn/task-manager/1.0/a-read');
+  assert.equal(zeroWithPeek.lastVisitedEntryId, 'read');
+
+  const activeProgress = resolvePathStart({
+    position: { courseId: 'task-manager', href: '/learn/task-manager/1.0/a-create' },
+    webDone: 4,
+    courses: { ...empty, 'task-manager': progress('a-read') },
+    works: [],
+    selectedChecks: 0,
+    defaultEntryHrefs: defaults,
+  });
+  assert.equal(activeProgress.hasAnyProgress, true);
+  assert.equal(activeProgress.href, '/learn/task-manager/1.0/a-create');
+  assert.equal(activeProgress.entryId, 'create');
+});
+
+test('matchEntryIdForHref maps stage routes accurately to the 10 path cards', () => {
+  assert.equal(matchEntryIdForHref('/learn/web-basics'), 'web-basics');
+  assert.equal(matchEntryIdForHref('/learn/http-json/1.1/request'), 'http-json-basics');
+  assert.equal(matchEntryIdForHref('/learn/sql/1.0/db-connect'), 'sql-foundations');
+  assert.equal(matchEntryIdForHref('/learn/boot-foundations/1.0/boot-jdbc'), 'read');
+  assert.equal(matchEntryIdForHref('/learn/task-manager/1.0/a-read'), 'read');
+  assert.equal(matchEntryIdForHref('/learn/task-manager/1.0/a-create'), 'create');
+  assert.equal(matchEntryIdForHref('/learn/task-manager/1.0/a-pagination'), 'interact');
+  assert.equal(matchEntryIdForHref('/projects/task-manager?tab=website'), 'bridge');
+  assert.equal(matchEntryIdForHref('/learn/task-manager/1.0/a-transfer'), 'bridge');
+  assert.equal(matchEntryIdForHref('/projects/collaboration'), 'collaboration');
+  assert.equal(matchEntryIdForHref('/learn/tlias/start'), 'tlias');
+  assert.equal(matchEntryIdForHref('/portfolio'), 'portfolio');
 });

@@ -130,3 +130,114 @@ export function websiteCapabilities(
     return { title, detail, state };
   });
 }
+
+function hasStage(progress: LearningProgress | null | undefined, stageId: string): boolean {
+  return Boolean(progress?.completions.some(item => item.stageId === stageId));
+}
+
+function isCourseDone(progress: LearningProgress | null | undefined): boolean {
+  if (!progress) return false;
+  if (progress.projectCompleted) return true;
+  return progress.totalCodeStages > 0 && progress.completedCount >= progress.totalCodeStages;
+}
+
+export function matchEntryIdForHref(href: string, courses: ProgressByCourse = {}): string | undefined {
+  if (!href) return undefined;
+  if (href.startsWith('/learn/web-basics')) return 'web-basics';
+  if (href.includes('http-json') || href.includes('backend-foundations')) return 'http-json-basics';
+  if (href.includes('/learn/sql') || href.includes('sql-foundations')) return 'sql-foundations';
+  if (href.includes('boot-foundations')) return 'read';
+  if (href.includes('tab=website') || href.includes('a-transfer')) return 'bridge';
+  if (href.includes('a-create') || href.includes('feature=create')) return 'create';
+  if (href.includes('a-update-delete') || href.includes('a-validation') || href.includes('a-pagination')) return 'interact';
+  if (href.includes('a-read') || href.includes('feature=read')) return 'read';
+  if (href.includes('task-manager')) {
+    const tasks = courses['task-manager'];
+    if (!hasStage(tasks, 'a-read')) return 'read';
+    if (!hasStage(tasks, 'a-create')) return 'create';
+    if (!['a-update-delete', 'a-validation', 'a-pagination'].every(stage => hasStage(tasks, stage))) return 'interact';
+    return 'bridge';
+  }
+  if (href.includes('collaboration')) return 'collaboration';
+  if (href.includes('tlias')) return 'tlias';
+  if (href.includes('portfolio')) return 'portfolio';
+  return undefined;
+}
+
+export type PathStartOptions = {
+  position: ResumeLink | undefined;
+  webDone: number;
+  courses: ProgressByCourse;
+  works: WebsiteWork[] | null | undefined;
+  selectedChecks: number;
+  defaultEntryHrefs: {
+    http: string;
+    sql: string;
+    collaboration: string;
+    tlias: string;
+  };
+};
+
+export type PathStartResolution = {
+  href: string;
+  entryId: string;
+  hasAnyProgress: boolean;
+  lastVisitedHref?: string;
+  lastVisitedEntryId?: string;
+};
+
+export function resolvePathStart({
+  position,
+  webDone,
+  courses,
+  works,
+  selectedChecks,
+  defaultEntryHrefs,
+}: PathStartOptions): PathStartResolution {
+  const hasAnyProgress =
+    webDone > 0 ||
+    selectedChecks > 0 ||
+    Boolean(works?.length) ||
+    Object.values(courses).some(course => Boolean(course?.completedCount || course?.passedPractices?.length));
+
+  if (!hasAnyProgress) {
+    const visitedEntryId = position?.href ? matchEntryIdForHref(position.href, courses) : undefined;
+    return {
+      href: '/learn/web-basics',
+      entryId: 'web-basics',
+      hasAnyProgress: false,
+      ...(position?.href && visitedEntryId && visitedEntryId !== 'web-basics'
+        ? { lastVisitedHref: position.href, lastVisitedEntryId: visitedEntryId }
+        : {}),
+    };
+  }
+
+  if (position?.href) {
+    const matched = matchEntryIdForHref(position.href, courses);
+    if (matched) {
+      return { href: position.href, entryId: matched, hasAnyProgress: true };
+    }
+  }
+
+  if (webDone < 4) return { href: '/learn/web-basics', entryId: 'web-basics', hasAnyProgress: true };
+  if (!isCourseDone(courses['http-json-basics'])) {
+    return { href: defaultEntryHrefs.http, entryId: 'http-json-basics', hasAnyProgress: true };
+  }
+  if (!isCourseDone(courses['sql-foundations'])) {
+    return { href: defaultEntryHrefs.sql, entryId: 'sql-foundations', hasAnyProgress: true };
+  }
+  const tasks = courses['task-manager'];
+  if (!hasStage(tasks, 'a-read')) {
+    return { href: '/learn/task-manager/1.0/a-read', entryId: 'read', hasAnyProgress: true };
+  }
+  if (!hasStage(tasks, 'a-create')) {
+    return { href: '/learn/task-manager/1.0/a-create', entryId: 'create', hasAnyProgress: true };
+  }
+  if (!['a-update-delete', 'a-validation', 'a-pagination'].every(stage => hasStage(tasks, stage))) {
+    return { href: '/learn/task-manager/1.0/a-update-delete', entryId: 'interact', hasAnyProgress: true };
+  }
+  if (selectedChecks < 4) {
+    return { href: '/projects/task-manager?tab=website', entryId: 'bridge', hasAnyProgress: true };
+  }
+  return { href: '/portfolio', entryId: 'portfolio', hasAnyProgress: true };
+}
