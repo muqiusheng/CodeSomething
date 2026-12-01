@@ -37,7 +37,12 @@ try {
   for (const prop of ['type','title','description','url','locale']) assert.ok(raw.includes('property="og:' + prop + '"'));
   const data = JSON.parse(raw.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(data['@graph'].map(entry => entry['@type']), ['WebSite','SoftwareApplication','FAQPage']);
-  assert.equal(data['@graph'][2].mainEntity.length, 4);
+  assert.equal(data['@graph'][2].mainEntity.length, 3);
+  const description = raw.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.equal(raw.match(/<meta property="og:description" content="([^"]+)">/)[1], description);
+  assert.equal(data['@graph'][1].description, description);
+  assert.ok(raw.includes(`<p class="landing-lead">${description}</p>`));
+  assert.match(raw, /<span data-nosnippet>使用邮箱验证码注册/);
   for (const script of raw.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (!script[1].includes('application/ld+json')) assert.equal(script[2].trim(), '', 'Executable scripts must be external');
   }

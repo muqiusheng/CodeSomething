@@ -62,6 +62,26 @@ class ImageUploadsTest {
         assertEquals("INVALID_REQUEST", assertThrows(ApiException.class, () -> ImageUploads.prepare(file(gif), true)).code);
     }
 
+    @Test void rejectsTruncatedAnnouncementJpegWithOrWithoutAnEndMarker() throws Exception {
+        byte[] jpeg = image("jpeg", 128, 128);
+        byte[] withoutEnd = Arrays.copyOf(jpeg, jpeg.length - 2);
+        assertEquals("INVALID_REQUEST", assertThrows(ApiException.class,
+            () -> ImageUploads.prepare(file(withoutEnd), false)).code);
+
+        byte[] missingPixels = Arrays.copyOf(jpeg, jpeg.length - 96);
+        missingPixels[missingPixels.length - 2] = (byte) 0xff;
+        missingPixels[missingPixels.length - 1] = (byte) 0xd9;
+        assertEquals("INVALID_REQUEST", assertThrows(ApiException.class,
+            () -> ImageUploads.prepare(file(missingPixels), false)).code);
+    }
+
+    @Test void avatarJpegStillRequiresTheEndMarkerAtTheEndOfTheFile() throws Exception {
+        byte[] jpeg = image("jpeg", 16, 16);
+        byte[] withTrailer = Arrays.copyOf(jpeg, jpeg.length + 1);
+        assertEquals("INVALID_REQUEST", assertThrows(ApiException.class,
+            () -> ImageUploads.prepare(file(withTrailer), true)).code);
+    }
+
     private static byte[] image(String format, int width, int height) throws Exception {
         var output = new ByteArrayOutputStream();
         assertTrue(ImageIO.write(new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), format, output));

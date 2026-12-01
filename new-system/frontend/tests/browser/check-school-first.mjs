@@ -113,7 +113,7 @@ try {
   await text('从零做网站');
   await open('/');
   await text('做好考前复习');
-  assert.equal(await evaluate('document.querySelector("meta[property^=og][property$=title]").content'), '码起步 · 课内实验与考前复习');
+  assert.equal(await evaluate('document.querySelector("meta[property^=og][property$=title]").content'), '码起步 · 在线 SQL 实验与数据库考前复习');
   assert.equal(await evaluate('!!document.querySelector(".landing-hero .landing-lab-preview") && !document.querySelector(".landing-hero #sandbox-title")'),true);
   assert.equal(await evaluate('document.querySelector(".landing-project-details").open'),false);
   await click('.landing-project-details summary');

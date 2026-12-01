@@ -50,7 +50,7 @@ final class ImageUploads {
             if (avatar && format == Format.WEBP && bytes.length > MB) {
                 throw tooLarge("WebP头像最大为1 MB，请压缩后重试或改用PNG、JPG。");
             }
-            int frames = validateContainer(bytes, format);
+            int frames = validateContainer(bytes, format, avatar);
             BufferedImage image = decode(bytes, format, frames);
             byte[] data = switch (format) {
                 case PNG, JPEG -> resizeAndEncode(image, format, avatar);
@@ -74,13 +74,11 @@ final class ImageUploads {
         throw ApiException.invalid("file", avatar ? "头像仅支持PNG、JPG和WebP图片。" : "公告配图仅支持PNG、JPG、WebP和GIF图片。");
     }
 
-    private static int validateContainer(byte[] bytes, Format format) {
+    private static int validateContainer(byte[] bytes, Format format, boolean avatar) {
         switch (format) {
             case PNG -> validatePng(bytes);
             case JPEG -> {
-                if (unsigned(bytes, bytes.length - 2) != 0xff || unsigned(bytes, bytes.length - 1) != 0xd9) {
-                    throw invalidImage();
-                }
+                if (!hasJpegEndMarker(bytes, !avatar)) throw invalidImage();
             }
             case GIF -> {
                 if (bytes.length < 14 || unsigned(bytes, bytes.length - 1) != 0x3b) throw invalidImage();
@@ -89,6 +87,15 @@ final class ImageUploads {
             case WEBP -> { return validateWebp(bytes); }
         }
         return 1;
+    }
+
+    private static boolean hasJpegEndMarker(byte[] bytes, boolean allowTrailer) {
+        // The decoder still rejects damaged scans. Re-encoding drops any bytes after the image.
+        int earliest = allowTrailer ? 2 : bytes.length - 2;
+        for (int i = bytes.length - 2; i >= earliest; i--) {
+            if (unsigned(bytes, i) == 0xff && unsigned(bytes, i + 1) == 0xd9) return true;
+        }
+        return false;
     }
 
     private static void validatePng(byte[] bytes) {

@@ -100,6 +100,30 @@ test('the gateway opens at each Beijing boundary and stays open across local mid
     assert.equal(proxy.mock.callCount(), 8);
 });
 
+test('only the public homepage and successful favicon responses drop upstream robots restrictions', async t => {
+    t.mock.method(Date, 'now', () => Date.parse('2026-11-25T07:00Z'));
+    const noindex = 'noindex, nofollow, noarchive';
+    for (const [method, path, status, expected] of [
+        ['GET', '/', 200, null],
+        ['HEAD', '/favicon.ico', 200, null],
+        ['GET', '/favicon.svg?cache=1', 200, null],
+        ['GET', '/favicon.svg', 304, null],
+        ['GET', '/favicon.ico', 404, noindex],
+        ['GET', '/favicon.svg/other', 200, noindex],
+        ['GET', '/learn', 200, noindex],
+        ['GET', '/BingSiteAuth.xml', 200, noindex],
+    ]) {
+        const fetch = t.mock.method(globalThis, 'fetch', () => new Response(null, {
+            status,
+            headers: {'X-Robots-Tag': noindex},
+        }));
+        const response = await worker.fetch(new Request(`https://${host}${path}`, {method}), env);
+        assert.equal(response.status, status);
+        assert.equal(response.headers.get('X-Robots-Tag'), expected, path);
+        fetch.mock.restore();
+    }
+});
+
 test('the monitor stays idle outside the window and queries only configured machine management endpoints', async t => {
     const now = Date.parse('2026-11-25T16:00:00Z');
     t.mock.method(Date, 'now', () => now);

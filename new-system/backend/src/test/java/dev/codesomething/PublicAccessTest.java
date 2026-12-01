@@ -211,13 +211,20 @@ class PublicAccessTest {
             var png = image("png");
             assertError(403, "ADMIN_REQUIRED", upload(app, route + "/images", png, student));
             assertError(400, "INVALID_REQUEST", upload(app, route + "/images", "<svg/>".getBytes(java.nio.charset.StandardCharsets.UTF_8), admin));
-            var uploaded = upload(app, route + "/images", png, admin);
+            var jpeg = image("jpeg");
+            var jpegWithTrailer = java.util.Arrays.copyOf(jpeg, jpeg.length + 24);
+            jpegWithTrailer[jpeg.length] = 0x42;
+            var uploaded = upload(app, route + "/images", jpegWithTrailer, admin);
             assertEquals(201, uploaded.statusCode(), uploaded.body());
             var asset = json.readTree(uploaded.body());
             String id = asset.path("id").asText(), url = asset.path("url").asText();
             assertEquals("/api/v1/media/" + id, url);
-            assertEquals("image/png", asset.path("contentType").asText());
-            assertEquals(asset.path("size").asInt(), binaryRequest(app, "GET", url, null).body().length);
+            assertEquals("image/jpeg", asset.path("contentType").asText());
+            var served = binaryRequest(app, "GET", url, null).body();
+            assertEquals(asset.path("size").asInt(), served.length);
+            assertEquals(0xff, Byte.toUnsignedInt(served[served.length - 2]));
+            assertEquals(0xd9, Byte.toUnsignedInt(served[served.length - 1]));
+            assertNotNull(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(served)));
             String orphan = json.readTree(upload(app, route + "/images", png, admin).body()).path("id").asText();
             String draft = """
                 {"title":"Announcement","content":"Release notes","imageIds":["%s","%s"]}

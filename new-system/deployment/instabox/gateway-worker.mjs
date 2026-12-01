@@ -2,6 +2,7 @@ import {getServiceScheduleStatus, inServiceHours, serviceHoursMessage} from './s
 import {renderCooldownPage} from './cooldown-page.mjs';
 
 const portCookie = '__Host-instabox_port_auth=';
+const indexablePaths = new Set(['/', '/favicon.ico', '/favicon.svg']);
 
 export default {
     async fetch(request, env) {
@@ -51,7 +52,7 @@ export default {
         headers.delete('Set-Cookie');
         for (const cookie of appCookies) headers.append('Set-Cookie', cookie);
         headers.set('X-CodeSomething-Origin', 'instabox');
-        if (url.pathname === '/' && response.ok) headers.delete('X-Robots-Tag');
+        if (indexablePaths.has(url.pathname) && (response.ok || response.status === 304)) headers.delete('X-Robots-Tag');
         else headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
     },
