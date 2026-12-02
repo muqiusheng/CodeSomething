@@ -88,7 +88,7 @@ class MysqlIdleSnapshotTest {
             true, data.toString(), new MysqlEnvironment.PoolSettings(1, 1, disk), activityPool);
         var first = pool.schoolInstance(MysqlEnvironment.digest(data + "first").substring(0, 24));
         var second = pool.learnerInstance(MysqlEnvironment.digest(data + "second").substring(0, 24));
-        long idle = Duration.ofMinutes(31).toMillis();
+        long idle = Duration.ofMinutes(disk ? 10 : 30).toMillis();
         try {
             try (var activity = first.activity()) {
                 first.prepareSchool(List.of("student_inf_practice"), "CREATE TABLE student (id INT PRIMARY KEY);", false);
@@ -108,9 +108,14 @@ class MysqlIdleSnapshotTest {
                 assertTrue(second.status().message().contains("没有可回收"));
                 assertTrue(first.schoolQuery("lab_extra", "CALL read_marks();").contains("score"));
             }
-            clock.addAndGet(idle);
+            clock.addAndGet(idle - 1);
             second.start();
+            assertEquals("environment_error", second.status().status());
+            assertTrue(new MysqlEnvironment.Failure("environment_error", second.status().message()).poolFull());
+            clock.incrementAndGet();
+            pool.recycleIdle();
             assertEquals("hibernated", first.status().status());
+            second.start();
             assertEquals("ready", second.status().status(), second.status().message());
             if (disk) {
                 assertNotEquals(0, new ProcessBuilder("docker", "inspect", first.status().container())

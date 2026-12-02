@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const layoutOnly=process.argv.includes('--layout-only');
 const base=process.env.CS_STAGE2_URL||'http://127.0.0.1:5287';
-const output=fileURLToPath(new URL('../../../docs/acceptance/content-depth-stage-2/',import.meta.url));
+const output=fileURLToPath(new URL('../../../../docs/acceptance/content-depth-stage-2/',import.meta.url));
 const driver=process.env.CS_PUPPETEER_CORE||
  'D:/Document/codex/杂项/skill-workbench/video-browser-runtime/node_modules/hyperframes/node_modules/puppeteer-core';
 const {launch}=createRequire(import.meta.url)(driver);

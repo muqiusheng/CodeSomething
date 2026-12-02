@@ -160,6 +160,10 @@
   height: 100%;
   width: 100%;
 }
+.code-editor-area .code-diagnostic-line {
+  background: var(--danger-soft);
+  box-shadow: inset 3px 0 var(--danger);
+}
 .code-editor-shell textarea {
   width: 100%;
   height: 100%;

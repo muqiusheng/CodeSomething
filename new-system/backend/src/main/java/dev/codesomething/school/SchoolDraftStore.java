@@ -58,20 +58,52 @@ class SchoolDraftStore {
 
     Draft save(String course, SchoolCourseCatalog.Lab definition, long revision, Map<String, String> sql,
                Map<String, Execution> executions) {
-        return save(course,definition,revision,sql,executions,null,false);
+        return transactions.execute(transaction -> {
+            var previous = read(course, definition.id());
+            if (previous.revision() != revision) throw conflict();
+            var currentSql = new LinkedHashMap<>(previous.drafts());
+            for (var question : definition.questions()) {
+                String id = question.id();
+                if (sql.containsKey(id)) currentSql.put(id, sql.get(id));
+                else currentSql.remove(id);
+            }
+            return persist(course, definition, previous, currentSql, executions, null, false);
+        });
     }
 
-    Draft save(String course, SchoolCourseCatalog.Lab definition, long revision, Map<String, String> sql,
-               Map<String, Execution> executions,String event,boolean passed) {
-        String lab = definition.id();
-        var previous = read(course, lab);
-        if (previous.revision() != revision) throw conflict();
-        var currentSql = new LinkedHashMap<>(sql);
-        var currentResults = new LinkedHashMap<String, Execution>();
-        var active = definition.questions().stream().map(SchoolCourseCatalog.Question::id).collect(java.util.stream.Collectors.toSet());
-        previous.drafts().forEach((id, script) -> {
-            if (!active.contains(id)) currentSql.put(id, script);
+    Draft finish(String course, SchoolCourseCatalog.Lab definition, Draft started, Map<String, String> submitted,
+                 Map<String, Execution> executions, String event) {
+        return transactions.execute(transaction -> {
+            var latest = read(course, definition.id());
+            var visibleLatest = visible(latest, definition);
+            var currentSql = new LinkedHashMap<>(latest.drafts());
+            for (var question : definition.questions()) {
+                String id = question.id();
+                String original = started.drafts().get(id);
+                String incoming = submitted.get(id);
+                // Apply only the submitted changes that have not been superseded by a save.
+                if (Objects.equals(original, incoming) || !Objects.equals(original, currentSql.get(id))) continue;
+                if (incoming == null) currentSql.remove(id);
+                else currentSql.put(id, incoming);
+            }
+            var results = new LinkedHashMap<String, Execution>();
+            executions.forEach((id, execution) -> {
+                if (!Objects.equals(currentSql.get(id), execution.sql())) return;
+                var previous = visibleLatest.executions().get(id);
+                if (previous != null && previous.grade() != null && Objects.equals(previous.sql(), execution.sql())
+                    && (execution.grade() == null || "unavailable".equals(execution.grade().status()))) return;
+                results.put(id, execution);
+            });
+            boolean passed = "grade".equals(event) && results.values().stream().anyMatch(result -> result.completed(true));
+            return persist(course, definition, latest, currentSql, results, event, passed);
         });
+    }
+
+    private Draft persist(String course, SchoolCourseCatalog.Lab definition, Draft previous, Map<String, String> currentSql,
+                          Map<String, Execution> executions, String event, boolean passed) {
+        String lab = definition.id();
+        long revision = previous.revision();
+        var currentResults = new LinkedHashMap<String, Execution>();
         var retained = new LinkedHashMap<>(previous.executions());
         retained.putAll(executions);
         retained.forEach((id, execution) -> {
@@ -79,16 +111,14 @@ class SchoolDraftStore {
         });
         var draft = new Draft(revision + 1, currentSql, currentResults);
         var payload = json.writeValueAsString(draft);
-        return transactions.execute(transaction -> {
-            int changed = revision == 0
+        int changed = revision == 0
             ? jdbc.update("INSERT INTO school_lab_drafts(course_id,lab_id,revision,payload) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
                 course, lab, draft.revision(), payload)
             : jdbc.update("UPDATE school_lab_drafts SET revision=?,payload=? WHERE course_id=? AND lab_id=? AND revision=?",
                 draft.revision(), payload, course, lab, revision);
-            if (changed != 1) throw conflict();
-            if (event != null) activity(jdbc,course,lab,event,passed);
-            return visible(draft, definition);
-        });
+        if (changed != 1) throw conflict();
+        if (event != null) activity(jdbc, course, lab, event, passed);
+        return visible(draft, definition);
     }
 
     void activity(String course,String lab,String event) {

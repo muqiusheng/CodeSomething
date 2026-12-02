@@ -19,6 +19,8 @@ import {SchoolOriginalMaterials} from './SchoolOriginalMaterials';
 import {WorkbenchNavigator} from './WorkbenchNavigator';
 import {WorkbenchResultGrid} from './WorkbenchResultGrid';
 import {WorkbenchDebugResult} from './WorkbenchDebugResult';
+import {SqlErrorFeedback} from '../diagnostics/ErrorClinic';
+import {diagnoseSql} from '../diagnostics/error-clinic.mjs';
 import {splitStyle,useWorkbenchSplit,WorkbenchMenu,WorkbenchResizer,WorkbenchResults} from './WorkbenchControls';
 import type {Debug} from './exams/exam-api';
 import {ItemFeedback, questionHeading, QuestionTables, QuestionText} from './exams/ExamShared';
@@ -77,6 +79,7 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
   const [resetFeedback, setResetFeedback] = useState<string>();
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [retryGrade, setRetryGrade] = useState<{questionId: string; poolFull: boolean}>();
   const [lengthError, setLengthError] = useState(false);
   const [batch, setBatch] = useState<string[]>([]);
   const [schemaRevision, setSchemaRevision] = useState(0);
@@ -112,6 +115,8 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
   const gradeFor = (id: string) => currentLabGrade(outline.id,lab.questions.find(item=>item.id===id)!,work,drafts[id] ?? '');
   const passed = (id: string) => details.grading ? gradeFor(id)?.status === 'correct' : resultFor(id)?.status === 'ok';
   const grade = !preview && !debug && resetFeedback !== selected ? gradeFor(selected) : undefined;
+  const gradeUnavailable = retryGrade?.questionId === selected ? retryGrade
+    : grade?.status === 'unavailable' ? {poolFull: false} : undefined;
   const solutionEndpoint = url+'/questions/'+encodeURIComponent(selected)+'/solution';
   const result = preview ?? (!details.grading ? resultFor(selected) : undefined);
   const required = lab.questions.filter(item => !item.optional);
@@ -164,10 +169,10 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
     }
   }, [details.work, work.revision, dirty, busy]);
 
-  function applyWork(next: Work) {
+  function applyWork(next: Work, editorDrafts = next.drafts) {
     updateWork(next);
     setWork(next);
-    setDrafts(next.drafts);
+    setDrafts(editorDrafts);
   }
 
   async function save() {
@@ -189,7 +194,7 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
       setResetFeedback(undefined);
       setSelectionRun(undefined);
       setLabDebug(undefined);
-      const response = await schoolRequest<{work: Work; results: Record<string, RunResult>}>(url + (details.grading ? '/grade' : '/run'),
+      const response = await schoolRequest<{work: Work; results: Record<string, RunResult>; poolFull?: boolean}>(url + (details.grading ? '/grade' : '/run'),
         {...payload, questionId: all ? null : selected, selection: previewSql, database,
           offset: useSelection ? (editor.current?.getSelectionStartLine() ?? 1)-1 : 0});
       const lastSuccess = Object.values(response.results).reverse().find(result => result.status === 'ok');
@@ -204,9 +209,10 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
       }
       if (details.grading && !all && justCompletedLab(outline.id,required,work,response.work,selected,
         response.results[selected]?.status === 'ok')) celebration.play();
-      applyWork(response.work);
+      const unavailable = details.grading && response.results[selected]?.status === 'unavailable';
+      applyWork(response.work, unavailable ? {...response.work.drafts, [selected]: value} : response.work.drafts);
+      if (details.grading) setRetryGrade(unavailable ? {questionId: selected, poolFull: response.poolFull === true} : undefined);
       refreshLearning('school');
-      if (Object.values(response.results).some(result=>result.status==='unavailable')) setError('隔离 MySQL 不可用，已保留作答，请稍后重试。');
       const ids = lab.questions.filter(item => response.results[item.id]).map(item => item.id);
       setBatch(all ? ids : []);
       if (all) {
@@ -397,7 +403,7 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
               </button>}
             <div className="sql-practice-utilities">
               {details.grading && <button type="button" className="btn btn-ghost sql-practice-quiet sql-practice-reset" disabled={!!busy} onClick={() => {
-                setSelectionRun(undefined); setLabDebug(undefined); setResetFeedback(selected); setError('');
+                setSelectionRun(undefined); setLabDebug(undefined); setRetryGrade(undefined); setResetFeedback(selected); setError('');
                 setNotice('本题已恢复初始数据，SQL 草稿已保留。');
                 if (feedback.current) feedback.current.scrollTop = 0;
               }}><RotateCcw aria-hidden="true" size={15}/>重置本题数据</button>}
@@ -432,10 +438,20 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
         <WorkbenchResizer split={editorHeight} axis="y" label="调整编辑器与结果区高度"/>
         <WorkbenchResults scrollRef={feedback} className="school-results"
           title={details.grading ? '运行与判分结果' : mysql ? '执行结果' : '作答状态'}>
-          {!busy && !notice && !error && !grade && !result && !debug && batch.length === 0 &&
+          {!busy && !notice && !error && !grade && !gradeUnavailable && !result && !debug && batch.length === 0 &&
             <p>在编辑器中作答后，这里会显示{details.grading ? '判分与结果。' : '运行或保存状态。'}</p>}
           {(busy || notice) && <p role="status">{busy || notice}</p>}
           {error && <p className="school-error-panel school-result-message" role="alert">{error}</p>}
+          {!busy && !debug && gradeUnavailable && <div className="school-grade-retry">
+            <p role="status">
+              {gradeUnavailable.poolFull ? '当前同时在线练库人数较多。' : '练习库暂时连不上。'}
+              {work.drafts[selected] === value ? '你的 SQL 草稿已安全保存，' : '你编辑的 SQL 仍在编辑器里，'}
+              可稍等片刻重试或先写下一题。
+            </p>
+            <button type="button" className="button secondary" disabled={!value.trim()} onClick={() => run(false)}>
+              重试判分
+            </button>
+          </div>}
           {batch.length > 0 && <div className="school-actions" aria-label="批量运行结果">{batch.map(id =>
             <button className="button secondary" key={id} onClick={() => setSelected(id)} aria-pressed={id === selected} disabled={!!busy}>
               {lab.questions.find(item => item.id === id)?.title} · {resultFor(id)?.status === 'ok' ? '成功' : resultFor(id) ? '有反馈' : '已编辑'}
@@ -443,8 +459,8 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
           {(preview || debug?.mode==='selection') && <p>选中代码执行结果</p>}
           {debug && <WorkbenchDebugResult result={debug.result} trace={debug.mode==='trace'}
             active={activeStep} setActive={setActiveStep}/>}
-          {grade && !busy && <ItemFeedback key={selected + ':' + resultRevision} item={grade} compact solution={{endpoint:solutionEndpoint,value,onFill:edit,disabled:!!busy}}/>}
-          {result && <LabResult key={selected + ':' + resultRevision} result={result} database={details.database}/>}
+          {grade && !gradeUnavailable && !busy && <ItemFeedback key={selected + ':' + resultRevision} item={grade} compact solution={{endpoint:solutionEndpoint,value,onFill:edit,disabled:!!busy}}/>}
+          {result && <LabResult key={selected + ':' + resultRevision} result={result}/>}
           {complete && <div className="school-completion">
             <span className="school-completion-icon"><Check size={20} aria-hidden="true"/></span>
             <div>
@@ -483,20 +499,17 @@ function LabWorkspace({details, url, updateWork}: {details: LabDetails; url: str
   </div>;
 }
 
-function LabResult({result, database}: {result: RunResult; database: string | null}) {
+function LabResult({result}: {result: RunResult}) {
   const rows = result.tables.reduce((count, table) => count + table.rows.length, 0);
   const rowSummary = result.tables.length ? ` · ${rows} 行数据`
     : (result.affectedRows ?? 0) > 0 ? ` · 影响 ${result.affectedRows} 行` : '';
-  const deniedDatabase = /^ERROR 1044\b[^\r\n]*\bto database '([^']+)'/i.exec(result.message ?? '')?.[1];
   return <div className="school-result-content">
     {result.status === 'ok' ? <>
       <p className="school-result-ok" role="status"><Check size={16} aria-hidden="true"/>执行成功{rowSummary} ({result.elapsedMs}ms)</p>
       {result.message && <p className="school-result-message">{result.message}</p>}
-    </> : <div className="alert school-error-panel school-result-message" role="alert">
+    </> : result.message && diagnoseSql(result.message) ? <SqlErrorFeedback raw={result.message}/>
+    : <div className="alert school-error-panel school-result-message" role="alert">
       <div>{result.message || 'SQL 执行失败。'}</div>
-      {database && deniedDatabase && deniedDatabase !== database && <div>
-        请在对象浏览确认库名和权限。可用 <code>SHOW DATABASES;</code> 查看当前课程账号可见的库。
-      </div>}
     </div>}
     {result.tables.map((table, index) => table.columns.length > 0 &&
       <WorkbenchResultGrid key={index} table={table} index={index}/>)}

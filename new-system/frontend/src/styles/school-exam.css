@@ -168,12 +168,6 @@
 .exam-stale {font-size: .82rem; color: var(--text-secondary);}
 .exam-check-pass {color: var(--success);}
 .exam-change-preview {margin-top: 5px;}
-.exam-sql-diagnostic {display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--danger);
-  border-inline-start-width: 3px; border-radius: var(--radius-md); background: var(--danger-soft); min-width: 0;}
-.exam-sql-diagnostic strong {color: var(--danger);}
-.exam-sql-diagnostic[data-compact=true] {gap: 4px; padding: 8px 10px; border-inline-start-width: 1px;}
-.exam-sql-diagnostic > p {margin: 0;}
-.exam-sql-diagnostic > pre {margin: 0; background: var(--surface);}
 .exam-result-preview {display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border);
   border-radius: var(--radius-md); background: var(--surface); min-width: 0;}
 .exam-result-preview-head {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2);}
@@ -222,6 +216,7 @@
   .exam-workbar .exam-actions .button {min-height: 38px;}
   .exam-debug-tools, .exam-review-header .exam-actions {position: relative;}
   .exam-debug-more {position: static;}
+  .school-practice-workspace .exam-debug-more {position: relative;}
   .exam-debug-tools .button, .exam-actions .button, .exam-discard-button {min-height: 44px;}
 }
 @media print {

@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const system = fileURLToPath(new URL('../../../', import.meta.url));
+const system = fileURLToPath(new URL('../../../../', import.meta.url));
 const frontend = join(system, 'frontend');
 const evidence = process.env.CS_WEBSITE_PATH_OUTPUT || join(system, 'docs/acceptance/website-path');
 const tempRoot = await realpath(tmpdir());

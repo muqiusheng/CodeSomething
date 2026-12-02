@@ -2,6 +2,7 @@ import {ArrowLeft, BookOpen, ChevronRight, Download, Printer} from 'lucide-react
 import {Fragment, useContext, useState, type ComponentProps, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {Modal} from '../../../components/ui/modal';
+import {downloadMarkdown, markdownCode as fenced} from '../../../components/shared/markdown-export';
 import {PageSkeleton} from '../../../components/shared/LoadingState';
 import {ExpandedResults} from '../WorkbenchControls';
 import {WorkbenchResultGrid} from '../WorkbenchResultGrid';
@@ -9,6 +10,7 @@ import {QuestionSolution,SqlPreview} from '../QuestionSolution';
 import {resultMarkdown} from '../result-grid.mjs';
 import {kindNames,kinds,stateNames,type Item,type Kind,type Summary} from './exam-api';
 import {isDuplicateSqlErrorCheck,primaryQueryPreview,sqlItemDiagnostic} from './exam-state.mjs';
+import {SqlErrorFeedback} from '../../diagnostics/ErrorClinic';
 import '../../../styles/school-exam.css';
 
 export function shortPaperTitle(title:string) {
@@ -284,13 +286,7 @@ export function ItemFeedback({item, compact = false, solution}: {
   const previewTables = condensed ? preview?.actual.slice(0,2) : preview?.actual;
   return <div className="exam-feedback">
     <p role="status"><strong className={item.score===item.question.points?'badge badge-success exam-score-pass':undefined}>{stateNames[item.status] ?? item.status} · {item.score}/{item.question.points} 分</strong></p>
-    {diagnostic && <div className="exam-sql-diagnostic" data-compact={condensed} role="alert">
-      <p><strong>{diagnostic.line>0?'第 '+diagnostic.line+' 行':'SQL 执行出错'}</strong>
-        {diagnostic.advice && <> · {diagnostic.advice}</>}</p>
-      {diagnostic.raw && diagnostic.raw!==diagnostic.advice && (condensed
-        ? <details><summary>MySQL 原始报错</summary><pre>{diagnostic.raw}</pre></details>
-        : <pre>{diagnostic.raw}</pre>)}
-    </div>}
+    {diagnostic && <SqlErrorFeedback {...diagnostic}/>}
     {preview && <div className="exam-result-preview">
       <div className="exam-result-preview-head">
         <strong>本次查询结果（{checkCopy(item,preview).label}）</strong>
@@ -338,12 +334,6 @@ export function ItemFeedback({item, compact = false, solution}: {
   </div>;
 }
 
-function fenced(text:string,language='') {
-  const count = Math.max(3,...(text.match(/\u0060+/g)??[]).map(run=>run.length+1));
-  const fence = '\u0060'.repeat(count);
-  return fence+language+'\n'+text+'\n'+fence;
-}
-
 export function itemMarkdown(item:Item) {
   const kind = item.question.kind;
   const lines = ['### '+kindNames[kind]+' · '+item.score+'/'+item.question.points+' 分',item.question.prompt,
@@ -377,15 +367,6 @@ export function itemMarkdown(item:Item) {
 }
 
 export function ExportActions({name,content}: {name:string;content:()=>string}) {
-  function download() {
-    const url = URL.createObjectURL(new Blob([content()],{type:'text/markdown;charset=utf-8'}));
-    const anchor = document.createElement('a');
-    anchor.href=url; anchor.download=name+'.md'; anchor.hidden=true;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(()=>URL.revokeObjectURL(url),30_000);
-  }
-  return <><button type="button" className="button secondary exam-screen" onClick={download}><Download size={16} aria-hidden="true"/>导出 Markdown</button>
+  return <><button type="button" className="button secondary exam-screen" onClick={()=>downloadMarkdown(name, content())}><Download size={16} aria-hidden="true"/>导出 Markdown</button>
     <button type="button" className="button secondary exam-screen" onClick={()=>window.print()}><Printer size={16} aria-hidden="true"/>打印</button></>;
 }

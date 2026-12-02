@@ -306,6 +306,19 @@
 .school-table-empty {padding: var(--space-2) 0;}
 .school-table-empty p {margin: var(--space-2) 0;}
 .school-result-message {white-space: pre-wrap; overflow-wrap: anywhere;}
+.school-grade-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text);
+}
+.school-grade-retry p {flex: 1 1 16rem; margin: 0;}
+.school-grade-retry .button {flex-shrink: 0;}
 .school-table-scroll {overflow: auto; max-height: 360px; margin-top: var(--space-1); border: 0;}
 .school-table-scroll table {border-collapse: collapse; width: 100%;}
 .school-table-scroll caption {text-align: left; padding: 7px 10px; color: var(--text-secondary);}

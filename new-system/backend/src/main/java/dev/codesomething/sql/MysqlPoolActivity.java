@@ -9,6 +9,7 @@ import java.util.function.LongSupplier;
 
 final class MysqlPoolActivity {
     static final Duration DEFAULT_IDLE=Duration.ofMinutes(30);
+    private static final Duration FULL_POOL_IDLE = Duration.ofMinutes(10);
     @FunctionalInterface
     interface Lease extends AutoCloseable {
         @Override void close();
@@ -23,10 +24,12 @@ final class MysqlPoolActivity {
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private final LongSupplier clock;
     private final long idleMillis;
+    private final long fullPoolIdleMillis;
 
     MysqlPoolActivity(LongSupplier clock, Duration idle) {
         this.clock = clock;
         this.idleMillis = idle.toMillis();
+        this.fullPoolIdleMillis = Math.min(idleMillis, FULL_POOL_IDLE.toMillis());
     }
 
     private Entry entry(String name) {
@@ -75,12 +78,13 @@ final class MysqlPoolActivity {
         finally { entry.lastActivity = clock.getAsLong(); lock.unlock(); }
     }
 
-    boolean reclaim(String name, Runnable action) {
+    boolean reclaim(String name, boolean fullPool, Runnable action) {
         var entry = entry(name);
         var lock = entry.lock.writeLock();
-        if (clock.getAsLong() - entry.lastActivity < idleMillis || !lock.tryLock()) return false;
+        long threshold = fullPool ? fullPoolIdleMillis : idleMillis;
+        if (clock.getAsLong() - entry.lastActivity < threshold || !lock.tryLock()) return false;
         try {
-            if (clock.getAsLong() - entry.lastActivity < idleMillis) return false;
+            if (clock.getAsLong() - entry.lastActivity < threshold) return false;
             try { action.run(); }
             finally { entry.lastActivity = clock.getAsLong(); }
             return true;

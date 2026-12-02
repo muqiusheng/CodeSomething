@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const app = process.env.CS_EXPLORATION_URL || 'http://127.0.0.1:5778';
-const output = fileURLToPath(new URL('../../../docs/acceptance/exploration-polish/', import.meta.url));
+const output = fileURLToPath(new URL('../../../../docs/acceptance/exploration-polish/', import.meta.url));
 const driver = process.env.CS_PUPPETEER_CORE ||
   'D:/Document/codex/杂项/skill-workbench/video-browser-runtime/node_modules/hyperframes/node_modules/puppeteer-core';
 const {launch} = createRequire(import.meta.url)(driver);

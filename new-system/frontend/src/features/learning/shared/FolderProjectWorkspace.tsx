@@ -1,3 +1,4 @@
+import {LocalEnvironmentCheck} from './LocalEnvironmentCheck';
 import {localState, sessionState} from '../../../api/browser-state.mjs';
 import {useEffect,useMemo,useRef,useState,type ComponentProps,type ReactNode} from 'react';
 import {nativeAvailable,pickNativeDirectory} from './native-project.mjs';
@@ -236,10 +237,13 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
   verifyRef.current=verifyBeforeComplete;
   return ()=>{verifyRef.current=null};
  });
- function locate(location:SourceLocation){
+ function sourcePaths(){
   const paths=Object.keys(buffers);
   try{paths.push(...(JSON.parse(currentKey||'[]') as [string,string][]).map(([path])=>path))}catch{/* A stale project can still open known files. */}
-  const path=matchSource([...new Set(paths)],location.path);
+  return [...new Set(paths)];
+ }
+ function locate(location:SourceLocation){
+  const path=matchSource(sourcePaths(),location.path);
   if(!path)return;
   mobileView?.select('code');
   void open(path,location.line);
@@ -290,6 +294,7 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
    </>:root&&!root.bridge?<button className="btn button secondary" type="button" onClick={()=>void authorize()}>重新授权</button>:root?<button className="btn button secondary" type="button" disabled={busy||checking(job)} onClick={()=>void connect()}><FolderOpen size={16} aria-hidden="true"/>更换项目目录</button>:null}
   </div>
  </header>
+  {workshop&&context.courseId!=='http-json-basics'&&<LocalEnvironmentCheck/>}
   {readIssue&&<p role="status">{readIssue}</p>}
   {error&&<p className="workspace-error" ref={alert} tabIndex={-1} role="alert">{error}</p>}
   {!root&&<ProjectStartCard practiceOnly={practiceOnly} disabled={busy||picking||checking(job)} onConnect={()=>void connect()}/>}
@@ -313,7 +318,7 @@ export function FolderProjectWorkspace({context,onJobChange,nextHref,nextLabel,v
   reportVisible={mobileView?.reportVisible} divider={<WorkspaceDivider dock/>}
   onFloatChange={floating=>{if(matchMedia('(width <= 640px)').matches)mobileView?.select(floating?'code':'report')}}
   status={checking(job)?'正在验证…':report?.stale?'旧结果':report?.status==='passed'?'功能通过':report?'查看反馈':busy?'正在读取与保存…':'尚未运行'}>
- {report?<CheckJobReport job={report} action={completionAction} workshop={workshop} trialStep={trial?.step} nextHref={nextHref} nextLabel={nextLabel} onLocation={locate}/>:completionAction}
+ {report?<CheckJobReport job={report} action={completionAction} workshop={workshop} trialStep={trial?.step} nextHref={nextHref} nextLabel={nextLabel} onLocation={locate} sourcePaths={sourcePaths()}/>:completionAction}
  {!report&&<p className="workspace-result-empty">{busy?'正在读取工程文件并准备检查…':'运行代码后在这里查看实际结果。'}</p>}
  <div className="button-row">{job&&<button type="button" className="button secondary" disabled={busy} onClick={()=>void (job.status==='awaiting_runner'?learningRequest<CheckJob>('/check-jobs',{submissionId:job.submissionId,idempotencyKey:'folder-'+job.submissionId},token):learningRequest<CheckJob>('/jobs/'+job.id,undefined,token)).then(value=>{setJob(value);setError('')}).catch(e=>setError(e.message))}>刷新检查状态</button>}{checking(job)&&<button type="button" className="button secondary" disabled={busy||job?.status==='cancelling'} onClick={()=>void learningRequest<CheckJob>('/jobs/'+job!.id+'/cancel',{},token).then(setJob).catch(e=>setError(e.message))}>取消检查</button>}</div>
  </WorkspaceResults></>}</section>;

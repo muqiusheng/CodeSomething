@@ -6,8 +6,8 @@ import {fileURLToPath} from 'node:url';
 
 const local = process.env.CS_BATCH2_LOCAL_URL || 'http://127.0.0.1:5278';
 const publicApp = process.env.CS_BATCH2_PUBLIC_URL || 'http://127.0.0.1:5279';
-const evidence = fileURLToPath(new URL('../../../docs/acceptance/coding-workspace/', import.meta.url));
-const packs = fileURLToPath(new URL('../../../course-packs/', import.meta.url));
+const evidence = fileURLToPath(new URL('../../../../docs/acceptance/coding-workspace/', import.meta.url));
+const packs = fileURLToPath(new URL('../../../../course-packs/', import.meta.url));
 const driver = process.env.CS_PUPPETEER_CORE ||
   'D:/Document/codex/杂项/skill-workbench/video-browser-runtime/node_modules/hyperframes/node_modules/puppeteer-core';
 const puppeteer = createRequire(import.meta.url)(driver);

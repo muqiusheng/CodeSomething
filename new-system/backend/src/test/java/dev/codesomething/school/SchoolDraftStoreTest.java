@@ -12,6 +12,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SchoolDraftStoreTest {
     @Test
+    void finishingAnExecutionKeepsANewerEditAndDiscardsTheStaleResult() {
+        try (var source = new SingleConnectionDataSource("jdbc:sqlite::memory:", true)) {
+            var jdbc = new JdbcTemplate(source);
+            jdbc.execute("CREATE TABLE school_lab_drafts (course_id TEXT, lab_id TEXT, revision INTEGER, payload TEXT, PRIMARY KEY(course_id,lab_id))");
+            jdbc.execute("CREATE TABLE school_lab_activity (id TEXT, course_id TEXT, lab_id TEXT, event TEXT, passed BOOL, at TEXT)");
+            var store = new SchoolDraftStore(jdbc, JsonMapper.builder().build());
+            var question = new SchoolCourseCatalog.Question("q1", "", "", "", false, "", "", null);
+            var lab = new SchoolCourseCatalog.Lab("lab", "", "", List.of(question), "", "", List.of(), "");
+            var started = store.save("course", lab, 0, Map.of("q1", "SELECT 1"), Map.of());
+            store.save("course", lab, started.revision(), Map.of("q1", "SELECT 3"), Map.of());
+            var output = new SchoolLabRunner.RunResult("ok", 2, null, List.of(), null);
+            var result = store.finish("course", lab, started, Map.of("q1", "SELECT 2"),
+                Map.of("q1", new SchoolDraftStore.Execution("SELECT 2", output)), "run");
+            assertEquals(Map.of("q1", "SELECT 3"), result.drafts());
+            assertTrue(result.executions().isEmpty());
+        }
+    }
+
+    @Test
     void draftRevisionsRejectStaleWritesAndResultsFollowTheExecutedSql() {
         try (var source = new SingleConnectionDataSource("jdbc:sqlite::memory:", true)) {
             var jdbc = new JdbcTemplate(source);

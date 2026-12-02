@@ -4,8 +4,10 @@ import type {CheckJob} from '../../../api/learning-api';
 import {RunExperience} from './RunExperience';
 import {Check} from 'lucide-react';
 import {NextLessonAction} from './NextLessonAction';
-import {compilerLocations,inspectTrial,type SourceLocation} from './workshop-check';
+import {compilerLocations,inspectTrial,matchSource,type SourceLocation} from './workshop-check';
 import {CheckJobProgress} from './CheckJobProgress';
+import {ErrorClinic} from '../../diagnostics/ErrorClinic';
+import {diagnoseJava} from '../../diagnostics/error-clinic.mjs';
 
 const previewPolicies = new Set([
  'http-text-v1','server-smoke-v1','task-json-v1','notes-json-v1',
@@ -14,8 +16,8 @@ const previewPolicies = new Set([
 ]);
 
 export const isChecking=(job:CheckJob|null)=>!!job&&['queued','running','cancelling'].includes(job.status);
-export function CheckJobReport({job,action,onLocation,trialStep,nextHref,nextLabel,workshop=false}:{
- job:CheckJob;action?:ReactNode;onLocation?:(location:SourceLocation)=>void;trialStep?:string;nextHref?:string;nextLabel?:string;workshop?:boolean
+export function CheckJobReport({job,action,onLocation,sourcePaths,trialStep,nextHref,nextLabel,workshop=false}:{
+ job:CheckJob;action?:ReactNode;onLocation?:(location:SourceLocation)=>void;sourcePaths?:string[];trialStep?:string;nextHref?:string;nextLabel?:string;workshop?:boolean
 }) {
  const report=job.report;
  const miniPreview=report&&previewPolicies.has(report.policy);
@@ -24,8 +26,15 @@ export function CheckJobReport({job,action,onLocation,trialStep,nextHref,nextLab
  const startupFailure=job.status==='business_error'&&!!report&&(/^应用启动失败[:：]/.test(report.log)||report.assertions.some(a=>!a.passed&&/启动|探活|监听/.test(a.name)));
  const trial=trialStep?inspectTrial(job,trialStep):null;
  const failures=report?.assertions.filter(item=>!item.passed)||[];
+ const diagnosis=report&&['compile_error','business_error','environment_error'].includes(job.status)
+  ? diagnoseJava({log:report.log, failedResponses:failures.map(item=>item.actual), sourcePaths, compile:job.status==='compile_error'})
+  : null;
+ const source=diagnosis?.location;
+ const path=source&&matchSource(sourcePaths||[],source.path);
+ const jump=path&&source&&onLocation&&!job.stale ? ()=>onLocation({path,line:source.line}) : undefined;
  const diagnostics=workshop&&(job.status==='compile_error'||job.status==='business_error'||trial?.passed===false);
- const locations=job.status==='compile_error'?compilerLocations(report?.log||''):[];
+ const locations=job.status==='compile_error'?compilerLocations(report?.log||'').filter(location=>
+  location.path!==source?.path||location.line!==source.line):[];
  const compare=trial&&!trial.passed?[{name:'本节观察',expected:trial.expected,actual:trial.actual}]:failures;
  const diagnosticTitle=job.status==='compile_error'?'编译语法有错':startupFailure?'服务没起来':'网页收到的结果跟预期不一样';
  const passedCount=report?.assertions.filter(a=>a.passed).length??0;
@@ -36,10 +45,13 @@ export function CheckJobReport({job,action,onLocation,trialStep,nextHref,nextLab
    <div role="status"><h3><Check size={20} aria-hidden="true"/>{trial.title}</h3><p>通过检查 · {trial.expected}</p></div>
    {nextHref&&<NextLessonAction success href={nextHref} label={nextLabel}/>}
   </section>}
+  {diagnosis&&<ErrorClinic diagnosis={diagnosis} location={source ? {
+   label:(path||source.path).split('/').at(-1)+' · 第 '+source.line+' 行', onClick:jump,
+  } : undefined}/>}
   {diagnostics&&<section className="workshop-diagnosis" aria-label="本次运行诊断">
    <h3>{diagnosticTitle}</h3>
    <p>{job.status==='compile_error'?'从第一条报错开始，一次修一处，再运行核对。':startupFailure?'先看看启动日志和端口，找到第一条启动错误后再重试。':'服务已经回话了。先对照第一项不同，从决定这个值的那一行查起。'}</p>
-   {locations.length>0&&<ul>{locations.map(location=><li key={location.path+location.line}>{onLocation?
+   {locations.length>0&&<ul>{locations.map(location=><li key={location.path+location.line}>{onLocation&&!job.stale&&matchSource(sourcePaths||[],location.path)?
     <button type="button" className="text-button" onClick={()=>onLocation(location)}>{location.path.split('/').at(-1)} · 第 {location.line} 行</button>:
     <span>{location.path} · 第 {location.line} 行</span>}</li>)}</ul>}
    {!startupFailure&&job.status!=='compile_error'&&compare.map((item,index)=><div key={index}><h4>{item.name}</h4><div className="workshop-compare">

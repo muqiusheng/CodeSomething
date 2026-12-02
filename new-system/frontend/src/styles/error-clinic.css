@@ -1,0 +1,51 @@
+.error-clinic {
+  min-width: 0;
+  margin-block: .5rem;
+  padding: .75rem .875rem;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.error-clinic p,
+.error-clinic ul {
+  margin-block: .3rem;
+}
+
+.error-clinic ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+
+.error-clinic :is(summary, button) {
+  min-height: 32px;
+  align-content: center;
+  color: inherit;
+  cursor: pointer;
+}
+
+.error-clinic button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.error-clinic pre {
+  margin: .25rem 0 0;
+  padding: .5rem;
+  background: var(--surface);
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .error-clinic :is(summary, button) { min-height: 44px; }
+}

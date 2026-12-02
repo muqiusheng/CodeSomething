@@ -17,7 +17,7 @@ import {
   academyPath,
 } from '../../src/features/learning/interactive/catalog.ts';
 
-const system = fileURLToPath(new URL('../../../', import.meta.url));
+const system = fileURLToPath(new URL('../../../../', import.meta.url));
 const frontend = join(system, 'frontend');
 const require = createRequire(import.meta.url);
 const driver =

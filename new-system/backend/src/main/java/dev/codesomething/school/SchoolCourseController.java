@@ -21,7 +21,11 @@ public class SchoolCourseController {
     record RunRequest(long revision, Map<String, String> drafts, String questionId, String selection, String database) {}
     record GradeRequest(long revision, Map<String, String> drafts, String questionId, String selection, Integer offset) {}
     record LabDebugRequest(String sql, String mode, Integer offset) {}
-    record RunResponse(SchoolDraftStore.Draft work, Map<String, SchoolLabRunner.RunResult> results) {}
+    record RunResponse(SchoolDraftStore.Draft work, Map<String, SchoolLabRunner.RunResult> results, boolean poolFull) {
+        RunResponse(SchoolDraftStore.Draft work, Map<String, SchoolLabRunner.RunResult> results) {
+            this(work, results, false);
+        }
+    }
     record ResetRequest(boolean empty) {}
 
     private final SchoolCourseCatalog catalog;
@@ -91,11 +95,10 @@ public class SchoolCourseController {
     }
 
     @PostMapping("/{courseId}/labs/{labId}/save")
-    synchronized SchoolDraftStore.Draft save(@PathVariable String courseId, @PathVariable String labId, @RequestBody SaveRequest body) {
+    SchoolDraftStore.Draft save(@PathVariable String courseId, @PathVariable String labId, @RequestBody SaveRequest body) {
         var lab = catalog.lab(catalog.course(courseId), labId);
         var scripts = validate(lab, body.drafts());
-        var current = drafts.read(courseId, lab);
-        return drafts.save(courseId, lab, body.revision(), scripts, current.executions());
+        return drafts.save(courseId, lab, body.revision(), scripts, Map.of());
     }
 
     @PostMapping("/{courseId}/labs/{labId}/run")
@@ -120,23 +123,19 @@ public class SchoolCourseController {
                     throw ApiException.invalid("selection", "请选择当前题的 SQL 片段后重试。");
                 var result=runner.run(course,Map.of(body.questionId(),body.selection()),body.database());
                 drafts.activity(courseId,labId,"run");
-                return new RunResponse(current,result);
+                return new RunResponse(drafts.read(courseId, lab), result);
             }
             var outcomes = runner.run(course, chosen, body.database());
-            var executions = new LinkedHashMap<>(current.executions());
-            outcomes.forEach((id, result) -> {
-                var previous = executions.get(id);
-                if (previous == null || previous.grade() == null || !Objects.equals(previous.sql(), chosen.get(id)))
-                    executions.put(id, new SchoolDraftStore.Execution(chosen.get(id), result));
-            });
-            return new RunResponse(drafts.save(courseId,lab,body.revision(),scripts,executions,"run",false),outcomes);
+            var executions = new LinkedHashMap<String, SchoolDraftStore.Execution>();
+            outcomes.forEach((id, result) -> executions.put(id, new SchoolDraftStore.Execution(chosen.get(id), result)));
+            return new RunResponse(drafts.finish(courseId, lab, current, scripts, executions, "run"), outcomes);
         } catch (MysqlEnvironment.Failure e) {
             throw environmentFailure(e);
         }
     }
 
     @PostMapping("/{courseId}/labs/{labId}/grade")
-    synchronized RunResponse grade(@PathVariable String courseId, @PathVariable String labId, @RequestBody GradeRequest body) {
+    RunResponse grade(@PathVariable String courseId, @PathVariable String labId, @RequestBody GradeRequest body) {
         var course = catalog.course(courseId);
         var lab = catalog.lab(course, labId);
         var scripts = validate(lab, body.drafts());
@@ -157,7 +156,7 @@ public class SchoolCourseController {
             var debug = grader.debug(courseId, question, body.selection(), "selection", offset);
             drafts.activity(courseId,labId,"run");
             var tables = debug.steps().stream().flatMap(step -> step.tables().stream()).toList();
-            return new RunResponse(current, Map.of(id, new SchoolLabRunner.RunResult(debug.status(), debug.elapsedMs(), null,
+            return new RunResponse(drafts.read(courseId, lab), Map.of(id, new SchoolLabRunner.RunResult(debug.status(), debug.elapsedMs(), null,
                 tables, debug.error() == null ? null : debug.error().raw())));
         }
 
@@ -174,11 +173,9 @@ public class SchoolCourseController {
             .map(ExamSqlRunner.CheckResult::actual).orElse(List.of());
         var output = new SchoolLabRunner.RunResult(status.equals("correct") ? "ok" : status, elapsed, null, tables,
             result.error() == null ? null : result.error().raw());
-        var executions = new LinkedHashMap<>(current.executions());
-        var previous = executions.get(id);
-        if (!status.equals("unavailable") || previous == null || previous.grade() == null || !Objects.equals(previous.sql(), script))
-            executions.put(id, new SchoolDraftStore.Execution(script, output, grade));
-        return new RunResponse(drafts.save(courseId,lab,body.revision(),scripts,executions,"grade","correct".equals(status)),Map.of(id,output));
+        var executions = Map.of(id, new SchoolDraftStore.Execution(script, output, grade));
+        return new RunResponse(drafts.finish(courseId, lab, current, scripts, executions, "grade"),
+            Map.of(id, output), result.poolFull());
     }
 
     @PostMapping("/{courseId}/labs/{labId}/questions/{questionId}/debug")

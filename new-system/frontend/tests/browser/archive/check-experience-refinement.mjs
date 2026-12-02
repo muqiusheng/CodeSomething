@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const system=fileURLToPath(new URL('../../../',import.meta.url));
+const system=fileURLToPath(new URL('../../../../',import.meta.url));
 const frontend=join(system,'frontend');
 const evidence=join(system,'docs/acceptance/experience-refinement');
 const temporaryRoot=resolve(tmpdir());
@@ -265,8 +265,9 @@ try{
  }
  await click('.website-stations a[href="/projects/task-manager?tab=website"]');
  await page.waitForSelector('.task-website');
- await press('.task-website-mysql summary','本机 MySQL 连不上怎么查');
- await has('.task-website-mysql','13318');
+ await press('.local-environment-check > summary','本地环境体检');
+ await press('.local-environment-fixes details:nth-child(3) > summary','MySQL 连不上');
+ await has('.local-environment-fixes details:nth-child(3)','13318');
  await has('.task-website-checks','回「从零做网站」查看进度');
  await has('.task-website-next','继续通过对应的接口检查');
  await page.$eval('.task-website-checks',element=>element.scrollIntoView({block:'center'}));

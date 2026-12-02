@@ -6,6 +6,7 @@ import {localState} from '../../../api/browser-state.mjs';
 import {useAuth} from '../../auth/AuthContext';
 import {WebsiteStationNav} from '../../projects/WebsiteStationNav';
 import {FrontendBridge} from './FrontendBridge';
+import {TaskProjectExport} from './TaskProjectExport';
 import {taskWebsitePath} from './useTaskWebsiteChecklist';
 import {CodeCompletion} from '../shared/CodeCompletion';
 import {TutorProvider} from '../../tutor/TutorSession';
@@ -22,9 +23,10 @@ import {isJourneyWorkspace,saveStudyTab} from '../journey/study-position';
 import {keepJourney,lessonHref,nextMainLesson} from '../journey/catalog';
 import {useRef,useEffect,useState,useCallback} from 'react';
 import {Link,useParams,useSearchParams} from 'react-router-dom';
-import {courseDisplayText,milestoneTitles,previewPosition,requiredChapter,saveLearningPosition,type CheckJob} from '../../../api/learning-api';
+import {courseDisplayText,milestoneTitles,previewPosition,refreshLearning,requiredChapter,saveLearningPosition,type CheckJob} from '../../../api/learning-api';
 import {ChapterGuidance,StationRecap} from '../shared/ChapterGuidance';
 import {WarmupPracticeBanner} from '../interactive/WarmupPracticeBanner';
+import {LocalEnvironmentCheck} from '../shared/LocalEnvironmentCheck';
 import {LocalFirstWorkspace} from '../shared/LocalFirstWorkspace';
 import {UnderstandingVerification} from '../shared/UnderstandingVerification';
 import {CheckJobReport} from '../shared/CheckJobReport';
@@ -44,6 +46,8 @@ export function BootLearning({project=false,course:givenCourse}:{project?:boolea
  const taskProject=courseId==='task-manager';
  const [notice,setNotice]=useState('');
  const [job,setJob]=useState<CheckJob|null>(null),[token,setToken]=useState<string|undefined>();
+ const passedJob = taskProject && job?.status === 'passed' ? job.id : undefined;
+ useEffect(()=>{if(passedJob)refreshLearning('task-manager');},[passedJob]);
  const route=(stage:string)=>'/learn/'+courseId+'/1.0/'+stage;
  const stage=params.stage||course?.chapters[0]?.stageId||'';
  const chapter=course?.chapters.find(c=>c.stageId===stage);
@@ -60,7 +64,7 @@ export function BootLearning({project=false,course:givenCourse}:{project?:boolea
  if(error&&(!course||!progress))return <div className="page narrow"><h1>课程暂时无法读取</h1><p role="alert">{error}</p><button className="button secondary" onClick={()=>{if(courseError)void retryCourse();if(progressError)void retryProgress();}}>重试</button></div>;
  if(!course||!progress)return <div className="page narrow"><PageSkeleton variant="course" label="正在读取课程…"/></div>;
  if(project&&taskProject&&search.get('tab')==='website')return <FrontendBridge progress={progress}/>;
- if(project)return <div className="page narrow boot-project">{courseId!=='collaboration'?<WebsiteStationNav station={taskProject?4:3}/>:<Link className="back-link" to="/projects">← 返回项目</Link>}<div className="bookmark-heading"><h1>{course.title}</h1><LearningBookmark title={course.title} source="课外项目库"/></div><p className="project-subtitle">{course.subtitle}</p><p>{courseDisplayText(course.description)}</p><section className="detail-section"><h2>完成后你会得到</h2><ul>{course.outcomes.map(o=><li key={o}>{courseDisplayText(o)}</li>)}</ul><h2>开始前</h2>{course.prerequisites.map(p=><p key={p}>{courseDisplayText(p)}</p>)}<p className="text-pill">{progress.completedCount}/{progress.totalCodeStages}关已通过检查</p><TaskLink className="button primary" to={route(progress.nextCodeStage||course.chapters[0].stageId)}>进入学习</TaskLink></section>{taskProject&&<section className="detail-section task-website-entry"><h2>装上真网页</h2><p>把待办网页接到自己做的任务接口，在浏览器里新增、修改、删除和翻页。</p><TaskLink className="button secondary" to={taskWebsitePath}>打开网页联调工坊</TaskLink></section>}<CourseSyllabus courseId={courseId} route={route}/></div>;
+ if(project)return <div className="page narrow boot-project">{courseId!=='collaboration'?<WebsiteStationNav station={taskProject?4:3}/>:<Link className="back-link" to="/projects">← 返回项目</Link>}<div className="bookmark-heading"><h1>{course.title}</h1><LearningBookmark title={course.title} source="课外项目库"/></div><p className="project-subtitle">{course.subtitle}</p><p>{courseDisplayText(course.description)}</p><section className="detail-section"><h2>完成后你会得到</h2><ul>{course.outcomes.map(o=><li key={o}>{courseDisplayText(o)}</li>)}</ul><h2>开始前</h2>{course.prerequisites.map(p=><p key={p}>{courseDisplayText(p)}</p>)}<p className="text-pill">{progress.completedCount}/{progress.totalCodeStages}关已通过检查</p><TaskLink className="button primary" to={route(progress.nextCodeStage||course.chapters[0].stageId)}>进入学习</TaskLink>{courseId==='boot-foundations'&&<LocalEnvironmentCheck/>}</section>{taskProject&&<section className="detail-section task-website-entry"><h2>装上真网页</h2><p>把待办网页接到自己做的任务接口，在浏览器里新增、修改、删除和翻页。</p><TaskLink className="button secondary" to={taskWebsitePath}>打开网页联调工坊</TaskLink> <TaskProjectExport progress={progress}/><LocalEnvironmentCheck/></section>}<CourseSyllabus courseId={courseId} route={route}/></div>;
  if(!chapter)return <div className="page narrow"><h1>此章节不存在</h1><Link to={'/projects/'+courseId}>返回课程目录</Link></div>;
  const index=course.chapters.indexOf(chapter),completion=progress.completions.find(c=>c.stageId===stage);
  const next=course.chapters[index+1];
@@ -112,7 +116,7 @@ export function BootLearning({project=false,course:givenCourse}:{project?:boolea
   </>:<>
    <p>在工程根目录运行。默认端口 <code>8080</code>，可通过 <code>server.port</code> 调整。</p>
    <pre><code>mvn spring-boot:run</code></pre>
-  </>}/>{micro&&stage==='boot-jdbc'&&unit?.id==='lesson-6'&&<StationRecap station="boot"/>}{taskUnits&&stage==='a-transfer'&&unit?.id==='lesson-3'&&<StationRecap station="task"/>}</section></TabsContent>
+  </>}/>{micro&&stage==='boot-jdbc'&&unit?.id==='lesson-6'&&<StationRecap station="boot"/>}{taskUnits&&stage==='a-transfer'&&unit?.id==='lesson-3'&&<><StationRecap station="task"/><TaskProjectExport progress={progress}/></>}</section></TabsContent>
  <TabsContent value="检查报告">{job?<CheckJobReport job={job} action={<CodeCompletion job={job} context={context} token={token} nextHref={nextHref} nextLabel={nextLabel} beforeComplete={()=>verifyRef.current?.()??Promise.resolve()}/>}/>:<p>尚未提交本关检查。在任务页保存快照并运行检查后，这里显示报告。</p>}<details className="supplementary-practice"><summary>选择题补充（可选）</summary><UnderstandingVerification courseId={courseId} courseVersion="1.0.0" stageId={stage} job={job} token={token} completion={completion} requiredStage={required} nextStage={course.chapters[index+1]?.stageId}/></details></TabsContent></Tabs></WorkspaceTaskPane>
  <WorkspaceDivider/><div className="boot-workspace-panel"><LocalFirstWorkspace key={courseId+stage} context={{courseId,courseVersion:'1.0.0',stageId:stage}} onJobChange={onJob} onContinue={()=>changeTab('检查报告')} verifyRef={verifyRef} nextLabel={continueLabel} nextHref={continueHref}/></div>
  </WorkspaceLayout></div></WorkspaceOutline></div></TutorProvider>;

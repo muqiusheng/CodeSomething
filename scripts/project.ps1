@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet('frontend-dev','frontend-build','frontend-test','backend-dev','backend-test','idea-test','idea-build','release-check','r7-release-check','research-check','r8-test')]
+    [ValidateSet('frontend-dev','frontend-build','frontend-test','browser-smoke','backend-dev','backend-test','idea-test','idea-build','release-check','r7-release-check','research-check','r8-test')]
     [string]$Task
 )
 $ErrorActionPreference = 'Stop'
@@ -34,6 +34,7 @@ try {
         'frontend-dev' { & npm --prefix (Join-Path $systemDirectory 'frontend') run dev }
         'frontend-build' { & npm --prefix (Join-Path $systemDirectory 'frontend') run build }
         'frontend-test' { & npm --prefix (Join-Path $systemDirectory 'frontend') test }
+        'browser-smoke' { & python -B (Join-Path $systemDirectory 'frontend/tests/browser/run-core.py') }
         'backend-dev' { & (Join-Path $systemDirectory 'tooling/backend.ps1') -Action run }
         'backend-test' { & (Join-Path $systemDirectory 'tooling/backend.ps1') -Action test }
         'idea-test' { & (Join-Path $systemDirectory 'tooling/idea-plugin-local.ps1') -Action test }

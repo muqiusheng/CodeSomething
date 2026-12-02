@@ -2,9 +2,11 @@ import {BookmarkButton} from '../../bookmarks/BookmarkButton';
 import type {BookmarkTarget} from '../../bookmarks/BookmarksProvider';
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams,useSearchParams} from 'react-router-dom';
-import {examApi,examRoute,kindNames,kinds,stateNames,useExamRead,type Attempt,type Item,type Kind,type PaperInfo} from './exam-api';
+import {examApi,examRoute,kindNames,kinds,stateNames,useExamRead,type Attempt,type Item,type Kind,type Mistake,type Overview,type PaperInfo} from './exam-api';
 import {ExamHeader,ExamReadState,ExportActions,HistoryList,ItemFeedback,itemMarkdown,SyntaxGuide,questionHeading,QuestionTables} from './ExamShared';
 import {ExamQuestion} from './ExamQuestion';
+import {ReviewExport} from './ReviewExport';
+import {reportReviewEntries} from './exam-review-export';
 
 export default function ExamReport() {
   const {courseId='',paperId='',attemptId=''} = useParams();
@@ -15,6 +17,8 @@ export default function ExamReport() {
   const api = paperApi+'/attempts/'+encodeURIComponent(attemptId);
   const report = useExamRead<Attempt>(api);
   const info = useExamRead<PaperInfo>(paperApi);
+  const mistakes = useExamRead<Mistake[]>(report.data ? examApi(courseId)+'/mistakes' : null);
+  const overview = useExamRead<Overview>(report.data ? examApi(courseId) : null);
   const [onlyMissed,setOnlyMissed] = useState(false);
   const [kind,setKind] = useState<Kind|''>('');
   const [expansion,setExpansion] = useState<{open:boolean;revision:number}>();
@@ -30,6 +34,10 @@ export default function ExamReport() {
   return <div className="page exam-page exam-print-page">
     <ExamHeader title={summary.title} back={base} summary="阅卷报告">
       <SyntaxGuide/>
+      {mistakes.data && <ReviewExport entries={reportReviewEntries(report.data, mistakes.data)} labTitles={overview.data?.labTitles}
+        source="导出本次交卷的错题。掌握状态以当前错题本为准。"/>}
+      {!mistakes.data && mistakes.error && <button type="button" className="button secondary exam-screen"
+        onClick={()=>void mistakes.reload()}>重新读取错题掌握状态</button>}
       <ExportActions name={paperId+'-'+attemptId} content={()=>['# '+summary.title,
         '得分 '+summary.score+'/'+summary.maxScore+' · '+summary.level+' · '+elapsed,
         ...kinds.map(kind=>'- '+kindNames[kind]+' '+summary.scores[kind]+'/'+items.filter(item=>item.question.kind===kind)

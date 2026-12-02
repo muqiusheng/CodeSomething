@@ -8,7 +8,7 @@ const bin = process.env.CS_BROWSER_BIN;
 assert.ok(bin, 'Set CS_BROWSER_BIN to the agent-browser executable.');
 const session = 'cs-palette-settings-qa';
 const base = process.env.CS_FRONTEND_URL || 'http://127.0.0.1:5178';
-const output = fileURLToPath(new URL('../../../docs/acceptance/palette-settings/', import.meta.url));
+const output = fileURLToPath(new URL('../../../../docs/acceptance/palette-settings/', import.meta.url));
 const toggle = '.palette-toggle';
 const popup = '.palette-popover';
 const results = {browser: null, pages: [], contrast: [], checks: []};

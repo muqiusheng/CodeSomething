@@ -1,5 +1,6 @@
 import type {Debug} from './exams/exam-api';
 import {WorkbenchResultGrid} from './WorkbenchResultGrid';
+import {SqlErrorFeedback} from '../diagnostics/ErrorClinic';
 
 export function WorkbenchDebugResult({result, trace, active, setActive}: {
   result: Debug; trace: boolean; active: number; setActive: (index: number)=>void;
@@ -7,10 +8,7 @@ export function WorkbenchDebugResult({result, trace, active, setActive}: {
   const steps = result.steps;
   const step = trace ? steps[active] : undefined;
   return <>
-    {result.error && <div className="exam-feedback" role="alert">
-      <strong>{result.error.line>0?'第 '+result.error.line+' 行':'SQL 运行反馈'}</strong>
-      <p>{result.error.advice}</p><pre>{result.error.raw}</pre>
-    </div>}
+    {result.error && <SqlErrorFeedback {...result.error}/>}
     {!result.error && <p role="status">已运行 · {result.elapsedMs} ms</p>}
     {step && <div className="exam-trace-picker">
       <button type="button" className="button secondary" disabled={active===0} onClick={()=>setActive(active-1)}>上一步</button>

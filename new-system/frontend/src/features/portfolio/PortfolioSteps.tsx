@@ -6,7 +6,8 @@ import {localState} from '../../api/browser-state.mjs';
 import {active,statuses} from '../../api/projects-api';
 import {RunExperience} from '../learning/shared/RunExperience';
 import {useWorkspaceView} from '../learning/shared/WorkspaceLayout';
-import {portfolioRequest,type Action,type Job,type Mutate,type Phase,type Work} from './Portfolio';
+import type {Action,Job,Mutate,Phase,Work} from './Portfolio';
+import {portfolioRequest} from './portfolio-api';
 import {coreInstructions,explanationPromptsFor,skeletonInstructions,type PortfolioTemplate} from './portfolio-workshop';
 
 type Actions={work:Work;busy:boolean;action:Action;mutate:Mutate;notice:(message:string)=>void};

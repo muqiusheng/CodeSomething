@@ -15,7 +15,10 @@ public class EmailBrowserFixture {
     public static void main(String[] args) throws Exception {
         var fixture = new PublicAccessTest();
         fixture.data = Files.createDirectory(Path.of(args[0]).resolve("fixture-db"));
-        var app = fixture.start("--server.address=127.0.0.1","--server.port="+args[1]);
+        String password = System.getenv().getOrDefault("CS_QA_ADMIN_PASSWORD", "Initial-Admin-Password-92");
+        var app = fixture.start("--server.address=127.0.0.1", "--server.port="+args[1],
+                "--cs.auth.initial-password="+password,
+                "--spring.datasource.url=jdbc:sqlite:"+fixture.data.resolve("codesomething.db"));
         var db = new JdbcTemplate(app.getBean(LearningDataSource.class).primary());
         String hash = new BCryptPasswordEncoder().encode("Local-Example-Student-92");
         for (int i=0;i<4;i++) {

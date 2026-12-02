@@ -29,6 +29,7 @@ public class MysqlEnvironment {
     private final MysqlPoolActivity poolActivity;
     private final Map<String, MysqlEnvironment> sandboxes;
     private static final long MAX_SNAPSHOT_BYTES = 32L * 1024 * 1024;
+    private static final String PUBLIC_POOL_FULL = "公网 MySQL 练习池已满，暂时没有可回收的闲置实例。";
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(MysqlEnvironment.class);
     private static final Set<String> SYSTEM_DATABASES = Set.of("mysql", "sys", "information_schema", "performance_schema");
     private static final Object PUBLIC_START_LOCK = new Object();
@@ -162,15 +163,19 @@ public class MysqlEnvironment {
     @org.springframework.scheduling.annotation.Scheduled(scheduler="mysqlIdleScheduler", fixedDelay=60_000, initialDelay=30_000)
     void recycleIdle() {
         if (!publicMode || pool.normal() == 0) return;
-        try { reclaimOldest(publicRunning()); }
+        try {
+            synchronized (PUBLIC_START_LOCK) { reclaimOldest(publicRunning()); }
+        }
         catch (Failure failure) { LOG.warn("Could not inspect the public MySQL pool: {}", failure.getMessage()); }
     }
 
     private boolean reclaimOldest(List<String> running) {
+        boolean fullDiskPool = pool.disk() && running.size() >= pool.peak();
         for (var name : running.stream().filter(v -> v.matches("cs-sql-(school|learner)-[a-f0-9]{24}"))
                 .sorted(Comparator.comparingLong(poolActivity::lastActivity)).toList()) {
             try {
-                if (poolActivity.reclaim(name, () -> sandbox(name, name.startsWith("cs-sql-school-"), true).hibernate(false)))
+                if (poolActivity.reclaim(name, fullDiskPool,
+                        () -> sandbox(name, name.startsWith("cs-sql-school-"), true).hibernate(false)))
                     return true;
             } catch (Failure failure) {
                 LOG.warn("Idle MySQL sandbox retained after snapshot error: {}", failure.getMessage());
@@ -341,6 +346,7 @@ public class MysqlEnvironment {
     public static class Failure extends RuntimeException {
         public final String status;
         public Failure(String status,String message){super(message);this.status=status;}
+        public boolean poolFull() { return PUBLIC_POOL_FULL.equals(getMessage()); }
     }
     record ProcessResult(int code,String output,String error) {}
     private ProcessResult command(String input,int seconds,BooleanSupplier cancelled,String... args) {
@@ -459,7 +465,7 @@ public class MysqlEnvironment {
             for (var active = publicRunning(); active.size() >= pool.normal(); active = publicRunning()) {
                 if (!reclaimOldest(active)) {
                     if (active.size() < pool.peak()) break;
-                    throw new Failure("environment_error", "公网 MySQL 练习池已满，暂时没有可回收的闲置实例。");
+                    throw new Failure("environment_error", PUBLIC_POOL_FULL);
                 }
             }
             if ((!exists || !ownedDisk) && Files.exists(snapshotPath())) markRestore();

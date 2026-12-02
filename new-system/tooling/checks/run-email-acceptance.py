@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix="maqibu-email-") as fixture, ExitStack()
             time.sleep(.5)
     else:
         raise RuntimeError("Fixture did not become ready")
-    scripts = system / "frontend/tests/browser"
+    scripts = system / "frontend/tests/browser/archive"
     subprocess.run([sys.executable, str(scripts / "check-email-accounts.py")], env=env, check=True)
     if not args.accounts_only:
         subprocess.run(["node", str(scripts / "check-public-landing.mjs")], env=env, check=True)

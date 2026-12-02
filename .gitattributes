@@ -7,3 +7,4 @@
 /new-system/docs/acceptance/R7/strategies-final/** -text
 /new-system/tooling/deploy-r7.ps1 -text
 /new-system/tooling/new-boot-workspace.ps1 -text
+/new-system/frontend/src/features/learning/shared/local-environment/*.sh text eol=lf

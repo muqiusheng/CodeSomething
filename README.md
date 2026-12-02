@@ -2,7 +2,7 @@
 
 码起步帮助学生完成课内实验、回顾错题并准备考试。数据库原理课程可在网页编写和运行 SQL，逐题查看判分、参考答案和解析，并按实验记录必做题进度。考前可用专项练习和计时模拟卷复盘。
 
-课外项目按兴趣选学，包含 HTTP、SQL、Spring Boot、业务项目与独立作品。项目章节围绕同一份工程逐步开发。学习工作台采用邀请码注册。
+课外项目按兴趣选学，包含 HTTP、SQL、Spring Boot、业务项目与独立作品。项目章节围绕同一份工程逐步开发。公网学习工作台支持邮箱验证码注册。
 
 [访问码起步官网](https://try.maqibu.online/)
 
@@ -52,7 +52,10 @@ CodeSomething/
 ```powershell
 ./scripts/project.ps1 frontend-build
 ./scripts/project.ps1 backend-test
+./scripts/project.ps1 browser-smoke
 ```
+
+浏览器主链路回归在隔离环境中用 Chrome 跑 1440px 和 390px，覆盖官网、邮箱登录、课内实验、模考错题、课外路线和管理控制台。运行前准备 Python Playwright 和 Google Chrome。脚本分工、运行依赖和历史归档见[浏览器回归](new-system/frontend/tests/browser/README.md)。
 
 完整前端测试 `./scripts/project.ps1 frontend-test` 会核对个人导入的 Tlias 资料文件及其校验和。使用该测试前，请按[本机资料导入说明](docs/27-本机资料与Tlias实战课程.md)准备资料。课程可使用源码内的教学正文和起步工程，原始资料阅读入口依赖本机导入。
 

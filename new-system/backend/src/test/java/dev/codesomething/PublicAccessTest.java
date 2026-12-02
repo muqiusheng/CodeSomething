@@ -602,6 +602,8 @@ class PublicAccessTest {
             assertFalse(draft.path("questions").get(20).has("referenceSql"));
             String examSolution = work + "/questions/" + choice + "/solution";
             String shortExamSolution = examSolution.replace("/school/courses/", "/school/");
+            assertEquals(404, request(app, "GET", report, null, first, null).statusCode());
+            assertEquals(0, json.readTree(request(app, "GET", root + "/mistakes", null, first, null).body()).size());
             assertEquals(403, request(app, "GET", examSolution, null, first, null).statusCode());
             assertEquals(403, request(app, "GET", shortExamSolution, null, first, null).statusCode());
             assertEquals(404, request(app, "GET", examSolution, null, second, null).statusCode());
@@ -1133,6 +1135,42 @@ class PublicAccessTest {
             assertEquals(2000,adminJson(app,"/admin/jobs",admin).path("total").asInt());
             assertEquals(2000,adminJson(app,"/admin/analytics/overview",admin).path("submissions").asInt());
             assertEquals(1,adminJson(app,filter,admin).path("total").asInt());
+        }
+    }
+
+    @Test void taskProjectEvidenceOnlyContainsRealPassingSnapshotsForTheCurrentLearner() throws Exception {
+        try (var app = start()) {
+            String first = token(register(app,"project-card-owner"));
+            String second = token(register(app,"project-card-neighbor"));
+            String owner = json.readTree(request(app, "GET", "/auth/me", null, first, null).body()).path("userId").asText();
+            var storage = app.getBean(dev.codesomething.storage.LearningDataSource.class);
+            storage.inLearningTransaction(owner, jdbc -> {
+                for (String stage : java.util.List.of("a-read", "a-create", "a-pagination", "a-transfer")) {
+                    String now = "2026-12-02T00:00:00Z";
+                    String digest = "snapshot-" + stage;
+                    jdbc.update("INSERT INTO workspace_bindings VALUES(?,'browser','task-manager','1.0.0',?,'hash',?)", stage, stage, now);
+                    jdbc.update("INSERT INTO submissions VALUES(?,?,'task-manager','1.0.0',?,?,?,?)",
+                        stage, stage, stage, digest, new byte[]{0}, now);
+                    String report = json.writeValueAsString(java.util.Map.of(
+                        "snapshotDigest", stage.equals("a-transfer") ? "other-snapshot" : digest,
+                        "courseVersion", "1.0.0", "stageId", stage, "functionalPassed", true,
+                        "assertions", java.util.List.of(java.util.Map.of("passed", !stage.equals("a-pagination")))));
+                    jdbc.update("""
+                        INSERT INTO check_jobs(id,submission_id,binding_id,idempotency_key,status,report,created_at,finished_at)
+                        VALUES(?,?,?,'attempt',?,?,?,?)
+                        """, stage, stage, stage, stage.equals("a-create") ? "business_error" : "passed", report, now, now);
+                }
+                return null;
+            });
+            String path = "/api/v1/learning/progress/task-manager/1.0.0";
+            var mine = json.readTree(request(app,"GET",path,null,first,null).body());
+            assertEquals(0, mine.path("completions").size());
+            assertEquals(1, mine.path("projectChecks").size());
+            assertEquals("a-read", mine.path("projectChecks").get(0).path("stageId").asText());
+            assertEquals("snapshot-a-read", mine.path("projectChecks").get(0).path("snapshotDigest").asText());
+            var theirs = json.readTree(request(app,"GET",path,null,second,null).body());
+            assertTrue(theirs.path("projectChecks").isArray());
+            assertEquals(0, theirs.path("projectChecks").size());
         }
     }
 

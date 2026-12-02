@@ -4,8 +4,9 @@ import {useEffect,useRef,useState} from 'react';
 import {useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {errorMessage,schoolRequest} from '../school-api';
 import {discardExamDraft,draftPath,examApi,examRoute,kindNames,kinds,useExamRead,type Mistake,type Overview,type Work} from './exam-api';
-import {DiscardDraftButton,ExamHeader,ExamReadState,ExportActions,ItemFeedback,itemMarkdown,SyntaxGuide,questionHeading} from './ExamShared';
+import {DiscardDraftButton,ExamHeader,ExamReadState,ItemFeedback,SyntaxGuide,questionHeading} from './ExamShared';
 import {ExamQuestion} from './ExamQuestion';
+import {ReviewExport} from './ReviewExport';
 
 export default function ExamMistakes() {
   const {courseId=''} = useParams();
@@ -50,8 +51,8 @@ export default function ExamMistakes() {
 
   return <div className="page exam-page exam-print-page">
     <ExamHeader title="错题回顾与重练" back={base} summary={data?'筛选结果 '+filtered.length+' 题 · 全部 '+all.length+' 题':undefined}>
-      {data && <><SyntaxGuide/><ExportActions name="数据库原理-错题回顾" content={()=>
-        ['# 错题回顾',...filtered.map(m=>m.paperTitle+' · 答错 '+m.count+' 次 · '+(m.mastered?'已掌握':'待攻克')+'\n\n'+itemMarkdown(m.item))].join('\n\n')}/></>}
+      {data && <><SyntaxGuide/><ReviewExport entries={all} labTitles={overview.data?.labTitles}
+        source="导出本课程错题本，使用每道题最近一次答错的记录。"/></>}
     </ExamHeader>
     {data ? <>
       <section className="card exam-panel exam-screen">

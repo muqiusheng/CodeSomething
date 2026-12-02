@@ -84,7 +84,7 @@ SQL 判分反馈从上到下显示得分状态、执行报错或实际查询结�
 
 桌面工作台移除重复快捷链接和工具区内层胶囊，HTTP双栏任务态将课程页签收进左岛顶部。浮窗缩放手柄内缩8px，以覆盖方式布置。课内实战在640px及以下将运行、保存和更多操作同排，次级操作可展开，禁用运行按钮用高对比灰底呈现。
 
-本机验收结果见 `new-system/docs/acceptance/bento-craft/results.json`，可用 [Bento Craft 浏览器脚本](new-system/frontend/tests/browser/check-bento-craft.mjs)复查。
+本机验收结果见 `new-system/docs/acceptance/bento-craft/results.json`，可用 [Bento Craft 浏览器脚本](new-system/frontend/tests/browser/archive/check-bento-craft.mjs)复查。
 
 2026年11月22日，Instabox主站和悉尼、上海备用站同步发布前端0.30.2，包含轻盈绿洲六项精修及首页目录卡片。三站使用同一份本机构建产物，前端入口和favicon校验和一致，主站公开HTTPS的JS/CSS校验通过。各站服务和SQLite健康正常，后端0.6.1容器标识、镜像、启动时间逐一核对一致。主站保留邀请码注册，两个备用站的注册及发码入口跳往主站，写入返回409。
 
@@ -100,7 +100,7 @@ SQL 判分反馈从上到下显示得分状态、执行报错或实际查询结�
 
 首页依次呈现焦点任务、五阶段模块进度、接口沙盒与复习雷达。续学位置和目标预览读取原课程目录与章内计划。每日时长显示偏好里的计划分钟数，进度和复习数字读取既有接口。沙盒沿用明确标识的模拟响应。HTTP、Boot、项目A/B、SQL和课内实战沿用原有编辑器及结果交互，以12px画布间隙区分工作区。各学习页面共用表面、控件和可见焦点，尊重两种减少动态效果设置。
 
-[浏览器验收脚本](new-system/frontend/tests/browser/check-bento-craft.mjs)
+[浏览器验收脚本](new-system/frontend/tests/browser/archive/check-bento-craft.mjs)
 
 本机工作区36项单测通过。GitHub提交候选32项单测通过，Tlias讲义校验使用本机已导入资料。浏览器检查67组布局及九套配色的18组明暗对比度。按钮和品牌前景达到要求，最细品牌笔画最低约4.61:1，薄荷霓虹浅色超过5:1。移动菜单、侧栏图标对齐、沙盒响应、跟随系统主题、减少动效、任务栏调宽和结果浮窗双轴移动及缩放通过。路径、项目、课内实战大厅、复习、作品、个人中心和设置另在390px检查页面宽度。
 

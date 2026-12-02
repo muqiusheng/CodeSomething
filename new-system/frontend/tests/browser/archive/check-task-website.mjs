@@ -10,7 +10,7 @@ import {promisify} from 'node:util';
 import {contentDepth} from './content-depth-stage-1.mjs';
 
 const exec=promisify(execFile);
-const system=fileURLToPath(new URL('../../../',import.meta.url));
+const system=fileURLToPath(new URL('../../../../',import.meta.url));
 const frontend=join(system,'frontend');
 const depth=process.argv.includes('--content-depth-stage-1');
 const output=join(system,'docs/acceptance',depth?'content-depth-stage-1':'task-website');

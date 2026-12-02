@@ -127,17 +127,22 @@ test('only the public homepage and successful favicon responses drop upstream ro
 test('the monitor stays idle outside the window and queries only configured machine management endpoints', async t => {
     const now = Date.parse('2026-11-25T16:00:00Z');
     t.mock.method(Date, 'now', () => now);
+    const warn = t.mock.method(console, 'warn', () => {});
+    const log = t.mock.method(console, 'log', () => {});
     const visited = [];
     t.mock.method(globalThis, 'fetch', async (url, options) => {
+        if (options.redirect === 'error') throw new TypeError('Unsupported redirect mode');
+        assert.equal(options.redirect, 'manual');
         const id = url.split('/').at(-1);
-        assert.equal(options.headers['X-API-Key'], `fake-read-key-${id}`);
+        assert.equal(options.headers.get('X-API-Key'), `fake-read-key-${id}`);
+        assert.equal(options.headers.get('Accept'), 'application/json');
         visited.push(url);
         if (url.endsWith('/judge')) return new Response(null, {status: 503});
-        return Response.json({state: 'running', cooldownUntil: null});
+        return Response.json({state: id === 'builder' ? 'suspended' : 'running', cooldownUntil: null});
     });
     const config = {
-        INSTABOX_READ_TOKEN: 'fake-read-key-main',
-        INSTABOX_MACHINE_ID: 'main',
+        INSTABOX_READ_TOKEN: '  fake-read-key-main\r\n',
+        INSTABOX_MACHINE_ID: ' main ',
         INSTABOX_JAVA_MACHINE_ID: 'judge',
         INSTABOX_JAVA_READ_TOKEN: 'fake-read-key-judge',
         INSTABOX_BUILD_MACHINE_ID: 'builder',
@@ -145,8 +150,148 @@ test('the monitor stays idle outside the window and queries only configured mach
     };
     await monitor.scheduled({scheduledTime: Date.parse('2026-11-25T10:20:00Z')}, config);
     assert.deepEqual(visited, []);
+    const clock = t.mock.method(Date, 'now', () => Date.parse('2026-11-25T17:00:00Z'));
+    await monitor.scheduled({scheduledTime: now}, config);
+    assert.deepEqual(visited, []);
+    clock.mock.restore();
     await assert.rejects(monitor.scheduled({scheduledTime: now}, config), AggregateError);
     assert.deepEqual(visited, ['main', 'judge', 'builder'].map(id => `https://api.instabox.sh/v1/machines/${id}`));
+    assert.deepEqual(log.mock.calls.map(call => {
+        const {machine, state} = call.arguments[1];
+        return [machine, state];
+    }).sort(), [['codesomething', 'running'], ['maqibu2', 'suspended']]);
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments[1]), [{
+        machine: 'maqibu', scheduledAt: new Date(now).toISOString(),
+        stage: 'response', code: 'http_error', httpStatus: 503,
+    }]);
+});
+
+test('monitor reports a transport failure without exposing raw errors or credentials', async t => {
+    const now = Date.parse('2026-11-26T10:30:00Z');
+    t.mock.method(Date, 'now', () => now);
+    const warn = t.mock.method(console, 'warn', () => {});
+    const secret = 'synthetic-secret-in-error';
+    const raw = new TypeError(secret, {cause: new Error(secret)});
+    raw.name = secret;
+    const fetch = t.mock.method(globalThis, 'fetch', async () => { throw raw; });
+    const config = {INSTABOX_MACHINE_ID: 'main', INSTABOX_READ_TOKEN: secret};
+
+    await assert.rejects(monitor.scheduled({scheduledTime: now}, config), error => {
+        assert.ok(error instanceof AggregateError);
+        assert.equal(error.errors.length, 1);
+        assert.equal(error.errors[0].message, 'codesomething: fetch_failed');
+        assert.equal(error.errors[0].cause, undefined);
+        return true;
+    });
+    assert.equal(fetch.mock.callCount(), 1);
+    const diagnostics = warn.mock.calls.map(call => call.arguments[1]);
+    assert.deepEqual(diagnostics.find(entry => entry.machine === 'codesomething'), {
+        machine: 'codesomething', scheduledAt: new Date(now).toISOString(), stage: 'fetch', code: 'fetch_failed',
+    });
+    assert.ok(!JSON.stringify(warn.mock.calls.map(call => call.arguments)).includes(secret));
+});
+
+test('monitor stops redirects and rejects malformed and unexpected JSON without logging response content', async t => {
+    const now = Date.parse('2026-11-26T10:30:00Z');
+    t.mock.method(Date, 'now', () => now);
+    const warn = t.mock.method(console, 'warn', () => {});
+    const log = t.mock.method(console, 'log', () => {});
+    const sentinel = 'synthetic-secret-in-response';
+    const config = {INSTABOX_MACHINE_ID: 'main', INSTABOX_READ_TOKEN: sentinel};
+    const fetch = t.mock.method(globalThis, 'fetch', async () => response);
+
+    let response;
+    for (const [status, stage, code, makeResponse] of [
+        [302, 'response', 'unexpected_redirect', () => new Response(sentinel, {
+            status: 302, headers: {Location: 'https://redirect.example.test/' + sentinel},
+        })],
+        [200, 'json', 'invalid_json', () => new Response('<html>' + sentinel)],
+        [200, 'json', 'invalid_machine_status', () => Response.json({detail: sentinel})],
+        [200, 'json', 'invalid_machine_status', () => Response.json(null)],
+        [200, 'body', 'body_failed', () => new Response(new ReadableStream({
+            start(controller) { controller.error(new TypeError(sentinel)); },
+        }))],
+    ]) {
+        response = makeResponse();
+        warn.mock.resetCalls();
+        fetch.mock.resetCalls();
+        await assert.rejects(monitor.scheduled({scheduledTime: now}, config), AggregateError);
+        assert.equal(fetch.mock.callCount(), 1);
+        assert.equal(fetch.mock.calls[0].arguments[1].redirect, 'manual');
+        assert.deepEqual(warn.mock.calls.map(call => call.arguments[1]).find(entry => entry.machine === 'codesomething'), {
+            machine: 'codesomething', scheduledAt: new Date(now).toISOString(), stage, code, httpStatus: status,
+        });
+        assert.ok(!JSON.stringify(warn.mock.calls.map(call => call.arguments)).includes(sentinel));
+    }
+
+    response = Response.json({state: sentinel, runStartedAt: sentinel, maxRunMinutes: sentinel, cooldownUntil: sentinel});
+    await monitor.scheduled({scheduledTime: now}, config);
+    assert.equal(log.mock.callCount(), 1);
+    assert.deepEqual(log.mock.calls[0].arguments[1], {
+        machine: 'codesomething', scheduledAt: new Date(now).toISOString(),
+        state: 'unknown', runStartedAt: null, maxRunMinutes: null, cooldownUntil: null,
+    });
+});
+
+test('monitor checks binding types and header values before fetching', async t => {
+    const now = Date.parse('2026-11-26T10:30:00Z');
+    t.mock.method(Date, 'now', () => now);
+    const warn = t.mock.method(console, 'warn', () => {});
+    const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('invalid bindings must not send a request'));
+    const config = {
+        INSTABOX_MACHINE_ID: 'main',
+        INSTABOX_READ_TOKEN: 'synthetic-key\r\nInjected: synthetic-value',
+        INSTABOX_JAVA_MACHINE_ID: {value: 'synthetic-id'},
+        INSTABOX_JAVA_READ_TOKEN: 'synthetic-key',
+        INSTABOX_BUILD_MACHINE_ID: '   ',
+        INSTABOX_BUILD_READ_TOKEN: 'synthetic-key',
+    };
+    await assert.rejects(monitor.scheduled({scheduledTime: now}, config), error => {
+        assert.deepEqual(error.errors.map(failure => failure.message), [
+            'codesomething: invalid_read_key_header', 'maqibu: invalid_machine_id',
+        ]);
+        return true;
+    });
+    assert.equal(fetch.mock.callCount(), 0);
+    const diagnostics = warn.mock.calls.map(call => call.arguments[1]);
+    assert.deepEqual(diagnostics.map(({machine, stage, code}) => [machine, stage, code]), [
+        ['codesomething', 'config', 'invalid_read_key_header'],
+        ['maqibu', 'config', 'invalid_machine_id'],
+        ['maqibu2', 'config', 'credentials_missing'],
+    ]);
+    assert.ok(!JSON.stringify(diagnostics).includes('synthetic-'));
+});
+
+test('monitor applies the same 15-second deadline to fetch and reading the response body', async t => {
+    const now = Date.parse('2026-11-26T10:30:00Z');
+    t.mock.method(Date, 'now', () => now);
+    t.mock.timers.enable({apis: ['setTimeout']});
+    const warn = t.mock.method(console, 'warn', () => {});
+    const onAbort = (signal, reject) => signal.addEventListener('abort', () => reject(signal.reason), {once: true});
+    let request;
+    t.mock.method(globalThis, 'fetch', async (url, {signal}) => {
+        if (url.endsWith('/main')) {
+            request = signal;
+            return new Promise((_, reject) => onAbort(signal, reject));
+        }
+        return new Response(new ReadableStream({
+            start(controller) { onAbort(signal, error => controller.error(error)); },
+        }));
+    });
+    const result = monitor.scheduled({scheduledTime: now}, {
+        INSTABOX_MACHINE_ID: 'main', INSTABOX_READ_TOKEN: 'test-main-key',
+        INSTABOX_JAVA_MACHINE_ID: 'judge', INSTABOX_JAVA_READ_TOKEN: 'test-judge-key',
+    });
+    const rejected = assert.rejects(result, AggregateError);
+    await Promise.resolve();
+    t.mock.timers.tick(14999);
+    assert.equal(request.aborted, false);
+    t.mock.timers.tick(1);
+    await rejected;
+    const timeouts = warn.mock.calls.map(call => call.arguments[1]).filter(entry => entry.code === 'timeout');
+    assert.deepEqual(timeouts.map(({machine, stage, httpStatus}) => [machine, stage, httpStatus]).sort(), [
+        ['codesomething', 'fetch', undefined], ['maqibu', 'body', 200],
+    ]);
 });
 
 test('production cron fires every ten minutes within the UTC windows', () => {

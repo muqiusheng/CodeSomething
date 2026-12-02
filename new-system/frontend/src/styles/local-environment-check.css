@@ -1,0 +1,73 @@
+.local-environment-check {
+  min-width: 0;
+  margin-block-start: var(--space-3);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.local-environment-check > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.local-environment-check > summary::-webkit-details-marker { display: none; }
+.local-environment-check[open] > summary svg { transform: rotate(180deg); }
+.local-environment-check summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.local-environment-body {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-2) var(--space-3);
+  font-size: .875rem;
+}
+
+.local-environment-platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-2);
+}
+
+.local-environment-platforms > section {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.local-environment-platforms h4 { margin: 0 0 var(--space-2); }
+.local-environment-body p { margin: 0; }
+.local-environment-body code { overflow-wrap: anywhere; }
+.local-environment-platforms pre {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.local-environment-platforms pre code { white-space: inherit; }
+.local-environment-fixes > details {
+  padding-block-end: var(--space-2);
+  border-block-start: 1px solid var(--border);
+}
+.local-environment-fixes summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.local-environment-fixes p { margin-block-end: var(--space-2); }
+.local-environment-fixes a { text-decoration: underline; }
+.folder-project-workspace > .local-environment-check { margin: var(--space-2); }

@@ -1,3 +1,4 @@
+import {LocalEnvironmentCheck} from '../shared/LocalEnvironmentCheck';
 import {useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {useAuth} from '../../auth/AuthContext';
@@ -10,6 +11,7 @@ import {webPractice} from '../journey/electives';
 import {CopyableCode} from '../shared/CopyableCode';
 import {taskApiPassed} from '../../projects/website-progress';
 import {taskWebsiteChecks,taskWebsitePath,useTaskWebsiteChecklist} from './useTaskWebsiteChecklist';
+import {TaskProjectExport} from './TaskProjectExport';
 import template from './task-website-template.html?raw';
 import '../../../styles/task-website.css';
 
@@ -65,6 +67,7 @@ export function FrontendBridge({progress}:{progress:LearningProgress}){
    <div className="task-website-actions" data-tour="explore-outline">
     <Link className="button primary" to={'/learn/task-manager/1.0/'+resumeStage+'?mode=local'}>去本地 IDEA 工作区 <ArrowRight size={16} aria-hidden="true"/></Link>
     <Link className="button secondary" to="/learn/web-basics?from=website">回到我的极简待办页</Link>
+    <TaskProjectExport progress={progress}/>
    </div>
   </header>
 
@@ -78,14 +81,7 @@ export function FrontendBridge({progress}:{progress:LearningProgress}){
       <li>按项目里的 <code>RUN.md</code> 或本地 IDEA 工作区说明连上自己的 MySQL，然后启动 Spring Boot。</li>
       <li>打开 <a href="http://localhost:8080/index.html" target="_blank" rel="noreferrer">http://localhost:8080/index.html</a>。如果改过端口，把 8080 换成自己的端口。</li>
      </ol>
-     <details className="task-website-mysql task-website-disclosure">
-      <summary><span>本机 MySQL 连不上怎么查</span><ChevronDown size={16} className="disclosure-chevron" aria-hidden="true"/></summary>
-      <ul>
-       <li>先确认本机 MySQL 服务或 Docker MySQL 容器已启动，端口处于监听状态。</li>
-       <li>核对应用数据库连接串里的端口（如本地独立安装常用 <code>3306</code>，练习实例常用 <code>13318</code>），确保配置与实际端口一致。</li>
-       <li>如果提示端口已被占用，先核对当前在用的 MySQL 实例。换端口后，同步修改项目连接串，再重启 Spring Boot。</li>
-      </ul>
-     </details>
+     <LocalEnvironmentCheck/>
      <p>页面和 Java 接口用相同的协议、主机和端口，这就叫同源。<code>fetch('/api/tasks')</code> 会用当前网页的地址找到 Java 接口。</p>
     </section>
 

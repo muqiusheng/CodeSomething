@@ -29,7 +29,11 @@ class ExamSqlRunner {
             this(label, points, score, status, message, diff, expected, actual, null, null, null);
         }
     }
-    record Grade(String status, int score, List<CheckResult> checks, Integer errorLine, ExamSqlScript.Diagnostic error) {
+    record Grade(String status, int score, List<CheckResult> checks, Integer errorLine,
+                 ExamSqlScript.Diagnostic error, boolean poolFull) {
+        Grade(String status, int score, List<CheckResult> checks, Integer errorLine, ExamSqlScript.Diagnostic error) {
+            this(status, score, checks, errorLine, error, false);
+        }
         Grade(String status, int score, List<CheckResult> checks) {
             this(status, score, checks, null, null);
         }
@@ -155,7 +159,7 @@ class ExamSqlRunner {
                 return new Grade("graded", results.stream().mapToInt(CheckResult::score).sum(), results, errorLine, sqlError);
             }
         } catch (MysqlEnvironment.Failure e) {
-            if ("environment_error".equals(e.status)) return new Grade("unavailable", 0, List.of());
+            if ("environment_error".equals(e.status)) return new Grade("unavailable", 0, List.of(), null, null, e.poolFull());
             String advice = "请缩小数据范围或简化查询后再重试。";
             var diag = new ExamSqlScript.Diagnostic(0, 0, e.getMessage(), advice);
             return new Grade("graded", 0, q.checks().stream().map(check -> new CheckResult(check.label(), check.points(),

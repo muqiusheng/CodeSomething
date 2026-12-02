@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const system=fileURLToPath(new URL('../../../',import.meta.url));
+const system=fileURLToPath(new URL('../../../../',import.meta.url));
 const frontend=join(system,'frontend');
 const outputs=join(system,'docs/acceptance/coding-workspace-refinement');
 const root=resolve(tmpdir());

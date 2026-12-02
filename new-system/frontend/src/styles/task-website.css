@@ -76,7 +76,6 @@
 .mini-web-page {margin:0 0 12px;color:var(--text-secondary);font-size:.9rem}
 
 .task-website-code-step > summary {cursor:default}
-.task-website-mysql li {margin-block:var(--space-2);line-height:1.65}
 .task-website-next {background:var(--surface-muted);padding:var(--space-3);border-radius:var(--radius-md)}
 
 .task-website-recipe-link {margin-block:var(--space-4) 0}

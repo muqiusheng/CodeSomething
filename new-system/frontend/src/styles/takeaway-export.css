@@ -1,0 +1,107 @@
+.modal-content.takeaway-modal {
+  width: min(760px, calc(100vw - 28px));
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.takeaway-modal > :is(.modal-heading, .modal-description, .takeaway-actions) {flex: none;}
+.project-card-body, .review-export-document {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.project-card-body {padding: 2px 4px;}
+.takeaway-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.takeaway-modal label {
+  display: grid;
+  gap: 5px;
+  font-size: .875rem;
+}
+.takeaway-modal :is(.textarea, .select) {
+  color: var(--text);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.takeaway-modal .select {min-height: 38px; padding-inline: 8px;}
+.takeaway-modal .textarea {width: 100%; min-width: 0; padding: 7px 9px; resize: vertical;}
+.takeaway-modal :is(.textarea, .select, .review-export-document):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.takeaway-fields {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.takeaway-fields legend {padding: 0; margin-bottom: 5px; font-weight: 650;}
+.takeaway-fields .textarea {min-height: 4rem;}
+.takeaway-field-note {margin: 0; color: var(--text-secondary); font-size: .8125rem;}
+.takeaway-modal .takeaway-markdown {
+  min-height: 13rem;
+  font: .8125rem/1.55 Consolas, monospace;
+}
+.review-export-document {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: clamp(12px, 3vw, 24px);
+  overflow-wrap: anywhere;
+}
+.review-export-document h1 {display: none; margin: 0 0 6px;}
+.review-export-document h2 {font-size: 1rem; margin: 18px 0 6px;}
+.review-export-document h3, .review-export-document h4 {font-size: .875rem; margin: 0 0 4px;}
+.review-export-document p, .review-export-document ul {margin: 0 0 8px; white-space: pre-line;}
+.review-export-document ul {padding-inline-start: 1.4em; list-style: disc;}
+.review-export-document pre {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-muted);
+  color: inherit;
+  font: .8125rem/1.5 Consolas, monospace;
+}
+.review-export-question {border-top: 1px solid var(--border); padding-block: 12px 4px;}
+
+@media print {
+  @page takeaway-review {size: A4; margin: 16mm;}
+  body:has(> .review-export-modal) {margin: 0; overflow: visible !important; color-scheme: light;}
+  body:has(> .review-export-modal) > :not(.review-export-modal),
+  .review-export-modal > :not(.review-export-document) {display: none !important;}
+  .modal-content.review-export-modal {
+    all: revert;
+    display: block;
+    color: #111;
+    background: #fff;
+    font: 10.5pt/1.4 "Times New Roman", SimSun, serif;
+    page: takeaway-review;
+  }
+  .review-export-modal .review-export-document {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #fff;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  .review-export-document h1 {display: block; font-size: 18pt;}
+  .review-export-document h2 {font-size: 13pt;}
+  .review-export-document h3, .review-export-document h4 {font-size: 11pt;}
+  .review-export-document :is(h1, h2, h3, h4) {break-after: avoid-page;}
+  .review-export-document pre {background: none; border: 1px solid #bbb; font-size: 9pt;}
+  .review-export-question {border-color: #bbb; break-inside: avoid-page;}
+}

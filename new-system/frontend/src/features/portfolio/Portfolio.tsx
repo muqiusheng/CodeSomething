@@ -3,7 +3,7 @@ import {TaskLink} from '../../components/layout/NewTabLink';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {ArrowRight} from 'lucide-react';
-import {learningRequest,refreshLearning,type CheckReport} from '../../api/learning-api';
+import {refreshLearning,type CheckReport} from '../../api/learning-api';
 import {localState} from '../../api/browser-state.mjs';
 import {useScopedRead} from '../../hooks/useScopedRead';
 import {PageSkeleton} from '../../components/shared/LoadingState';
@@ -18,6 +18,9 @@ import {active} from '../../api/projects-api';
 import {findTemplate,portfolioTemplates,templateDesign} from './portfolio-workshop';
 import {designPrompts,parseDesign,serializeDesign} from './portfolio-design';
 import {PortfolioPractice,PortfolioArchive,PortfolioCode} from './PortfolioSteps';
+import {ProjectCardExport} from './ProjectCardExport';
+import {portfolioProjectCard} from './project-card';
+import {portfolioRequest} from './portfolio-api';
 import '../../styles/project-studio.css';
 import '../../styles/portfolio.css';
 
@@ -28,7 +31,6 @@ export type Work={route:string;step:string;id:string;theme:string;ruleVersion:st
 export type Action=(fn:()=>Promise<void>)=>Promise<void>;
 export type Mutate=(path:string,body:unknown)=>Promise<Work>;
 export type Phase='core'|'transfer';
-export const portfolioRequest=<T,>(path:string,body?:unknown)=>learningRequest<T>('/portfolio'+path,body);
 export const stateName:Record<string,string>={draft:'设计草稿','in-progress':'正在实践','evidence-ready':'工程证据齐备'};
 
 const milestones=[
@@ -93,6 +95,7 @@ export function Portfolio(){
    <h1>{id?work?.theme??'作品工坊':'独立作品 C · 手把手作品工坊'}</h1>
    <div className="portfolio-header-actions">
     {work&&<LearningBookmark title={work.theme} source="独立作品" href={work.route}/>}
+    {work&&<ProjectCardExport key={work.id} markdown={portfolioProjectCard(work)}/>}
     {id&&<Link className="button secondary" to={withLesson('/portfolio')}>全部作品</Link>}
     {journeyLesson&&<Link className="button secondary" to={lessonHref(journeyLesson.id)}>返回第 {journeyLesson.number} 节 · {journeyLesson.title}</Link>}
    </div>

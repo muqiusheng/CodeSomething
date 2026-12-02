@@ -731,7 +731,7 @@ export function BrowserWorkspace({
           >
             {report ? (
               <CheckJobReport job={report} action={completionAction} workshop={workshop} trialStep={trial?.step}
-                nextHref={nextHref} nextLabel={nextLabel} onLocation={locate}/>
+                nextHref={nextHref} nextLabel={nextLabel} onLocation={locate} sourcePaths={Object.keys(files)}/>
             ) : (
               <p className="workspace-result-empty">
                 {running(job) ? '正在隔离环境中编译运行…' : '运行代码后，在这里查看实际响应与检查反馈。'}
