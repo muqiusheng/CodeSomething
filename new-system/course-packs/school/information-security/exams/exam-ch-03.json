@@ -1,0 +1,290 @@
+{
+  "id": "exam-ch-03",
+  "title": "第三章 认证与密钥管理专项卷",
+  "group": "specialty",
+  "labId": "ch-03-authentication",
+  "questions": [
+    {
+      "id": "is-ch-03-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "一条指令格式合法，但仍需确认它来自声称的发送方且中途未变。首先需要什么？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "消息鉴别"
+      ],
+      "explanation": "第三章 （1）P4–5。语法正确无法证明消息的来历。",
+      "options": {
+        "A": "访问日志轮转",
+        "B": "数据压缩",
+        "C": "带宽隔离",
+        "D": "消息鉴别"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-03-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "对通信双方共享密钥的系统，哪种机制专门给可见消息附带完整性校验标签？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "MAC"
+      ],
+      "explanation": "第三章 （1）P7–8。MAC 将消息与共享秘密绑定。",
+      "options": {
+        "A": "MAC",
+        "B": "无密钥摘要",
+        "C": "可逆压缩",
+        "D": "公钥目录"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-03-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "HMAC 的内外两次散列以什么区别两层密钥派生输入？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "HMAC"
+      ],
+      "explanation": "第三章 （1）P11–12。内层与外层分别异或不同常量。",
+      "options": {
+        "A": "把输出标签反转",
+        "B": "不同的填充常量 ipad 和 opad",
+        "C": "以接收 IP 取代密钥",
+        "D": "消息长度为零"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-03-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "两方共持 MAC 密钥时，第三方无法只凭标签确定是哪个共享者生成。若需独立验证，应选？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "数字签名"
+      ],
+      "explanation": "第三章 （1）P13–14。两方都能算 MAC，签名把生成权留给签名者。",
+      "options": {
+        "A": "压缩消息",
+        "B": "把二者换成同一个账号",
+        "C": "数字签名及可信公钥绑定",
+        "D": "再发一个无密钥哈希"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-03-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "门禁要求刷卡并输入口令，其身份依据属于哪一组合？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "身份依据"
+      ],
+      "explanation": "第三章 （2）P4。卡是拥有的，口令是知道的。",
+      "options": {
+        "A": "两个生物特征",
+        "B": "两个持有物",
+        "C": "生物特征与环境属性",
+        "D": "持有物与所知秘密"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-03-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "Markov 先验口令检查使用什么信号？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "Markov 口令"
+      ],
+      "explanation": "第三章 （2）P8。概率较高的组合更可预测，适合提示拒绝弱口令。",
+      "options": {
+        "A": "字符序列在模型下的转移概率",
+        "B": "证书吊销时间",
+        "C": "口令文件的行号",
+        "D": "登录机器的 MAC 地址"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-03-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "A 要建立会话，主动向分配中心 KDC 请求会话密钥。该流程叫什么？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "密钥分配"
+      ],
+      "explanation": "第三章 （2）P15。请求由通信方先发起。",
+      "options": {
+        "A": "密码清除",
+        "B": "拉模式",
+        "C": "推模式",
+        "D": "根证书签发"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-03-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "X.509 终端实体证书主要绑定什么内容？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "PKI"
+      ],
+      "explanation": "第三章 （2）P18–20。由 CA 签名使这种绑定可验证。",
+      "options": {
+        "A": "两个数据库角色",
+        "B": "所有站点的共享会话密钥",
+        "C": "主体身份与公钥",
+        "D": "主体口令与私钥"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-03-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "仅依靠能解出格式正确的随机消息，可以无条件保证来源及完整性。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "消息鉴别"
+      ],
+      "explanation": "第三章 （1）P6–9。随机消息缺乏可辨识结构，应使用具备明确鉴别能力的机制。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-03-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "传统 UNIX 口令机制的 12 位盐有 4096 种取值。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "UNIX 盐值"
+      ],
+      "explanation": "第三章 （2）P6。2¹²=4096，主要提高跨账户复用预计算表的成本。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-03-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "使用旧会话材料必须核验其新鲜性，机密传输本身不能证明消息属于本次会话。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "认证协议"
+      ],
+      "explanation": "第三章 （2）P9–10。认证协议要把挑战或时间信息绑定到交互。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-03-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "X9.17 在课件中用于定义 X.509 证书的主体字段。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "密钥生成"
+      ],
+      "explanation": "第三章 （2）P17。课件将 X9.17 放在随机密钥生成一节。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-03-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "课件二选一鉴别模型中，对每条消息有两种标签。在均匀密钥、给定观察后目标标签仍等可能的条件下，分别推导假冒和替换成功率。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "无条件安全认证码"
+      ],
+      "explanation": "第三章 （1）P15–16。替换必须在已观察到原消息的条件下计算，不能直接照搬无条件概率。",
+      "referenceAnswer": "1. 目标合法标签在当前可用信息下各以 1/2 概率出现。\n2. 没有原报文时，任猜一个固定标签，命中概率 1/2；随机混猜的加权和仍为 1/2。\n3. 即使观察到原消息及其标签，对新消息仍有两个等可能合法标签，猜中为 1/2。\n4. 此结果取决于课件编码规则及条件均匀性，计算能力不能改变这两种等可能性。",
+      "rubric": [
+        {
+          "label": "写出概率前提",
+          "points": 4
+        },
+        {
+          "label": "推导假冒概率",
+          "points": 4
+        },
+        {
+          "label": "推导替换概率",
+          "points": 4
+        },
+        {
+          "label": "说明条件和意义",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-03-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "历史口令系统拟保存带盐验证值，并在设置密码时加上课件的 Markov 检查。分别说明这两项的价值和局限。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "口令保护"
+      ],
+      "explanation": "第三章 （2）P5–8。盐解决跨账户预计算复用，先验检查针对口令可预测性。",
+      "referenceAnswer": "1. 为账号选盐，与口令一起计算验证值；核对时取同一盐重算。\n2. 12 位对应 2¹²=4096 个取值，覆盖所有盐的预计算成本可按此倍数增长。\n3. 盐可随验证值保存，同一账户的盐已知时仍需依赖强口令和专用限速哈希。\n4. 学习字符转移概率，在设定口令时拒绝模型认为过于常见的串，仍需其他认证防护。",
+      "rubric": [
+        {
+          "label": "说明带盐验证",
+          "points": 4
+        },
+        {
+          "label": "计算盐空间",
+          "points": 4
+        },
+        {
+          "label": "说明局限",
+          "points": 4
+        },
+        {
+          "label": "说明 Markov 用途",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-03-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "说明对称 Needham–Schroeder 中 KDC、新鲜性证据的职责，再说明采用证书公开公钥时接收方应检查哪些信息。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "认证协议"
+      ],
+      "explanation": "第三章 （2）P9–10、P18–20。密钥分配、证书信任和协议新鲜性是独立检查。",
+      "referenceAnswer": "1. 受信任中心为参与方分配会话密钥并把发给各方的信息与身份绑定。\n2. 验证本次挑战或受约束的时间信息，避免把旧材料误认成本轮身份凭证。\n3. 检查签名和信任链、预期主体、有效期，以及适用的吊销状态。\n4. 证书绑定身份与公开密钥，协议还需让对方证明掌握与之对应的私钥。",
+      "rubric": [
+        {
+          "label": "说明 KDC 职责",
+          "points": 4
+        },
+        {
+          "label": "说明新鲜性",
+          "points": 4
+        },
+        {
+          "label": "说明证书验证",
+          "points": 4
+        },
+        {
+          "label": "区分证书与持钥证明",
+          "points": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "id": "exam-ch-02",
+  "title": "第二章 密码学基础专项卷",
+  "group": "specialty",
+  "labId": "ch-02-cryptography",
+  "questions": [
+    {
+      "id": "is-ch-02-q01",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "算法规格已公开，审查时仍必须保密的核心参数是什么？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "柯克霍夫原则"
+      ],
+      "explanation": "第二章 （1）P49–50。算法公开便于独立审查，秘密集中在密钥。",
+      "options": {
+        "A": "分组顺序描述",
+        "B": "公开协议版本",
+        "C": "密钥",
+        "D": "加密输入长度"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-02-q02",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "哪个等式表达完善保密？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "完善保密"
+      ],
+      "explanation": "第二章 （1）P17。观察密文不改变对明文的概率判断。",
+      "options": {
+        "A": "P(M=m∣C=c)=1",
+        "B": "P(K=k)=0",
+        "C": "P(C=c∣M=m)=1",
+        "D": "对可观察密文 c，P(M=m∣C=c)=P(M=m)"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-02-q03",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "对 Feistel 一轮，已知 L′、R′ 和轮密钥，旧右半等于什么？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "Feistel"
+      ],
+      "explanation": "第二章 （1）P21。新左半直接承接旧右半。",
+      "options": {
+        "A": "L′",
+        "B": "R′",
+        "C": "L′与R′拼接",
+        "D": "F(R′,K)"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-02-q04",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "DES 的第 16 轮之后，逆置换之前还要做什么？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "DES"
+      ],
+      "explanation": "第二章 （1）P34。按课件流程是置换、迭代、左右交换、逆置换。",
+      "options": {
+        "A": "计算消息摘要",
+        "B": "交换左右半部",
+        "C": "重新生成主密钥",
+        "D": "进行 MixColumns"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-02-q05",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "AES-128 的最后一轮省略哪一步？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "AES"
+      ],
+      "explanation": "第二章 （1）P44。末轮仍保留 S 盒、行移位和轮密钥异或。",
+      "options": {
+        "A": "ShiftRows",
+        "B": "AddRoundKey",
+        "C": "MixColumns",
+        "D": "SubBytes"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-02-q06",
+      "kind": "choice",
+      "points": 4,
+      "prompt": "已知 n=91，且素因子 7 和 13 已知，φ(n) 等于多少？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "RSA"
+      ],
+      "explanation": "第二章 （2）P13–14。不同素数相乘的欧拉函数为 (7−1)(13−1)。",
+      "options": {
+        "A": "91",
+        "B": "90",
+        "C": "84",
+        "D": "72"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-02-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "经典 ElGamal 签名要求 k 与 p−1 互素的直接原因是？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "ElGamal"
+      ],
+      "explanation": "第二章 （3）P18–21。生成签名分量时会用到 k 的模逆。",
+      "options": {
+        "A": "需要求 k 模 p−1 的乘法逆元",
+        "B": "需要让 k 等于私钥",
+        "C": "需要让签名长度等于消息长度",
+        "D": "需要使 p−1 为素数"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-02-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "甲向乙发送加密并签名的文档。甲签名时使用哪把钥匙？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "签名"
+      ],
+      "explanation": "第二章 （3）P14、P27。签名验证归属甲，保密传输使用收件方的公钥封装或协商相关材料。",
+      "options": {
+        "A": "乙的公钥",
+        "B": "甲的私钥",
+        "C": "乙的私钥",
+        "D": "甲的公钥"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-02-envelope",
+      "kind": "choice",
+      "points": 3,
+      "prompt": "数字信封要传送一份大文件。文件和会话密钥分别怎样保护？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "密钥分发"
+      ],
+      "options": {
+        "A": "二者都用发送方公钥加密",
+        "B": "文件直接明文传送，只加密姓名",
+        "C": "文件用对称密钥加密，会话密钥用接收方公钥封装",
+        "D": "先公开会话密钥，再为文件计算普通摘要"
+      },
+      "answer": "C",
+      "explanation": "第二章（2）P7、P24 思考题。对称加密负责大数据的机密性，公钥机制负责安全地把会话密钥交给接收方。"
+    },
+    {
+      "id": "is-ch-02-elgamal-encryption",
+      "kind": "choice",
+      "points": 3,
+      "prompt": "在教材式 ElGamal 加密中，接收者的公钥为 β=αᵃ。发送者用临时指数 k 构造 c₁=αᵏ 和 c₂=m·βᵏ（均模 p）。接收者用哪个量取逆以还原 m？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "ElGamal 加密"
+      ],
+      "options": {
+        "A": "α",
+        "B": "c₁ᵃ",
+        "C": "c₁",
+        "D": "c₂ᵃ"
+      },
+      "answer": "B",
+      "explanation": "由第二章（2）P5 的公钥加密概念与（3）P18–19 的模幂关系延伸。c₁ᵃ=(αᵏ)ᵃ=βᵏ，所以用它的逆元消去密文第二分量中的共享因子。该流程用于保密；签名一题用的是另一套分量和验证等式。"
+    },
+    {
+      "id": "is-ch-02-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "将长度固定的密钥循环扩展到任意消息长度，仍满足课件所示一次一密条件。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "一次一密"
+      ],
+      "explanation": "第二章 （1）P18。循环复用破坏独立随机性和一次性条件。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-02-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "对称加密通信的双方须建立共享秘密，安全分发是单独的问题。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "密钥分发"
+      ],
+      "explanation": "第二章 （2）P24。在没有预共享秘密时，不能指望仅用同一套对称加密解决首次分发。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-02-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "ElGamal 对不同消息重复使用同一个 k，只会影响速度，不会降低签名安全性。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "签名随机数"
+      ],
+      "explanation": "第二章 （3）P21、P27。重复 k 会让签名之间产生关联，严重时会泄露签名私钥。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-02-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "仅把手写签名的图片粘贴到文档，无法让验证方核对图片和正文的密码学绑定。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "签名"
+      ],
+      "explanation": "第二章 （3）P14、P27。图片可复制，数字签名绑定文档内容与签名者密钥。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-02-q13",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "从柯克霍夫原则与熵的角度分析 DES 的保密性。\n设 64 位明文均匀分布，并与一次一密的条件比较。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "完善保密"
+      ],
+      "explanation": "第二章 （1）P17–19、P50 思考题。熵比较要求明文分布前提；位数等长也只是实现完善保密的条件之一。",
+      "referenceAnswer": "1. 假设敌手了解 DES，安全性依赖密钥保密。\n2. 观察密文前后明文分布相同；正确可解密的完善保密体制需 H(K)≥H(M)。\n3. 均匀 64 位块有 H(M)=64，有效密钥 56 位故 H(K)≤56，达不到必要条件。\n4. 等长均匀独立随机密钥且只用一次；固定短密钥的计算安全与此不同。",
+      "rubric": [
+        {
+          "label": "指出设计原则",
+          "points": 3
+        },
+        {
+          "label": "写出完善保密条件",
+          "points": 3
+        },
+        {
+          "label": "比较 DES 的熵",
+          "points": 3
+        },
+        {
+          "label": "说明 OTP 条件",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-ch-02-q14",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "取 p=7、q=13、e=5、M=9，按课件手算 RSA。\n① 求 n、φ(n) 和 d。\n② 求密文并验算解密结果。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "RSA 加解密"
+      ],
+      "explanation": "第二章 （2）P14 例题、P24 思考题。先在模 φ(n) 下求逆，再在模 n 下做加解密模幂。",
+      "referenceAnswer": "1. n=7×13=91，φ(n)=6×12=72。\n2. 5×29=145=2×72+1，故 d=29；公钥为 (91,5)。\n3. 9²≡81，9³≡1 (mod 91)，因此 9⁵≡81，C=81。\n4. C=M⁵，C²⁹≡9¹⁴⁵≡(9³)⁴⁸×9≡9 (mod 91)。",
+      "rubric": [
+        {
+          "label": "计算模数和欧拉函数",
+          "points": 3
+        },
+        {
+          "label": "计算私有指数",
+          "points": 3
+        },
+        {
+          "label": "求密文",
+          "points": 3
+        },
+        {
+          "label": "验算原文",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-ch-02-q15",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "用 n=91、d=29、e=5 对代表值 M=9 生成课件中的 RSA 签名，再手算验签。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "RSA 签名"
+      ],
+      "explanation": "第二章 （3）P17 例题、P27 思考题。本例碰巧密文与签名数值相同，签名用己方私钥，保密加密用对方公钥。",
+      "referenceAnswer": "1. 以签名者私钥指数 d 计算 s=9²⁹ mod 91。\n2. 9²=81，9³=729≡1，29=3×9+2，所以 s=81。\n3. 81²≡9，81⁴≡81，81⁵≡81×81≡9 (mod 91)。\n4. 验签结果等于 M，有效。实用签名应对规范编码后的摘要签名并核实公钥归属。",
+      "rubric": [
+        {
+          "label": "写出签名运算",
+          "points": 3
+        },
+        {
+          "label": "计算签名值",
+          "points": 3
+        },
+        {
+          "label": "计算验证代表值",
+          "points": 3
+        },
+        {
+          "label": "判断并交代用途",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-ch-02-q16",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "给定 p=23、α=5、a=7、k=5、m=3，求 ElGamal 签名及验证等式两侧，并说明 k 的选取要求。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "ElGamal 签名"
+      ],
+      "explanation": "第二章 （3）P18–21 例题。分量 s 的运算模 p−1，验证幂运算模 p；重用 k 危害私钥保密。",
+      "referenceAnswer": "1. 5²≡2、5⁴≡4，β=5⁴×5²×5≡17，γ=5⁴×5≡20 (mod 23)。\n2. 5×9≡1 (mod 22)，m−aγ=−137≡17，s=9×17 mod 22=21。\n3. 模 23 下 17²≡13、17⁴≡8、17⁸≡18、17¹⁶≡2，所以 17²⁰≡16；20²≡9、20⁴≡12、20⁸≡6、20¹⁶≡13，故 20²¹≡15；16×15≡10，5³≡10。\n4. (m,γ,s)=(3,20,21) 有效；k 和 p−1 互素，签名使用安全生成的独立新 k。",
+      "rubric": [
+        {
+          "label": "给出公钥和第一分量",
+          "points": 3
+        },
+        {
+          "label": "给出第二分量",
+          "points": 3
+        },
+        {
+          "label": "验证两边",
+          "points": 3
+        },
+        {
+          "label": "判断签名并说明 k 要求",
+          "points": 3
+        }
+      ]
+    }
+  ]
+}

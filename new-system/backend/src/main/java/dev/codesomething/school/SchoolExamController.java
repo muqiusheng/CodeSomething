@@ -5,6 +5,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping("/api/school/courses/{courseId}/exams")
@@ -12,11 +13,12 @@ class SchoolExamController {
     record PaperCard(String id, String title, String group, String labId, int count, Integer best, Integer latest, String draftId, int questionCount, int maxScore, Map<String, Long> questionCounts) {}
     record Topic(String tag, String labId, int points, int score, int percent) {}
     record Overview(List<PaperCard> papers, int completed, Integer best, Integer average, long pending, List<Topic> topics,
-                    List<ExamStore.Summary> history, String reviewDraft, Map<String, String> labTitles) {}
-    record Work(ExamStore.Draft draft, List<ExamCatalog.VisibleQuestion> questions, long serverNow, boolean outdated) {}
+                    List<ExamStore.Summary> history, String reviewDraft, Map<String, String> labTitles, boolean theory) {}
+    record Work(ExamStore.Draft draft, List<ExamCatalog.VisibleQuestion> questions, long serverNow, boolean outdated, boolean theory) {}
     record Start(String mode, int minutes, boolean shuffle, String fromAttempt, List<String> mistakes) {}
     record Save(long revision, Map<String, List<String>> answers, List<String> stars) {}
-    record Input(List<String> answer, String mode, int offset) {}
+    record Input(List<String> answer, String mode, int offset, JsonNode selection) {}
+    record SelfGrade(JsonNode selection) {}
     record Mastery(boolean mastered) {}
     record PaperInfo(String id, String title, List<ExamCatalog.VisibleQuestion> questions, List<ExamStore.Summary> history) {}
 
@@ -37,7 +39,7 @@ class SchoolExamController {
         var drafts = store.drafts(courseId).stream().collect(Collectors.toMap(ExamStore.Draft::paperId, ExamStore.Draft::id));
         var cards = pack.papers().stream().map(p -> {
             var runs = history.stream().filter(a -> a.paperId().equals(p.id())).toList();
-            var full = runs.stream().filter(a -> a.maxScore() == 100).toList();
+            var full = runs.stream().filter(a -> a.maxScore() == 100 && (!pack.theory() || a.completeGrading())).toList();
             return new PaperCard(p.id(), p.title(), p.group(), p.labId(), runs.size(),
                 full.stream().mapToInt(ExamStore.Summary::score).max().stream().boxed().findFirst().orElse(null),
                 full.isEmpty() ? null : full.getFirst().score(), drafts.get(p.id()), p.questions().size(),
@@ -56,10 +58,10 @@ class SchoolExamController {
             var pair = entry.getValue();
             return new Topic(entry.getKey().getFirst(), entry.getKey().getLast(), pair[0], pair[1], pair[1] * 100 / pair[0]);
         }).sorted(Comparator.comparingInt(Topic::percent).thenComparing(Topic::tag)).toList();
-        var full = history.stream().filter(a -> a.maxScore() == 100).mapToInt(ExamStore.Summary::score).summaryStatistics();
+        var full = history.stream().filter(a -> a.maxScore() == 100 && (!pack.theory() || a.completeGrading())).mapToInt(ExamStore.Summary::score).summaryStatistics();
         return new Overview(cards, (int) cards.stream().filter(c -> c.latest() != null).count(), full.getCount() == 0 ? null : full.getMax(),
             full.getCount() == 0 ? null : (int) Math.round(full.getAverage()), store.mistakes(courseId).stream().filter(m -> !m.mastered()).count(),
-            topics, history, drafts.get("mistake-review"), pack.labTitles());
+            topics, history, drafts.get("mistake-review"), pack.labTitles(), pack.theory());
     }
 
     @GetMapping("/{paperId}")
@@ -152,18 +154,13 @@ class SchoolExamController {
         var work = expired(draft) ? draft : changed(draft, body, index, false);
         var items = work.questionIds().stream().map(q -> grade(courseId, question(index, q), work.answers().getOrDefault(q, List.of()),
             work.order().getOrDefault(q, List.of()))).toList();
-        var scores = new LinkedHashMap<String, Integer>();
-        kinds().forEach(kind -> scores.put(kind, 0));
-        items.forEach(item -> scores.merge(item.question().kind(), item.score(), Integer::sum));
-        int total = scores.values().stream().mapToInt(Integer::intValue).sum();
         int max = items.stream().mapToInt(item -> item.question().points()).sum();
         long elapsed = Math.max(0, (submitted - work.startedAt()) / 1000);
         if (work.minutes() > 0) elapsed = Math.min(elapsed, work.minutes() * 60L);
-        boolean complete = items.stream().noneMatch(item -> item.status().equals("unavailable"));
-        String level = !complete ? "SQL 判题待补" : total * 100 >= max * 85 ? "优秀" : total * 100 >= max * 60 ? "及格" : "待提升";
-        var summary = new ExamStore.Summary(id, paperId, work.title(), work.mode(), total, max, level, scores, elapsed, submitted, complete);
+        var initialScores = pack.theory() ? Map.<String, Integer>of() : Map.of("choice", 0, "boolean", 0, "blank", 0, "sql", 0);
+        var summary = new ExamStore.Summary(id, paperId, work.title(), work.mode(), 0, max, "", initialScores, elapsed, submitted, false);
         try {
-            return store.submit(courseId, draft, new ExamStore.Attempt(summary, items), pack.origins());
+            return store.submit(courseId, draft, ExamStore.scored(summary, items), pack.origins());
         } catch (ApiException conflict) {
             return store.findAttempt(courseId, id, paperId).orElseThrow(() -> conflict);
         }
@@ -174,7 +171,14 @@ class SchoolExamController {
         return store.findAttempt(courseId, id, paperId).orElseThrow(ExamCatalog::missing);
     }
 
-    record Solution(List<String> correct, List<List<String>> acceptedBlanks, String referenceSql, String explanation) {}
+    @PostMapping("/{paperId}/attempts/{id}/questions/{questionId}/self-grade")
+    ExamStore.Attempt selfGrade(@PathVariable String courseId, @PathVariable String paperId, @PathVariable String id,
+                                @PathVariable String questionId, @RequestBody SelfGrade body) {
+        return store.selfGrade(courseId, paperId, id, questionId, rubricSelection(body.selection()), catalog.pack(courseId).origins().get(questionId));
+    }
+
+    record Solution(List<String> correct, List<List<String>> acceptedBlanks, String referenceSql, String explanation,
+                    String referenceAnswer, List<ExamCatalog.RubricPoint> rubric) {}
 
     @GetMapping("/{paperId}/drafts/{id}/questions/{questionId}/solution")
     Solution solution(@PathVariable String courseId, @PathVariable String paperId, @PathVariable String id,
@@ -183,14 +187,14 @@ class SchoolExamController {
         if (attempt.isPresent()) {
             var item = attempt.get().items().stream().filter(question -> question.question().id().equals(questionId))
                 .findFirst().orElseThrow(ExamCatalog::missing);
-            return new Solution(item.correct(), item.acceptedBlanks(), item.referenceSql(), item.explanation());
+            return new Solution(item.correct(), item.acceptedBlanks(), item.referenceSql(), item.explanation(), item.referenceAnswer(), item.rubric());
         }
         var draft = draft(courseId, paperId, id);
         if (!draft.mode().equals("practice"))
             throw new ApiException(HttpStatus.FORBIDDEN, "EXAM_SOLUTION_FORBIDDEN", "考场模式交卷后可查看答案与解析。", Map.of());
         var question = draftQuestion(courseId, draft, questionId);
         return new Solution(question.answer() == null ? List.of() : List.of(question.answer()),
-            question.blanks() == null ? List.of() : question.blanks(), question.referenceSql(), question.explanation());
+            question.blanks() == null ? List.of() : question.blanks(), question.referenceSql(), question.explanation(), question.referenceAnswer(), question.rubric());
     }
 
     @PostMapping("/{paperId}/drafts/{id}/questions/{questionId}/check")
@@ -199,7 +203,8 @@ class SchoolExamController {
         var draft = draft(courseId, paperId, id);
         if (!draft.mode().equals("practice")) throw ApiException.invalid("mode", "考场模式交卷后可查看答案与解析。");
         var q = draftQuestion(courseId, draft, questionId);
-        return grade(courseId, q, answer(q, request.answer()), draft.order().getOrDefault(questionId, List.of()));
+        var result = grade(courseId, q, answer(q, request.answer()), draft.order().getOrDefault(questionId, List.of()));
+        return q.kind().equals("subjective") && request.selection() != null ? result.selfGraded(rubricSelection(request.selection())) : result;
     }
 
     @PostMapping("/{paperId}/drafts/{id}/questions/{questionId}/debug")
@@ -223,9 +228,11 @@ class SchoolExamController {
 
     @PostMapping("/mistakes/{questionId}/check")
     ExamStore.Item recheck(@PathVariable String courseId, @PathVariable String questionId, @RequestBody Input request) {
-        var item = store.mistake(courseId, questionId).item();
-        var result = review(courseId, item, request.answer());
-        if (result.score() == item.question().points()) store.mastery(courseId, questionId, true);
+        var mistake = store.mistake(courseId, questionId);
+        var result = review(courseId, mistake.item(), request);
+        boolean fullScore = result.score() == result.question().points();
+        if (fullScore || (result.question().kind().equals("subjective") && request.selection() != null))
+            store.mastery(courseId, questionId, fullScore, mistake.attemptId());
         return result;
     }
 
@@ -238,7 +245,7 @@ class SchoolExamController {
     @PostMapping("/{paperId}/attempts/{id}/questions/{questionId}/check")
     ExamStore.Item reportCheck(@PathVariable String courseId, @PathVariable String paperId, @PathVariable String id,
                                @PathVariable String questionId, @RequestBody Input request) {
-        return review(courseId, reportQuestion(courseId, paperId, id, questionId), request.answer());
+        return review(courseId, reportQuestion(courseId, paperId, id, questionId), request);
     }
 
     @PostMapping("/{paperId}/attempts/{id}/questions/{questionId}/debug")
@@ -262,13 +269,15 @@ class SchoolExamController {
     private ExamStore.Item grade(String course, ExamCatalog.Question q, List<String> values, List<String> order) {
         var graded = q.kind().equals("sql") ? sql.grade(course, q, first(values)) : null;
         int score = graded == null ? ExamRules.objective(q, values) : graded.score();
-        String status = graded != null && graded.status().equals("unavailable") ? "unavailable" : resultStatus(score, q.points(), values);
+        String status = q.kind().equals("subjective") && values.stream().anyMatch(value -> !value.isBlank()) ? "pending_review"
+            : graded != null && graded.status().equals("unavailable") ? "unavailable" : resultStatus(score, q.points(), values);
         return new ExamStore.Item(ExamCatalog.visible(q, order), values, score, status, q.explanation(),
             q.answer() == null ? List.of() : List.of(q.answer()), q.blanks() == null ? List.of() : q.blanks(),
-            q.referenceSql(), graded == null ? List.of() : graded.checks(), graded == null ? null : graded.error());
+            q.referenceSql(), graded == null ? List.of() : graded.checks(), graded == null ? null : graded.error(), q.referenceAnswer(), q.rubric());
     }
 
-    private ExamStore.Item review(String course, ExamStore.Item item, List<String> input) {
+    private ExamStore.Item review(String course, ExamStore.Item item, Input request) {
+        var input = request.answer();
         var snapshot = item.question();
         var current = catalog.pack(course).questions().get(snapshot.id());
         var order = snapshot.options().stream().map(ExamCatalog.Option::id).toList();
@@ -278,12 +287,30 @@ class SchoolExamController {
         }
         // Keep historical options, prompts, and answer keys together when a pack rewrites a question.
         var values = answer(snapshot.kind(), snapshot.blankCount(), order, input);
+        if (snapshot.kind().equals("subjective")) {
+            var result = new ExamStore.Item(snapshot, values, 0,
+                values.stream().allMatch(String::isBlank) ? "unanswered" : "pending_review", item.explanation(),
+                List.of(), List.of(), null, List.of(), null, item.referenceAnswer(), item.rubric());
+            return request.selection() == null ? result : result.selfGraded(rubricSelection(request.selection()));
+        }
         var blanks = current != null && snapshot.kind().equals("blank") && current.kind().equals("blank")
             && Objects.equals(current.prompt(), snapshot.prompt()) && Objects.equals(current.template(), snapshot.template())
             ? current.blanks() : item.acceptedBlanks();
         int score = ExamRules.objective(snapshot.kind(), snapshot.points(), item.correct(), blanks, values);
         return new ExamStore.Item(snapshot, values, score, resultStatus(score, snapshot.points(), values), item.explanation(),
             item.correct(), blanks, item.referenceSql(), item.checks(), item.sqlError());
+    }
+
+    private static List<Integer> rubricSelection(JsonNode selection) {
+        if (selection == null || !selection.isArray())
+            throw ApiException.invalid("selection", "请提交采分点索引数组。");
+        var indexes = new ArrayList<Integer>();
+        for (var value : selection) {
+            if (!value.isIntegralNumber() || !value.canConvertToInt())
+                throw ApiException.invalid("selection", "采分点索引必须是整数。");
+            indexes.add(value.intValue());
+        }
+        return indexes;
     }
 
     private static String resultStatus(int score, int points, List<String> values) {
@@ -298,7 +325,7 @@ class SchoolExamController {
     private static List<String> answer(String kind, int blanks, Collection<String> options, List<String> values) {
         if (values == null) return List.of();
         int count = kind.equals("blank") ? blanks : 1;
-        int max = kind.equals("sql") ? 8192 : 512;
+        int max = Set.of("sql", "subjective").contains(kind) ? 8192 : 512;
         if (values.size() > count || values.stream().anyMatch(s -> s == null || s.length() > max || s.indexOf(0) >= 0))
             throw ApiException.invalid("answer", "作答格式或长度不符合题目要求。");
         if (!values.isEmpty() && (kind.equals("choice") && !options.contains(values.getFirst())
@@ -308,7 +335,7 @@ class SchoolExamController {
     }
 
     private static String first(List<String> values) { return values.isEmpty() ? "" : values.getFirst(); }
-    private static List<String> kinds() { return List.of("choice", "boolean", "blank", "sql"); }
+    private static List<String> kinds() { return List.of("choice", "boolean", "blank", "sql", "subjective"); }
     private static boolean expired(ExamStore.Draft draft) {
         return draft.minutes() != 0 && System.currentTimeMillis() >= draft.startedAt() + draft.minutes() * 60_000L;
     }
@@ -342,7 +369,7 @@ class SchoolExamController {
         boolean outdated = outdated(draft, pack);
         var questions = outdated ? List.<ExamCatalog.VisibleQuestion>of() : draft.questionIds().stream()
             .map(id -> ExamCatalog.visible(question(pack.questions(), id), draft.order().getOrDefault(id, List.of()))).toList();
-        return new Work(draft, questions, System.currentTimeMillis(), outdated);
+        return new Work(draft, questions, System.currentTimeMillis(), outdated, pack.theory());
     }
 
     private static boolean outdated(ExamStore.Draft draft, ExamCatalog.Pack pack) {

@@ -1,0 +1,290 @@
+{
+  "id": "exam-ch-08",
+  "title": "第八章 恶意代码专项卷",
+  "group": "specialty",
+  "labId": "ch-08-malware",
+  "questions": [
+    {
+      "id": "is-ch-08-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "按宿主依附性和感染性，计算机病毒属于哪一格？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "恶意代码分类"
+      ],
+      "explanation": "第八章 P3–5。课件用依附和感染作两个分类维度。",
+      "options": {
+        "A": "依附宿主且可感染",
+        "B": "依附宿主但不感染",
+        "C": "独立且不会复制",
+        "D": "只有人工触发且不传播"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-08-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "病毒进入宿主后暂不发作，等特定条件满足才活动，体现哪些特性？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒特点"
+      ],
+      "explanation": "第八章 P6。潜伏是等待过程，触发是启动条件。",
+      "options": {
+        "A": "自主授权和撤销性",
+        "B": "潜伏性和可触发性",
+        "C": "开放性和互操作性",
+        "D": "加密性和可用性"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-08-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "文件型和引导型主要从哪个维度区分？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒分类"
+      ],
+      "explanation": "第八章 P7。二者寄生对象不同。",
+      "options": {
+        "A": "加密长度",
+        "B": "告警来源",
+        "C": "寄生或存在的媒介",
+        "D": "作者的岗位"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-08-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "宿主被异常修改，但破坏动作尚未发生，最贴近什么阶段？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒机制"
+      ],
+      "explanation": "第八章 P12–13。复制和破坏可分时发生。",
+      "options": {
+        "A": "恢复阶段",
+        "B": "只能是发作阶段",
+        "C": "鉴别阶段",
+        "D": "传染阶段"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-08-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "某恶意程序既影响引导区，也感染执行文件，按课件如何分类？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "感染对象"
+      ],
+      "explanation": "第八章 P19–22。混合型影响多种对象。",
+      "options": {
+        "A": "混合型病毒",
+        "B": "纯引导型",
+        "C": "宏病毒",
+        "D": "硬件故障"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-08-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "用已知特有代码串扫描样本时，主要依据什么？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒检测"
+      ],
+      "explanation": "第八章 P23–26。特征签名依赖已知样本。",
+      "options": {
+        "A": "身份标签",
+        "B": "已知特征码",
+        "C": "资源授权矩阵",
+        "D": "网络拓扑"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-08-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "校验和法的关键前提是什么？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "校验和"
+      ],
+      "explanation": "第八章 P25。正常更新也会改变校验值。",
+      "options": {
+        "A": "无需知道被比较的对象",
+        "B": "校验和永不变",
+        "C": "有可信的未感染基线可供比较",
+        "D": "文件必须能联网"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-08-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "融合结构、字节和语义特征的目的是什么？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "深度检测"
+      ],
+      "explanation": "第八章 P42–46。不同特征互补，仍须验证误报与鲁棒性。",
+      "options": {
+        "A": "让所有样本免于审查",
+        "B": "删除安全日志",
+        "C": "完全消除误报",
+        "D": "降低单一特征失效带来的漏报风险"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-08-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "木马和病毒在课件分类矩阵中是同一格。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "恶意代码分类"
+      ],
+      "explanation": "第八章 P4。木马依附但不感染，病毒属于感染型。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-08-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "未发现破坏动作，仍不能排除已潜伏或复制。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒机制"
+      ],
+      "explanation": "第八章 P5–6、P12。先感染后发作是常见情形。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-08-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "样本外观变化可能使基于固定特征码的识别失效。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "静态检测"
+      ],
+      "explanation": "第八章 P31–42。单一静态特征对变种的适用范围有限。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-08-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "疑似感染主机应继续正常联网，完成清理后再考虑风险隔离。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "应急处置"
+      ],
+      "explanation": "第八章 P47–48。及时隔离可以降低扩散。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-08-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "文件大小未变但可信校验值变化。解释该证据并写出复核方案。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "校验和与检测"
+      ],
+      "explanation": "第八章 P23–29。校验差异只能指向变化，无法单独推定感染类型。",
+      "referenceAnswer": "1. 校验变化反映内容变化；合法更新也可能改变文件。\n2. 等长修改难靠长度发现，应进一步核对内容和可信基线。\n3. 检查升级记录与来源签名，结合特征扫描和隔离环境的行为观察。\n4. 保存可信基线与比对结果，避免可疑系统替换旧值。",
+      "rubric": [
+        {
+          "label": "证据边界",
+          "points": 4
+        },
+        {
+          "label": "比较法局限",
+          "points": 4
+        },
+        {
+          "label": "补充核验",
+          "points": 4
+        },
+        {
+          "label": "保护证据",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-08-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "比较引导型与文件型病毒的寄生位置、激活时机和隐蔽性。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒工作机制"
+      ],
+      "explanation": "第八章 P11–22。按寄生对象和触发场景理解检测路径。",
+      "referenceAnswer": "1. 寄生引导区域，在系统引导时获得执行机会。\n2. 和执行文件绑定，通常在执行宿主时活动。\n3. 正常启动和程序功能可能继续，破坏可能在特定条件下才发生。\n4. 混合型跨对象，调查时分别核验启动完整性、文件签名和异常行为。",
+      "rubric": [
+        {
+          "label": "引导型位置",
+          "points": 4
+        },
+        {
+          "label": "文件型位置",
+          "points": 4
+        },
+        {
+          "label": "隐蔽性",
+          "points": 4
+        },
+        {
+          "label": "混合与检测",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-08-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "企业仅靠特征码防护。列出课件七类检测的思路，给出组合检测与应急顺序。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "多层检测"
+      ],
+      "explanation": "第八章 P23、P31–48。七类检测的输入、耗时和可能误报各不相同。",
+      "referenceAnswer": "1. 比较查差异，校验和比对摘要，扫描匹配特征，行为监测观察异常动作。\n2. 感染实验在隔离环境检验感染证据，软件模拟观察模拟行为，分析法研究结构与语义。\n3. 静态特征与行为、结构互补，复查误报，持续更新规则。\n4. 先隔离并取证，再识别范围、按类型清除或从备份恢复，最后核验和加固。",
+      "rubric": [
+        {
+          "label": "前四类检测",
+          "points": 4
+        },
+        {
+          "label": "后三类检测",
+          "points": 4
+        },
+        {
+          "label": "组合检测",
+          "points": 4
+        },
+        {
+          "label": "应急顺序",
+          "points": 4
+        }
+      ]
+    }
+  ]
+}

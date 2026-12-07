@@ -32,8 +32,9 @@ export function countSchoolProgress(courses: SchoolCourseProgress[]) {
 }
 
 export function SchoolProgressList({courses}: {courses: SchoolCourseProgress[]}) {
-  if (!courses.length) return <p>暂无已接入的课内课程。</p>;
-  return <div className="school-progress-list">{courses.map(({course,labs}) => {
+  const labCourses = courses.filter(course=>course.labs.length>0);
+  if (!labCourses.length) return <p>暂无已接入的课内实验。</p>;
+  return <div className="school-progress-list">{labCourses.map(({course,labs}) => {
     const {completedLabs,totalLabs,passed,required} = countSchoolProgress([{course,labs}]);
     return <article className="card study-panel" key={course.id}>
       <header className="section-heading">
@@ -67,7 +68,7 @@ export function SchoolReviewCard({course,detail=false}: {course:SchoolCourseProg
   return <article className="card study-panel school-review-card">
     <header className="section-heading"><h3><RotateCcw size={17} aria-hidden="true"/>{course.title}</h3></header>
     {error ? <p role="alert">暂时无法读取备考记录。<button className="text-button" onClick={reload}>重试</button></p>
-      : data ? <p>{data.pending} 道错题待复习 · 已交卷 {data.completed} 次
+      : data ? <p>{data.pending} 道错题待复习 · 已交卷 {data.history.length} 次
         {data.best !== null && <> · 最高 {data.best} 分</>}</p>
       : <p role="status">正在读取备考记录…</p>}
     {!!weak?.length && <p>优先复习 {weak.map(topic=>topic.tag+'（'+topic.percent+'%）').join('、')}</p>}

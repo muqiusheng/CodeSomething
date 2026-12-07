@@ -166,7 +166,7 @@ function ActiveExam({work,api,base,linkedQuestion,onSaved,onDiscard}:{
   const [now,setNow] = useState(()=>Date.now()+skew.current);
   const timer = remainingTime(draft.startedAt,draft.minutes,now);
   const ended = timer===0;
-  useMysqlActivity(ended ? null : api.split('/exams/')[0]+'/environment/activity', draft.mode==='exam' && draft.minutes>0);
+  useMysqlActivity(ended || work.theory ? null : api.split('/exams/')[0]+'/environment/activity', draft.mode==='exam' && draft.minutes>0);
   const auto = useRef(false);
   const submitting = useRef(false);
   const examFinished = useRef(false);
@@ -352,12 +352,12 @@ function ActiveExam({work,api,base,linkedQuestion,onSaved,onDiscard}:{
           {saveError?'保存失败':saving?'正在保存…':dirty?'待保存':savedOnce?'已自动保存':'自动保存'}
         </span>
         {timer!==null && <span className="exam-timer" aria-label="剩余时间"><Clock3 size={15} aria-hidden="true"/>{formatTime(timer)}</span>}
-        {draft.mode==='practice' && <SyntaxGuide/>}
+        {!work.theory && draft.mode==='practice' && <SyntaxGuide/>}
         {!ended && <button type="button" className="button primary" disabled={busy} onClick={()=>setConfirm(true)}>
           {busy?'正在阅卷…':'交卷'}</button>}
       </div>
     </header>
-    {busy && <p className="exam-submit-progress" role="status">正在批改客观题与填空{questions.some(q=>q.kind==='sql' && values.answers[q.id]?.[0]?.trim())
+    {busy && <p className="exam-submit-progress" role="status">{work.theory?'正在批改客观题':'正在批改客观题与填空'}{questions.some(q=>q.kind==='sql' && values.answers[q.id]?.[0]?.trim())
       ? '，并运行 '+questions.filter(q=>q.kind==='sql' && values.answers[q.id]?.[0]?.trim()).length+' 道 SQL 编程大题':'题'}…</p>}
     {ended && <section className="card exam-panel" aria-label="计时结束">
       <h2>该次考场计时已结束</h2>
@@ -386,7 +386,7 @@ function ActiveExam({work,api,base,linkedQuestion,onSaved,onDiscard}:{
           disabled={ended||busy||discarding} allowCheck={draft.mode==='practice'} allowSolution={draft.mode==='practice'} session={questionSession}
           onSessionChange={change=>setQuestionSessions(previous=>({...previous,[question.id]:change(previous[question.id]??{})}))}/>
         {!isSql && <footer className="exam-question-footer">
-          <small className="exam-shortcuts">{question.kind!=='blank' && 'A–D / 1–4 选答案 · '}Enter {draft.mode==='practice'?'核对 / 下一题':'下一题'} · Alt + ← / → 切题</small>
+          <small className="exam-shortcuts">{(question.kind==='choice'||question.kind==='boolean') && 'A–D / 1–4 选答案 · '}Enter {draft.mode==='practice'?'核对 / 下一题':'下一题'} · Alt + ← / → 切题</small>
           <button type="button" className="button secondary" disabled={position===0} onClick={()=>go(position-1)}><ChevronLeft size={17} aria-hidden="true"/>上一题</button>
           <button type="button" className="button secondary" disabled={position===questions.length-1} onClick={()=>go(position+1)}>下一题<ChevronRight size={17} aria-hidden="true"/></button>
         </footer>}

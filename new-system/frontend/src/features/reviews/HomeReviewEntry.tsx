@@ -1,9 +1,11 @@
+import {useId} from 'react';
 import {Link} from 'react-router-dom';
 import {ArrowRight,Radar} from 'lucide-react';
 import type {SchoolCourseProgress} from '../school/school-api';
 import {draftPath,examApi,examRoute,useExamRead,type Overview} from '../school/exams/exam-api';
 
 export function HomeReviewEntry({course,loaded,onRetry}: {course?:SchoolCourseProgress;loaded:boolean;onRetry?:()=>void}) {
+  const titleId = useId();
   const {data,error,reload} = useExamRead<Overview>(course ? examApi(course.course.id) : null);
   const labMistakes = course?.labs.reduce((sum,lab)=>sum+(lab.review?.length ?? 0),0) ?? 0;
   const pending = data ? labMistakes+data.pending : null;
@@ -11,12 +13,12 @@ export function HomeReviewEntry({course,loaded,onRetry}: {course?:SchoolCoursePr
   const draft = data?.papers.find(paper=>paper.draftId);
   const base = course ? examRoute(course.course.id) : null;
 
-  return <section className="review-card review-entry" aria-labelledby="home-review-title">
-    <div className="section-heading"><h2 id="home-review-title"><Radar size={19} aria-hidden="true"/>复习雷达</h2>
+  return <section className="review-card review-entry" aria-labelledby={titleId}>
+    <div className="section-heading"><h2 id={titleId}><Radar size={19} aria-hidden="true"/>复习雷达</h2>
       {course && <span className="home-status">{course.course.title}</span>}</div>
     <div className="home-review-counts">
       <span><strong>{pending ?? (labMistakes || '—')}</strong>{pending === null && labMistakes ? '待复习实验题' : '待复习错题'}</span>
-      <span><strong>{data?.completed ?? '—'}</strong>已交卷次数</span>
+      <span><strong>{data?.history.length ?? '—'}</strong>已交卷次数</span>
     </div>
     {error || onRetry ? <p role="status">复习记录暂未加载。 <button type="button" className="text-button" onClick={error ? reload : onRetry}>重试</button></p>
       : !loaded || course && !data ? <p role="status">正在读取备考记录…</p>

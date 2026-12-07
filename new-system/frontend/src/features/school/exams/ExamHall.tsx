@@ -1,7 +1,7 @@
 import {TaskLink} from '../../../components/layout/NewTabLink';
 import {ArrowUpRight, BookOpen, FileCheck2} from 'lucide-react';
 import {Link,useParams} from 'react-router-dom';
-import {draftPath,examApi,examRoute,useExamRead,type Overview} from './exam-api';
+import {draftPath,examApi,examRoute,kindNames,kinds,useExamRead,type Overview} from './exam-api';
 import {ExamHeader,ExamReadState,shortPaperTitle} from './ExamShared';
 
 export default function ExamHall() {
@@ -9,11 +9,14 @@ export default function ExamHall() {
   const api = examApi(courseId);
   const base = examRoute(courseId);
   const {data,error,reload} = useExamRead<Overview>(api);
-  const sample = data?.papers[0];
+  const theory = data?.theory;
+  const first = data?.papers[0];
+  const uniform = first && data?.papers.every(paper=>paper.questionCount===first.questionCount && paper.maxScore===first.maxScore
+    && kinds.every(kind=>paper.questionCounts[kind]===first.questionCounts[kind])) ? first : undefined;
   return <div className="page exam-page exam-hall">
-    <ExamHeader title="考试冲刺备考" back="/school" backLabel="返回课内实验"
-      summary={data && sample ? data.papers.length+' 套试卷 · 每套 '+sample.questionCount+' 题 / '+sample.maxScore+' 分' : undefined}
-      questionCounts={sample?.questionCounts}>
+    <ExamHeader title="考试冲刺备考" back="/school" backLabel={theory?'返回课内课程':'返回课内实验'}
+      summary={data ? data.papers.length+' 套试卷'+(uniform?' · 每套 '+uniform.questionCount+' 题 / '+uniform.maxScore+' 分':'') : undefined}
+      questionCounts={uniform?.questionCounts}>
       <Link className="button primary" to={base+'/mistakes'}><BookOpen size={16} aria-hidden="true"/>错题本</Link>
     </ExamHeader>
     {data ? <>
@@ -26,17 +29,18 @@ export default function ExamHall() {
         const papers = data.papers.filter(paper=>paper.group===group);
         if (!papers.length) return null;
         return <section key={group} className="exam-hall-section">
-          <h2>{group==='specialty'?'分实验专项卷':'期末综合模拟卷'} <span>{papers.length} 套</span></h2>
+          <h2>{group==='specialty'?(theory?'分章节专项卷':'分实验专项卷'):'期末综合模拟卷'} <span>{papers.length} 套</span></h2>
           <div className="exam-paper-grid">{papers.map((paper,index)=><article className="card exam-paper" key={paper.id}>
-            <span className="exam-paper-tag">{group==='specialty'?'实验':'模拟'}{'一二三四五六七八九十'[index]??index+1}</span>
+            <span className="exam-paper-tag">{group==='specialty'?(theory?'章节':'实验'):'模拟'}{'一二三四五六七八九十'[index]??index+1}</span>
             <h3>{shortPaperTitle(paper.title)}</h3>
+            {!uniform && <p>{paper.questionCount} 题 / {paper.maxScore} 分 · {kinds.filter(kind=>paper.questionCounts[kind]).map(kind=>kindNames[kind]+' '+paper.questionCounts[kind]).join(' · ')}</p>}
             <p>{paper.count ? [paper.best!=null?'最高 '+paper.best+' 分':'', '已刷 '+paper.count+' 次'].filter(Boolean).join(' · ')
               : paper.draftId?'作答中':'未作答'}</p>
             <div className="exam-actions">
               <TaskLink className="button secondary" to={base+'/'+(paper.draftId?draftPath(paper.id,paper.draftId):paper.id)}>
                 {paper.draftId?'继续作答':paper.count?'重练与历史':'开始作答'}<ArrowUpRight size={15} aria-hidden="true"/>
               </TaskLink>
-              {paper.labId && <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+paper.labId}>对应实验</TaskLink>}
+              {!theory && paper.labId && <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+paper.labId}>对应实验</TaskLink>}
             </div>
           </article>)}</div>
         </section>;
@@ -48,7 +52,7 @@ export default function ExamHall() {
           return <li key={topic.labId+topic.tag}>
             <div><strong>{topic.tag}</strong>{i===0 && <span className="badge badge-warning">优先复习</span>}<span>{topic.percent}% · {topic.score}/{topic.points} 分</span></div>
             <div className="exam-actions">
-              <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+topic.labId}>实验</TaskLink>
+              {!theory && <TaskLink className="exam-text-link" to={'/school/'+courseId+'/'+topic.labId}>实验</TaskLink>}
               {specialty && <TaskLink className="exam-text-link" to={base+'/'+specialty.id}>专项卷</TaskLink>}
               <TaskLink className="exam-text-link" to={base+'/mistakes?'+new URLSearchParams({tag:topic.tag,lab:topic.labId})}>知识点错题</TaskLink>
             </div>

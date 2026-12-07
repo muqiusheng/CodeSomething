@@ -17,7 +17,21 @@ class ExamStore {
                    Map<String, Integer> scores, long elapsedSeconds, long submittedAt, boolean completeGrading) {}
     record Item(ExamCatalog.VisibleQuestion question, List<String> answer, int score, String status, String explanation,
                 List<String> correct, List<List<String>> acceptedBlanks, String referenceSql, List<ExamSqlRunner.CheckResult> checks,
-                ExamSqlScript.Diagnostic sqlError) {
+                ExamSqlScript.Diagnostic sqlError, String referenceAnswer, List<ExamCatalog.RubricPoint> rubric) {
+        Item(ExamCatalog.VisibleQuestion question, List<String> answer, int score, String status, String explanation,
+             List<String> correct, List<List<String>> acceptedBlanks, String referenceSql, List<ExamSqlRunner.CheckResult> checks,
+             ExamSqlScript.Diagnostic sqlError) {
+            this(question, answer, score, status, explanation, correct, acceptedBlanks, referenceSql, checks, sqlError, null, null);
+        }
+
+        Item selfGraded(List<Integer> selection) {
+            if (!question.kind().equals("subjective") || answer.stream().allMatch(String::isBlank))
+                throw ApiException.invalid("question", "请先完成主观题作答。");
+            int earned = ExamRules.rubricScore(rubric, selection);
+            String result = earned == question.points() ? "correct" : earned > 0 ? "partial" : "wrong";
+            return new Item(question, answer, earned, result, explanation, correct, acceptedBlanks, referenceSql,
+                checks, sqlError, referenceAnswer, rubric);
+        }
         Item(ExamCatalog.VisibleQuestion question, List<String> answer, int score, String status, String explanation,
              List<String> correct, List<List<String>> acceptedBlanks, String referenceSql, List<ExamSqlRunner.CheckResult> checks) {
             this(question, answer, score, status, explanation, correct, acceptedBlanks, referenceSql, checks, null);
@@ -77,7 +91,8 @@ class ExamStore {
                 ) AS rank
                 FROM school_exam_attempt_items i
                 JOIN school_exam_attempts a ON a.course_id=i.course_id AND a.id=i.attempt_id
-                WHERE i.course_id=? AND json_extract(i.payload, '$.status') IN ('correct', 'partial', 'wrong')
+                WHERE i.course_id=? AND (json_extract(i.payload, '$.status') IN ('correct', 'partial', 'wrong')
+                    OR (json_extract(i.payload, '$.question.kind')='subjective' AND json_extract(i.payload, '$.status')='unanswered'))
             )
             SELECT json_extract(i.payload, '$.question.labId'), json_extract(i.payload, '$.question.tags'),
                 json_extract(i.payload, '$.question.points'), json_extract(i.payload, '$.score')
@@ -86,11 +101,39 @@ class ExamStore {
                 row.getInt(3), row.getInt(4)), course);
     }
 
+    static Attempt scored(Summary previous, List<Item> items) {
+        var scores = new LinkedHashMap<String, Integer>();
+        previous.scores().keySet().forEach(kind -> scores.put(kind, 0));
+        items.forEach(item -> scores.merge(item.question().kind(), item.score(), Integer::sum));
+        int score = scores.values().stream().mapToInt(Integer::intValue).sum();
+        int max = previous.maxScore();
+        boolean pending = items.stream().anyMatch(item -> item.status().equals("pending_review"));
+        boolean unavailable = items.stream().anyMatch(item -> item.status().equals("unavailable"));
+        String level = pending ? "待主观题自评" : unavailable ? "SQL 判题待补"
+            : score * 100 >= max * 85 ? "优秀" : score * 100 >= max * 60 ? "及格" : "待提升";
+        return new Attempt(new Summary(previous.id(), previous.paperId(), previous.title(), previous.mode(), score,
+            max, level, scores, previous.elapsedSeconds(), previous.submittedAt(), !pending && !unavailable), items);
+    }
+
     Optional<Attempt> findAttempt(String course, String id, String paper) {
-        return jdbc.query("SELECT payload FROM school_exam_attempts WHERE course_id=? AND id=? AND paper_id=?",
-            (row, i) -> json.readValue(row.getString(1), Summary.class), course, id, paper).stream().findFirst().map(summary ->
-            new Attempt(summary, jdbc.query("SELECT payload FROM school_exam_attempt_items WHERE course_id=? AND attempt_id=? ORDER BY rowid",
-                (row, i) -> json.readValue(row.getString(1), Item.class), course, id)));
+        return findAttempt(jdbc, course, id, paper);
+    }
+
+    private Optional<Attempt> findAttempt(JdbcTemplate tx, String course, String id, String paper) {
+        return tx.query("""
+            SELECT a.payload, i.payload FROM school_exam_attempts a
+            LEFT JOIN school_exam_attempt_items i ON i.course_id=a.course_id AND i.attempt_id=a.id
+            WHERE a.course_id=? AND a.id=? AND a.paper_id=? ORDER BY i.rowid
+            """, rows -> {
+                if (!rows.next()) return Optional.empty();
+                var summary = json.readValue(rows.getString(1), Summary.class);
+                var items = new ArrayList<Item>();
+                do {
+                    var payload = rows.getString(2);
+                    if (payload != null) items.add(json.readValue(payload, Item.class));
+                } while (rows.next());
+                return Optional.of(new Attempt(summary, List.copyOf(items)));
+            }, course, id, paper);
     }
 
     Attempt submit(String course, Draft draft, Attempt report, Map<String, ExamCatalog.Paper> origins) {
@@ -103,7 +146,7 @@ class ExamStore {
             for (var item : report.items()) {
                 tx.update("INSERT INTO school_exam_attempt_items(course_id,attempt_id,question_id,payload) VALUES(?,?,?,?)",
                     course, summary.id(), item.question().id(), json.writeValueAsString(item));
-                if (item.status().equals("unavailable")) continue;
+                if (Set.of("unavailable", "pending_review").contains(item.status())) continue;
                 var prior = findMistake(tx, course, item.question().id());
                 if (item.score() < item.question().points()) {
                     var origin = origins.get(item.question().id());
@@ -119,6 +162,43 @@ class ExamStore {
         });
     }
 
+    Attempt selfGrade(String course, String paper, String attemptId, String questionId, List<Integer> selection,
+                      ExamCatalog.Paper origin) {
+        return sources.inLearningTransaction(LearningDataSource.owner(), tx -> {
+            var report = findAttempt(tx, course, attemptId, paper).orElseThrow(ExamCatalog::missing);
+            var old = report.items().stream().filter(item -> item.question().id().equals(questionId)).findFirst()
+                .orElseThrow(ExamCatalog::missing);
+            var item = old.selfGraded(selection);
+            if (!old.status().equals("pending_review")) {
+                if (old.score() == item.score()) return report;
+                throw conflict();
+            }
+            var result = scored(report.summary(), report.items().stream().map(i -> i == old ? item : i).toList());
+            tx.update("UPDATE school_exam_attempt_items SET payload=? WHERE course_id=? AND attempt_id=? AND question_id=?",
+                json.writeValueAsString(item), course, attemptId, questionId);
+            tx.update("UPDATE school_exam_attempts SET payload=? WHERE course_id=? AND id=?",
+                json.writeValueAsString(result.summary()), course, attemptId);
+
+            var latest = tx.queryForList("""
+                SELECT a.id FROM school_exam_attempts a
+                JOIN school_exam_attempt_items i ON i.course_id=a.course_id AND i.attempt_id=a.id
+                WHERE a.course_id=? AND i.question_id=? AND json_extract(i.payload, '$.status') <> 'pending_review'
+                ORDER BY a.submitted_at DESC, a.rowid DESC LIMIT 1
+                """, String.class, course, questionId);
+            if (!latest.isEmpty() && latest.getFirst().equals(attemptId)) {
+                var prior = findMistake(tx, course, questionId);
+                long time = System.currentTimeMillis();
+                if (item.score() < item.question().points()) {
+                    updateMistake(tx, course, new Mistake(origin == null ? paper : origin.id(),
+                        origin == null ? result.summary().title() : origin.title(), attemptId, item,
+                        prior.map(Mistake::count).orElse(0) + 1, false, time));
+                } else prior.ifPresent(mistake -> updateMistake(tx, course, new Mistake(mistake.paperId(),
+                    mistake.paperTitle(), mistake.attemptId(), mistake.item(), mistake.count(), true, time)));
+            }
+            return result;
+        });
+    }
+
     List<Mistake> mistakes(String course) {
         return jdbc.query("SELECT payload FROM school_exam_mistakes WHERE course_id=?",
             (row, i) -> json.readValue(row.getString(1), Mistake.class), course);
@@ -129,8 +209,13 @@ class ExamStore {
     }
 
     Mistake mastery(String course, String id, boolean mastered) {
+        return mastery(course, id, mastered, null);
+    }
+
+    Mistake mastery(String course, String id, boolean mastered, String expectedAttempt) {
         return sources.inLearningTransaction(LearningDataSource.owner(), tx -> {
             var old = findMistake(tx, course, id).orElseThrow(ExamCatalog::missing);
+            if (expectedAttempt != null && !old.attemptId().equals(expectedAttempt)) throw conflict();
             var next = new Mistake(old.paperId(), old.paperTitle(), old.attemptId(), old.item(), old.count(), mastered, System.currentTimeMillis());
             updateMistake(tx, course, next);
             return next;

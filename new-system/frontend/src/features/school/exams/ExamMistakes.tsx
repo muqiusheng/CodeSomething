@@ -51,20 +51,20 @@ export default function ExamMistakes() {
 
   return <div className="page exam-page exam-print-page">
     <ExamHeader title="错题回顾与重练" back={base} summary={data?'筛选结果 '+filtered.length+' 题 · 全部 '+all.length+' 题':undefined}>
-      {data && <><SyntaxGuide/><ReviewExport entries={all} labTitles={overview.data?.labTitles}
+      {data && <>{overview.data && !overview.data.theory && <SyntaxGuide/>}<ReviewExport entries={all} labTitles={overview.data?.labTitles} byChapter={overview.data?.theory}
         source="导出本课程错题本，使用每道题最近一次答错的记录。"/></>}
     </ExamHeader>
     {data ? <>
       <section className="card exam-panel exam-screen">
         <h2>筛选错题</h2>
         <div className="exam-filter-grid">
-          <label>所属实验<select className="select exam-input" name="lab" value={lab} onChange={e=>filter('lab',e.target.value)}>
-            <option value="">全部实验</option>
+          <label>{overview.data?.theory?'所属章节':'所属实验'}<select className="select exam-input" name="lab" value={lab} onChange={e=>filter('lab',e.target.value)}>
+            <option value="">{overview.data?.theory?'全部章节':'全部实验'}</option>
             {[...new Set(all.map(m=>m.item.question.labId).concat(lab||[]))].sort().map(value=>
               <option key={value} value={value}>{overview.data?.labTitles?.[value]??value}</option>)}
           </select></label>
           <label>题型<select className="select exam-input" name="type" value={type} onChange={e=>filter('type',e.target.value)}>
-            <option value="">全部题型</option>{kinds.map(kind=><option value={kind} key={kind}>{kindNames[kind]}</option>)}
+            <option value="">全部题型</option>{kinds.filter(kind=>!overview.data?.theory||kind!=='blank'&&kind!=='sql').map(kind=><option value={kind} key={kind}>{kindNames[kind]}</option>)}
           </select></label>
           <label>知识点<select className="select exam-input" name="tag" value={tag} onChange={e=>filter('tag',e.target.value)}>
             <option value="">全部知识点</option>
@@ -122,7 +122,7 @@ function MistakeCard({mistake,base,api,courseId,selected,onChange}:{mistake:Mist
   }
   return <article ref={card} className="card exam-panel exam-bookmark-entry">
     <p className="exam-muted">{kindNames[item.question.kind]} · 错 {mistake.count} 次 · {item.question.tags.join('、')}</p>
-    <h2>{questionHeading(item.question.prompt)}</h2>
+    <h2 className="exam-multiline">{questionHeading(item.question.prompt)}</h2>
     <p><TaskLink to={base+'/'+mistake.paperId}>{mistake.paperTitle}</TaskLink> · <strong>{mistake.mastered?'已掌握':'待攻克'}</strong></p>
     <div className="exam-actions exam-screen">
       <BookmarkButton target={{id:['school-mistake',courseId,item.question.id].join('.'),category:'school',
@@ -133,7 +133,8 @@ function MistakeCard({mistake,base,api,courseId,selected,onChange}:{mistake:Mist
     </div>
     {error && <p className="note" role="alert">{error}</p>}
     {rework && <div className="exam-screen"><ExamQuestion question={item.question} answer={answer} onAnswer={setAnswer} endpoint={endpoint} allowCheck
-      onChecked={result=>{if(result.score===result.question.points)onChange({...mistake,mastered:true});}}/></div>}
+      onChecked={result=>{if(result.score===result.question.points||result.question.kind==='subjective'&&['partial','wrong'].includes(result.status))
+        onChange({...mistake,mastered:result.score===result.question.points});}}/></div>}
     <details className="exam-item" open={selected||undefined}><summary>最近作答、错因与解析</summary>
       <p>最近作答</p><pre>{item.answer.map(value=>item.question.kind==='choice'?item.question.options.find(o=>o.id===value)?.text??value
         : item.question.kind==='boolean'?value==='true'?'对':'错':value).join('\n')||'未作答'}</pre>

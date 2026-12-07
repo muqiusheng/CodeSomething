@@ -1,0 +1,290 @@
+{
+  "id": "exam-ch-07",
+  "title": "第七章 计算机网络安全专项卷",
+  "group": "specialty",
+  "labId": "ch-07-network-security",
+  "questions": [
+    {
+      "id": "is-ch-07-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "在 IP 层明确需要数据机密性，应首选哪项？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "IPSec"
+      ],
+      "explanation": "第七章 （1）P11–15。AH 不提供机密性。",
+      "options": {
+        "A": "只鉴别的 AH",
+        "B": "只使用序列号计数器",
+        "C": "只设置 SA 生存期",
+        "D": "按配置提供加密的 ESP"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-07-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "IPSec 安全关联 SA 描述什么？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "安全关联"
+      ],
+      "explanation": "第七章 （1）P12。两向通信通常分别建立 SA。",
+      "options": {
+        "A": "单个方向的安全参数与状态",
+        "B": "动态路由选择表",
+        "C": "双向共享口令文件",
+        "D": "通用应用日志"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-07-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "TLS 握手负责哪项工作？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "TLS"
+      ],
+      "explanation": "第七章 （1）P17–19。握手建立安全会话，记录协议承载受保护数据。",
+      "options": {
+        "A": "给数据库分配角色",
+        "B": "协商安全参数并建立会话密钥",
+        "C": "检查服务器业务权限",
+        "D": "分配客户端私网地址"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-07-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "移动员工连接单位内网，属于哪种 VPN 应用？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "VPN"
+      ],
+      "explanation": "第七章 （2）P22–24。Access VPN 侧重远程接入。",
+      "options": {
+        "A": "Extranet VPN",
+        "B": "仅本机访问",
+        "C": "Access VPN",
+        "D": "Intranet VPN"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-07-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "状态检测比仅按报头筛选多用哪项信息？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "防火墙"
+      ],
+      "explanation": "第七章 （2）P38–43。状态表可区分新连接和已有会话。",
+      "options": {
+        "A": "固件签名",
+        "B": "证书签发人",
+        "C": "数据库主键",
+        "D": "连接状态表"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-07-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "应用代理代表客户端通信时，如何组织连接？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "防火墙"
+      ],
+      "explanation": "第七章 （2）P54–60。代理可实施应用层访问控制。",
+      "options": {
+        "A": "客户端到代理、代理到目标是两段连接",
+        "B": "只允许两端直连",
+        "C": "代理不建立任何连接",
+        "D": "代理须放行所有端口"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-07-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "检测系统将行为与已知渗透特征比较，属于什么方法？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "IDS"
+      ],
+      "explanation": "第七章 （3）P6–9。异常检测主要比较正常基线。",
+      "options": {
+        "A": "无差别加密",
+        "B": "误用检测",
+        "C": "异常检测",
+        "D": "路由转发"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-07-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "获授权的评估人员仅了解部分内部架构，按掌握信息分类属于？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "安全评估"
+      ],
+      "explanation": "第七章 （3）P70–74。灰盒介于完全未知和全面了解之间。",
+      "options": {
+        "A": "白盒",
+        "B": "无盒",
+        "C": "灰盒",
+        "D": "黑盒"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-07-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "隧道模式可以将整个原 IP 包封装在新包内。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "IPSec"
+      ],
+      "explanation": "第七章 （1）P13。传输模式与隧道模式保护范围不同。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-07-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "部署单一边界防火墙，即可观察所有从未经过它的纯内网流量。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "防火墙"
+      ],
+      "explanation": "第七章 （2）P35、P61。边界机制的范围取决于流量路径。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-07-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "限制非可信端口提供 DHCP 服务，可以减少错误分配地址和网关的风险。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "地址绑定防护"
+      ],
+      "explanation": "第七章 （3）P35–39。DHCP Snooping 按信任端口和绑定信息管理 DHCP。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-07-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "DDoS 与 APT 都按攻击持续时间定义，属于同一类威胁。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "网络威胁"
+      ],
+      "explanation": "第七章 （3）P60–68。前者涉及分布式资源耗尽，后者强调持续性、隐蔽性和明确目标。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-07-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "写出 SET 交易的六步，解释保护的性质。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "SET"
+      ],
+      "explanation": "第七章 （1）P22–24。支付认可和最终请求支付是不同阶段。",
+      "referenceAnswer": "1. 消费者开户，商家开户，建立各自所需认证信息。\n2. 消费者订购，商家请求支付认可。\n3. 提供商品或服务，最后商家请求支付。\n4. 加密保护支付数据，鉴别验证参与方，完整性机制保护交易信息。",
+      "rubric": [
+        {
+          "label": "开户步骤",
+          "points": 4
+        },
+        {
+          "label": "下单及授权",
+          "points": 4
+        },
+        {
+          "label": "履约结算",
+          "points": 4
+        },
+        {
+          "label": "保护性质",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-07-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "既要公开校园网站，又要保护内网教务系统。说明默认策略、屏蔽子网、状态检测和 IDS 如何分工。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "边界防护"
+      ],
+      "explanation": "第七章 （2）P32–61、（3）P6–9。隔离、访问控制和监测分别覆盖不同风险。",
+      "referenceAnswer": "1. 把公开服务置于隔离子网，限制其访问教务内网。\n2. 默认拒绝，显式允许必要方向和服务，检查路径是否经过控制点。\n3. 按连接状态判断包是否属于已允许的会话，记录异常。\n4. 结合网络流量和主机日志发现异常，关注不经过边界的流量。",
+      "rubric": [
+        {
+          "label": "网络分区",
+          "points": 4
+        },
+        {
+          "label": "最小放行",
+          "points": 4
+        },
+        {
+          "label": "会话检查",
+          "points": 4
+        },
+        {
+          "label": "检测补位",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-07-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "校园网出现大量连接占用，同时有人收到疑似钓鱼信息。列出两条处置线及随后授权评估所需交付物。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "网络防护"
+      ],
+      "explanation": "第七章 （3）P52–74。可用性与身份欺骗应分别分析，授权评估以检查措施为目的。",
+      "referenceAnswer": "1. 观察带宽和连接资源，按场景限流，联系上游协同并停用非必要服务。\n2. 用可信渠道核对消息，保护受影响账号，复核会话行为。\n3. 确认测试对象、时间、允许的操作和停止条件。\n4. 记录证据与影响，制定修复方案、复测并交付观察范围。",
+      "rubric": [
+        {
+          "label": "应对可用性风险",
+          "points": 4
+        },
+        {
+          "label": "应对身份风险",
+          "points": 4
+        },
+        {
+          "label": "确定授权边界",
+          "points": 4
+        },
+        {
+          "label": "完成风险报告",
+          "points": 4
+        }
+      ]
+    }
+  ]
+}

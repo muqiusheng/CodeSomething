@@ -21,7 +21,7 @@ public class AdminSchoolService {
     public record PaperDefinition(String courseId,String paperId,String title) {}
     public record Completion(int required,int optional) {}
     public record QuestionProgress(String id,String title,boolean optional,boolean completed,String sql,String status) {}
-    public record Course(String id,String title) {}
+    public record Course(String id,String title,int examCount) {}
     private final LearningDataSource storage;
     private final SchoolCourseCatalog catalog;
     private final SchoolDraftStore drafts;
@@ -40,7 +40,7 @@ public class AdminSchoolService {
     }
 
     public List<Course> courses() {
-        return catalog.courses().stream().map(course->new Course(course.id(),course.title())).toList();
+        return catalog.courses().stream().map(course->new Course(course.id(),course.title(),exams.papers(course.id()).size())).toList();
     }
 
     private synchronized void refreshDefinitions() {

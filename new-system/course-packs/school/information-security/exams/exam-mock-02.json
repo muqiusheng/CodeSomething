@@ -1,0 +1,320 @@
+{
+  "id": "exam-mock-02",
+  "title": "期末综合模拟卷 2",
+  "group": "mock",
+  "labId": null,
+  "questions": [
+    {
+      "id": "is-mock-02-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "在 X.800 图中选中鉴别服务后，还需考虑哪两个维度？",
+      "labId": "ch-01-intro",
+      "tags": [
+        "安全体系"
+      ],
+      "explanation": "第一章 P14–16。服务、机制与协议层次共同定位实现。",
+      "options": {
+        "A": "预算和雇员编号",
+        "B": "口令长度和磁盘余量",
+        "C": "采用的机制和部署的协议层次",
+        "D": "数据库表名和行数"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-mock-02-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "大文件先算摘要再签，主要为了什么？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "数字签名"
+      ],
+      "explanation": "第二章 （3）P14、P27。摘要应具有适当的抗碰撞性。",
+      "options": {
+        "A": "避免验证公钥",
+        "B": "使明文自动保密",
+        "C": "使原文件可任意修改",
+        "D": "绑定文件内容到定长输入并降低签名运算负担"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-mock-02-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "确认一把证书对应的私钥已泄露，应触发什么？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "密钥生命周期"
+      ],
+      "explanation": "第三章 （2）P13–16。吊销和更新处理失效材料。",
+      "options": {
+        "A": "吊销受影响凭证并更新密钥",
+        "B": "无限期继续信任",
+        "C": "只提高下一次随机数长度",
+        "D": "把算法名称保密"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-mock-02-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "同一岗位仅在受管终端和值班窗口能执行指令，哪个模型最便于表达？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "ABAC"
+      ],
+      "explanation": "第四章 P29–34。策略可组合主体、客体和环境属性。",
+      "options": {
+        "A": "纯口令认证",
+        "B": "ABAC",
+        "C": "身份排序",
+        "D": "校验和比较"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-mock-02-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "哪组分别体现 Windows 对象授权和 Linux 额外的强制访问限制？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "系统安全实践"
+      ],
+      "explanation": "第五章 P21、P24。ACL 声明对象权限，SELinux 实施强制策略。",
+      "options": {
+        "A": "Windows Update 与 DNS",
+        "B": "SID 与日志轮转",
+        "C": "Windows ACL 与 Linux SELinux",
+        "D": "EFS 与文件压缩"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-mock-02-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "用户可选显示排序，后端如何安全处理这类查询结构参数？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "查询安全"
+      ],
+      "explanation": "第六章 P26–27。结构参数宜使用固定集合映射。",
+      "options": {
+        "A": "直接以原字符串拼接列名",
+        "B": "拦截数字后原样使用",
+        "C": "数据加密后原样拼接",
+        "D": "把允许值映射到后端预设列名"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-mock-02-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "防火墙仅允许显式列出的业务流量，丢弃其余报文，采用什么策略？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "防火墙"
+      ],
+      "explanation": "第七章 （2）P55、P60。无命中规则时走拒绝分支。",
+      "options": {
+        "A": "默认拒绝",
+        "B": "默认允许",
+        "C": "开放全部",
+        "D": "仅应用签名"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-mock-02-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "按是否在内存中持续活动划分病毒，是哪个分类维度？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "病毒特征"
+      ],
+      "explanation": "第八章 P6–7。课件在传染方法维度区分驻留方式。",
+      "options": {
+        "A": "本地型与云端型",
+        "B": "驻留型与非驻留型",
+        "C": "引导型与文件型",
+        "D": "无害型与危险型"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-mock-02-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "SubBytes 进行非线性变换，AddRoundKey 混入轮密钥。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "AES"
+      ],
+      "explanation": "第二章 （1）P44。两步职责不同。",
+      "answer": "true"
+    },
+    {
+      "id": "is-mock-02-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "静态职责分离允许把冲突角色授给同一主体，只限制同时激活。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "职责分离"
+      ],
+      "explanation": "第四章 P27。静态限制分配，动态约束会话。",
+      "answer": "false"
+    },
+    {
+      "id": "is-mock-02-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "确认身份和允许更新记录是两个独立判断。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "存取管理"
+      ],
+      "explanation": "第六章 P8、P14。认证回答是谁，授权回答可以做什么。",
+      "answer": "true"
+    },
+    {
+      "id": "is-mock-02-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "样本通过已知病毒码扫描，即可证明其没有任何恶意行为。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "恶意代码检测"
+      ],
+      "explanation": "第八章 P25、P36。签名库有覆盖边界。",
+      "answer": "false"
+    },
+    {
+      "id": "is-mock-02-q13",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "学校发布电子学籍证明，外部机构要验证真实性，学生希望只披露必要字段。分层写保护方案。",
+      "labId": "ch-01-intro",
+      "tags": [
+        "策略与安全目标"
+      ],
+      "explanation": "第一章 P10、P19–23。隐私与真实性分别落到权限、通道和证明对象。",
+      "referenceAnswer": "1. 保护完整性和发布来源，仅披露审批所需信息。\n2. 校方对规范化证明内容签名，绑定来源和内容。\n3. 授权访问原始材料，传输使用经身份验证的加密通道。\n4. 校方按模板发放与撤销，外方检查签名、信任链和核验范围。",
+      "rubric": [
+        {
+          "label": "写出目标",
+          "points": 3
+        },
+        {
+          "label": "设计应用机制",
+          "points": 3
+        },
+        {
+          "label": "设计传输和权限",
+          "points": 3
+        },
+        {
+          "label": "设计核验流程",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-02-q14",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "内部两台服务共享密钥交换明文状态，外部平台还要独立验证另一类通知。分别选机制并解释摘要的局限。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "消息鉴别"
+      ],
+      "explanation": "第三章 （1）P8–14、（2）P19。根据密钥持有和验证方需求选机制。",
+      "referenceAnswer": "1. 共享密钥计算 HMAC，接收方重算和核对标签。\n2. 发布方签名，外部用可信公钥验签。\n3. 普通摘要没有密钥，内容被替换后摘要可随之重算。\n4. 两种鉴别机制本身不隐藏明文，独立验证需要可信的公钥，防重放要额外核对新鲜性。",
+      "rubric": [
+        {
+          "label": "内部消息",
+          "points": 3
+        },
+        {
+          "label": "外部消息",
+          "points": 3
+        },
+        {
+          "label": "摘要局限",
+          "points": 3
+        },
+        {
+          "label": "辨析边界",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-02-q15",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "机房要阻止普通程序读取内核密钥、旧会话数据、其他应用私有文件。写出措施及追踪方法。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "系统保护机制"
+      ],
+      "explanation": "第五章 P11–19、P25。这些机制分别解决特权隔离、数据残留、跨应用访问与证据问题。",
+      "referenceAnswer": "1. 使用硬件权限和内存隔离，把敏感材料置于信任边界内。\n2. 回收对象在分配给新主体前初始化或清除。\n3. 按照应用身份和最小权限实施沙箱及对象授权。\n4. 记录特权操作和越权请求，保护记录并定期检查。",
+      "rubric": [
+        {
+          "label": "隔离内核数据",
+          "points": 3
+        },
+        {
+          "label": "消除旧数据",
+          "points": 3
+        },
+        {
+          "label": "隔离应用文件",
+          "points": 3
+        },
+        {
+          "label": "安全审计",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-02-q16",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "站点已用 TLS，但仍有异常连接和越权请求。分别说明 TLS、状态检测、异常检测、业务授权的职责。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "网络分层防护"
+      ],
+      "explanation": "第七章 （1）P17–19、（2）P42–43、（3）P6–9。通道有效也需要检查连接行为和业务授权。",
+      "referenceAnswer": "1. 为预期端点提供身份校验和通道机密性、完整性。\n2. 依据状态表判断是否属于允许的连接和方向。\n3. 用主机和网络数据对偏离基线的行为报警，结合业务复核。\n4. 应用按账号与资源核对当前操作是否许可，并审计关键行为。",
+      "rubric": [
+        {
+          "label": "TLS 保护",
+          "points": 3
+        },
+        {
+          "label": "状态检测",
+          "points": 3
+        },
+        {
+          "label": "异常检测",
+          "points": 3
+        },
+        {
+          "label": "业务授权",
+          "points": 3
+        }
+      ]
+    }
+  ]
+}

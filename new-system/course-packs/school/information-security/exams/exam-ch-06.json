@@ -1,0 +1,290 @@
+{
+  "id": "exam-ch-06",
+  "title": "第六章 数据库安全专项卷",
+  "group": "specialty",
+  "labId": "ch-06-database-security",
+  "questions": [
+    {
+      "id": "is-ch-06-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "一笔订单引用了不存在的客户，记录没泄露。失守的是哪类要求？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "数据库安全目标"
+      ],
+      "explanation": "第六章 P3–5。外键等约束保证关系间数据一致。",
+      "options": {
+        "A": "公钥认证",
+        "B": "传输机密性",
+        "C": "一致性中的参照完整性",
+        "D": "可用性中的吞吐"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-06-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "已授权读取的资料仍须防止被流转到低保护级区域。对应哪个机制？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "存取管理"
+      ],
+      "explanation": "第六章 P8–11。信息流控制考虑数据允许流向何处。",
+      "options": {
+        "A": "单纯用户登录",
+        "B": "哈希索引",
+        "C": "数据压缩",
+        "D": "信息流控制"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-06-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "一个表只有证件号需要存储加密，课件支持何种粒度？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "字段加密"
+      ],
+      "explanation": "第六章 P12。字段加密允许按敏感字段实施保护。",
+      "options": {
+        "A": "对敏感字段加密",
+        "B": "只可加密整实例",
+        "C": "只可加密索引名称",
+        "D": "一律对账号名加密"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-06-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "为什么应把数据库管理、安全配置和审计职责分开？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "安全管理"
+      ],
+      "explanation": "第六章 P13–14。职责分离使单一高权限角色受约束。",
+      "options": {
+        "A": "免除日志保护",
+        "B": "减少权限集中并支持相互制约",
+        "C": "让一次认证对所有数据库有效",
+        "D": "避免对行授权"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-06-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "用户只能读统计结果，却能从精细分组的统计量中推知敏感个人值，属于什么问题？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "推理控制"
+      ],
+      "explanation": "第六章 P15。合法查询的结果也可能组合泄露私密信息。",
+      "options": {
+        "A": "外键失效",
+        "B": "磁盘碎片",
+        "C": "推理泄露",
+        "D": "身份标识碰撞"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-06-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "防止输入值改变查询语句结构，优先使用哪项技术？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL 注入防御"
+      ],
+      "explanation": "第六章 P17、P26–27。参数绑定让输入保持值的语义。",
+      "options": {
+        "A": "只删空格",
+        "B": "对输出列排序",
+        "C": "把所有输入转成大写",
+        "D": "固定查询结构并绑定参数"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-06-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "可以连接实例但不能访问目标库，需要检查哪一关？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL Server 三层安全"
+      ],
+      "explanation": "第六章 P31–35。服务器登录和库用户授权是独立层次。",
+      "options": {
+        "A": "数据库使用安全性",
+        "B": "服务器启动日志",
+        "C": "目标列的排序",
+        "D": "客户端字体"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-06-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "课件的交易、打包、共识图主要说明哪一关系？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "区块链"
+      ],
+      "explanation": "第六章 P45–46。打包和共识构成分布式记账过程。",
+      "options": {
+        "A": "区块脱离链式引用独立保存",
+        "B": "区块链通过共识确认拟纳入的区块与顺序",
+        "C": "共识消除个人数据泄漏",
+        "D": "事务必须存放在本机口令文件"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-06-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "数据库审计有助于观察可疑操作，但不能替代权限拒绝机制。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "数据库审计"
+      ],
+      "explanation": "第六章 P14。审计和授权分别负责记录与阻止。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-06-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "维护足够长的关键词黑名单，就能省掉参数化查询。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL 注入防御"
+      ],
+      "explanation": "第六章 P26–27。黑名单容易漏判和误判。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-06-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "账号通过服务器登录后，会自动拥有所有表的更新权限。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL Server 三层安全"
+      ],
+      "explanation": "第六章 P31。使用库和存取对象都须独立核验授权。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-06-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "把明文敏感数据放入多人可读的分布式账本，不能仅靠区块链结构保证隐私。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "大数据隐私"
+      ],
+      "explanation": "第六章 P44–46。共识、完整性与保密是不同需求。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-06-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "学校分析系统禁止公开个人成绩，但允许按院系、年级组合查看总分与人数。分析极小分组和重复查询的风险并提出防护。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "推理控制"
+      ],
+      "explanation": "第六章 P15、P44。授权看到统计不等于授权看到个人数据，风险来自多个结果间的关联。",
+      "referenceAnswer": "1. 单人成组或两个高度重叠的统计组，可能使个体贡献被推知。\n2. 设置最小群体规模、限制过细筛选并评估组间重叠。\n3. 聚合、泛化或受控扰动，按分析目的权衡精度与隐私。\n4. 审计组合查询与导出，按账号和使用场景复核结果可识别性。",
+      "rubric": [
+        {
+          "label": "解释泄露路径",
+          "points": 4
+        },
+        {
+          "label": "给出查询控制",
+          "points": 4
+        },
+        {
+          "label": "给出输出控制",
+          "points": 4
+        },
+        {
+          "label": "说明持续监控",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-06-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "审查成绩查询接口时发现后台把表单文本拼进查询。请用文字写整改方案和验收条件。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL 注入防御"
+      ],
+      "explanation": "第六章 P17、P26–28。过滤可以辅助，结构和数据分离才是主要防线。",
+      "referenceAnswer": "1. 不可信输入进入语句结构，使数据与指令边界消失。\n2. 固定查询模板，所有输入值通过参数接口绑定；动态列名等结构字段使用固定枚举映射。\n3. 校验类型与范围，服务数据库账号只拿所需权限，错误信息和审计按权限处理。\n4. 普通查询仍返回预期，特殊字符按数据处理，非法结构选项被拒绝，跨账号读取被阻止。",
+      "rubric": [
+        {
+          "label": "识别原因",
+          "points": 4
+        },
+        {
+          "label": "提出主体修复",
+          "points": 4
+        },
+        {
+          "label": "补充分层限制",
+          "points": 4
+        },
+        {
+          "label": "说明验收",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-06-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "给成绩分析员开通只读权限。说明服务器、数据库、对象三个层次的配置及怎样验收。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "SQL Server 三层安全"
+      ],
+      "explanation": "第六章 P30–40。登录成功说明身份通过，读取和修改由下游权限分别决定。",
+      "referenceAnswer": "1. 配置经认证的登录主体，确认其仅可连接批准的实例。\n2. 把登录映射到指定数据库用户，加入专门的分析角色。\n3. 仅授权读取获准视图或对象，不授予更新表的权限。\n4. 模拟合法读取、越权更新和进入其他库的尝试，复核允许或拒绝以及相关日志。",
+      "rubric": [
+        {
+          "label": "服务器层",
+          "points": 4
+        },
+        {
+          "label": "数据库层",
+          "points": 4
+        },
+        {
+          "label": "对象层",
+          "points": 4
+        },
+        {
+          "label": "验证与审计",
+          "points": 4
+        }
+      ]
+    }
+  ]
+}

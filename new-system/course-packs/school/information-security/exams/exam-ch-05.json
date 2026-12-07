@@ -1,0 +1,290 @@
+{
+  "id": "exam-ch-05",
+  "title": "第五章 计算机系统安全专项卷",
+  "group": "specialty",
+  "labId": "ch-05-system-security",
+  "questions": [
+    {
+      "id": "is-ch-05-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "安全内核与 TCB 的包含关系是什么？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "安全内核"
+      ],
+      "explanation": "第五章 P5–8。TCB 覆盖系统中信赖以实施保护的组件。",
+      "options": {
+        "A": "二者就是同一个应用进程",
+        "B": "安全内核是 TCB 中实现访问监视器的一部分",
+        "C": "TCB 只是安全内核的一个线程",
+        "D": "二者与保护策略无关"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-05-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "哪项原则要求每一次对对象的访问都接受仲裁？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "访问监视器"
+      ],
+      "explanation": "第五章 P7。存在可绕过的访问路径就无法一致实施规则。",
+      "options": {
+        "A": "连续可用性",
+        "B": "最少日志",
+        "C": "完备性",
+        "D": "数据压缩"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-05-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "应用进程尝试访问内核专用内存，首先由哪类机制实施隔离？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "硬件保护"
+      ],
+      "explanation": "第五章 P12。权限级和地址空间保护共同限制用户程序。",
+      "options": {
+        "A": "PKI 签发",
+        "B": "文件校验和",
+        "C": "角色分配表导出",
+        "D": "硬件权限级与存储保护"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-05-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "在登录时输入用户名后再出示口令，口令这一步属于什么？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "标识与鉴别"
+      ],
+      "explanation": "第五章 P13。用户名声明身份，口令为该声明提供证据。",
+      "options": {
+        "A": "鉴别",
+        "B": "标识",
+        "C": "审计",
+        "D": "授权撤销"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-05-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "安全提示键 SAK 的目标是什么？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "可信通路"
+      ],
+      "explanation": "第五章 P16。可信通路要求可信计算基可接管并保护该交互。",
+      "options": {
+        "A": "绕开系统身份校验",
+        "B": "让用户能把输入交给可信系统界面",
+        "C": "让任何应用接管系统热键",
+        "D": "记住用户的全部口令"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-05-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "管理员想事后复核谁执行了高权限命令。哪项机制提供直接证据？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "安全审计"
+      ],
+      "explanation": "第五章 P17。受保护的审计日志支持异常分析和追溯。",
+      "options": {
+        "A": "文件加密",
+        "B": "提高账号密码长度",
+        "C": "记录主体与动作的安全审计",
+        "D": "内存清零"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-05-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "Linux PAM 模块化设计主要把什么分开？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "Linux 安全"
+      ],
+      "explanation": "第五章 P23。服务使用统一接口，认证方式按策略组合。",
+      "options": {
+        "A": "防火墙与交换机",
+        "B": "文件索引和进程调度",
+        "C": "应用签名和源文件版本",
+        "D": "使用认证的服务与具体认证方法"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-05-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "TPM PCR 的“扩展”输入包括什么？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "可信计算"
+      ],
+      "explanation": "第五章 P30。哈希累积使测量顺序影响最后结果。",
+      "options": {
+        "A": "旧 PCR 值与新的度量值",
+        "B": "账号角色与文件名",
+        "C": "旧口令与新口令",
+        "D": "只包括新的随机密钥"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-05-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "把日常运维和安全审计由不同权限承担，有助于约束超级权限的使用。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "最小特权"
+      ],
+      "explanation": "第五章 P15。职责和权限应按任务划分。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-05-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "用响应时间传递策略不允许的信息，属于时间隐蔽通道。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "隐蔽通道"
+      ],
+      "explanation": "第五章 P18。载体是可观察的时间差。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-05-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "文件目录项已删除即可证明底层旧数据已清除。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "对象重用"
+      ],
+      "explanation": "第五章 P19。删除引用与清除旧存储内容是不同操作。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-05-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "应用通过签名检查后，其权限请求仍需要系统单独控制。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "Android 安全"
+      ],
+      "explanation": "第五章 P25。签名和权限模型保护不同环节。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-05-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "用“同事共享项目文件”情形对比 Windows 与 Linux 访问控制，指出共同目标、典型机制以及如何降低权限过宽风险。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "系统访问控制"
+      ],
+      "explanation": "第五章 P14、P21–24、P34 作业。PAM 是认证接口，不能写成文件授权方案。",
+      "referenceAnswer": "1. 两者都基于身份和对象访问权实施最小特权，支持记录关键操作。\n2. 通过 SID 标识账号，使用 ACL/ACE 控制对象，可结合共享与 NTFS 权限核查实际访问。\n3. 文件所有者、组和权限位或 ACL 做自主访问控制，SELinux/AppArmor 还可限制进程行为。\n4. 用普通账号分别测试允许与禁止的操作，收回过宽组权限并复核日志。",
+      "rubric": [
+        {
+          "label": "写出共同点",
+          "points": 4
+        },
+        {
+          "label": "说明 Windows 机制",
+          "points": 4
+        },
+        {
+          "label": "说明 Linux 机制",
+          "points": 4
+        },
+        {
+          "label": "给出验证和收敛方法",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-05-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "一台多人主机遇到伪造登录界面、越权文件请求和内存再分配泄露。对应说明保护机制和安全内核应满足的特点。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "系统保护机制"
+      ],
+      "explanation": "第五章 P5–8、P11–19。八项安全机制是组合防护，单一认证不能覆盖资源隔离。",
+      "referenceAnswer": "1. 提供可信通路，由可信系统接管登录界面与敏感输入。\n2. 访问监视器按规则完整仲裁请求，访问拒绝等事件写入审计记录。\n3. 对象分配给新主体前初始化，防止读取上任主体留下的内存。\n4. 实现访问监视器，要完整覆盖、抗篡改、可验证。",
+      "rubric": [
+        {
+          "label": "防伪造界面",
+          "points": 4
+        },
+        {
+          "label": "防越权",
+          "points": 4
+        },
+        {
+          "label": "防残留",
+          "points": 4
+        },
+        {
+          "label": "说明安全内核要求",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-05-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "按“设备启动后向管理端证明状态”的场景解释度量根、PCR、远程证明和运行期监测。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "可信计算"
+      ],
+      "explanation": "第五章 P27–32、P34 作业。可信计算围绕行为可验证，报告结果需结合可信基线解释。",
+      "referenceAnswer": "1. 从信任根启动，逐级测量后续组件，将测量事件写入日志。\n2. 新 PCR=Hash(旧 PCR∥度量值)，顺序与组件内容会影响累计结果。\n3. 管理端出新 nonce，TPM 对 PCR 及挑战关联数据签名；核对签名、新鲜性、基线与日志。\n4. 启动度量检查启动组件，运行期监测用于发现启动后出现的异常。",
+      "rubric": [
+        {
+          "label": "说明度量链",
+          "points": 4
+        },
+        {
+          "label": "说明 PCR 作用",
+          "points": 4
+        },
+        {
+          "label": "描述挑战与验证",
+          "points": 4
+        },
+        {
+          "label": "区分静态和动态度量",
+          "points": 4
+        }
+      ]
+    }
+  ]
+}

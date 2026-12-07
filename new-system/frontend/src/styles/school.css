@@ -31,6 +31,7 @@
 .school-course-card {padding: clamp(14px, 3vw, 26px); margin-bottom: var(--space-4);}
 .school-course-card h3 {font-size: 21px;}
 .school-course-summary {color: var(--text-secondary); margin: var(--space-4) 0;}
+.school-chapter-overview {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 8px 20px; list-style: none; padding: 0;}
 .school-lab-list, .school-questions {margin: 0; padding: 0; list-style: none;}
 .school-lab-list li + li, .school-questions li + li {border-top: 1px solid var(--border);}
 .school-lab-list a {

@@ -46,7 +46,7 @@ function LabHero({course,lab}: {course:SchoolCourseProgress['course'];lab:LabPro
         <TaskLink className="btn button primary" to={schoolLabRoute(course.id,lab.id)}>
           {continuing ? '继续当前实验' : '开始实验'}<ArrowRight size={16} aria-hidden="true"/>
         </TaskLink>
-        <Link className="btn button secondary" to="/school">全部课内实验</Link>
+        <Link className="btn button secondary" to="/school">全部课内课程</Link>
       </div>
     </div>
     <div className="home-deliverable">
@@ -89,7 +89,7 @@ export function Dashboard({duration}:{duration:string}) {
   const current = pending.find(({entry,lab})=>entry.course.id===recent?.courseId && lab.id===recent.labId)
     ?? pending.find(({lab})=>lab.executed > 0) ?? pending[0];
   const trail = current?.entry ?? courses.find(course=>course.labs.length);
-  const review = trail?.examCount ? trail : courses.find(course=>course.examCount);
+  const reviews = courses.filter(course=>course.examCount);
 
   return <div className="page learning-home" data-tour-ready={data||error?'home':undefined}>
     <header className="learning-home-heading">
@@ -108,7 +108,7 @@ export function Dashboard({duration}:{duration:string}) {
             <p>{error && !data ? '可以重新读取进度，或直接打开课程目录。' : trail ? '可以回顾错题，或用模拟卷检查掌握情况。' : '课程接入后，实验会出现在这里。'}</p>
             <div className="learning-home-actions">
               {error && !data && <button type="button" className="btn button secondary" onClick={reload}>重新读取</button>}
-              <Link className="btn button primary" to="/school">全部课内实验<ArrowRight size={16} aria-hidden="true"/></Link>
+              <Link className="btn button primary" to="/school">全部课内课程<ArrowRight size={16} aria-hidden="true"/></Link>
             </div>
           </div>
         </section>}
@@ -117,7 +117,9 @@ export function Dashboard({duration}:{duration:string}) {
         <section className="learning-home-example" aria-labelledby="example-title">
           <h2 id="example-title">SQL 查询互动沙盒</h2><HomePlayground/>
         </section>
-        <HomeReviewEntry course={review} loaded={!!data} onRetry={error ? reload : undefined}/>
+        {reviews.length ? <div className="school-progress-list">{reviews.map(entry=>
+          <HomeReviewEntry key={entry.course.id} course={entry} loaded={!!data}/>)}</div>
+          : <HomeReviewEntry loaded={!!data} onRetry={error ? reload : undefined}/> }
       </div>
       <OptionalProjects/>
       <HomeDirectory/>

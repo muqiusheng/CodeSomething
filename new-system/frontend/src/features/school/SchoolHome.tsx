@@ -17,7 +17,7 @@ export function SchoolHome() {
   return <div className="page school-home">
     <div className="school-heading">
       <span className="school-icon"><GraduationCap aria-hidden="true" size={22}/></span>
-      <div><h1>课内实验</h1><p>课程实验、作业与课程设计</p></div>
+      <div><h1>课内课程</h1><p>实验练习与考试复习</p></div>
     </div>
     {onboarding?.workbenchReplayPending && <p className="note" role="status">打开任一数据库实验即可开始工作台导览。</p>}
     {error ? <div className="note" role="alert"><p>{error}</p><button className="button secondary" onClick={reload}>重试</button></div>
@@ -30,7 +30,10 @@ export function SchoolHome() {
             <div><h3>{course.title}</h3><p>{course.school} · {course.major}</p></div>
           </header>
           <p className="school-course-summary">{course.summary}</p>
-          <CourseRoutes courseId={course.id} examCount={examCount}><ul className="school-lab-list">
+          {course.engine==='theory' ? <>
+            <ol className="school-chapter-overview">{course.chapters?.map(chapter=><li key={chapter.id}>{chapter.title}</li>)}</ol>
+            {!!examCount && <ExamRouteCard courseId={course.id} examCount={examCount}/>}
+          </> : <CourseRoutes courseId={course.id} examCount={examCount}><ul className="school-lab-list">
             {labs.map(lab => <li key={lab.id}><TaskLink to={'/school/' + course.id + '/' + lab.id + (course.engine==='mysql'&&onboarding?.workbenchReplayPending?'?guide=workbench':'')}>
               <span>{lab.title}</span>
               <span className="school-lab-progress">{course.engine === 'mysql'
@@ -39,7 +42,7 @@ export function SchoolHome() {
                   : <> · 必做 {lab.executed}/{lab.questions} 已通过</>}</>
                 : `共 ${lab.totalQuestions} 项任务`}</span>
             </TaskLink></li>)}
-          </ul></CourseRoutes>
+          </ul></CourseRoutes>}
         </article>)}
       </section>)}
     {groups && <details className="school-future">
@@ -50,7 +53,7 @@ export function SchoolHome() {
 }
 
 function CourseRoutes({courseId,examCount,children}:{courseId:string;examCount?:number;children:ReactNode}) {
-  const [route,setRoute] = useState('labs');
+  const [route,setRoute] = useState(courseId==='database-systems' ? 'exams' : 'labs');
   if (!examCount) return children;
   return <Tabs value={route} onValueChange={setRoute}>
     <TabsList className="exam-route-tabs" aria-label="课程学习路线">

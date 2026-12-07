@@ -21,7 +21,16 @@ public class ExamCatalog {
     }
     record Question(String id, String kind, int points, String prompt, String labId, List<String> tags,
                     String explanation, Map<String, String> options, String answer, List<List<String>> blanks,
-                    String template, String referenceSql, String setupSql, List<Check> checks) {}
+                    String template, String referenceSql, String setupSql, List<Check> checks,
+                    String referenceAnswer, List<RubricPoint> rubric) {
+        Question(String id, String kind, int points, String prompt, String labId, List<String> tags, String explanation,
+                 Map<String, String> options, String answer, List<List<String>> blanks, String template, String referenceSql,
+                 String setupSql, List<Check> checks) {
+            this(id, kind, points, prompt, labId, tags, explanation, options, answer, blanks, template, referenceSql,
+                setupSql, checks, null, null);
+        }
+    }
+    record RubricPoint(String label, int points) {}
     record Check(String kind, String label, int points, String sql, String variantSql, String positiveSql,
                  String negativeSql, Integer errorCode, Boolean orderMatters, Boolean checkColumnNames,
                  List<Integer> errorCodes) {
@@ -38,7 +47,7 @@ public class ExamCatalog {
                            List<Option> options, String template, int blankCount) {}
     record Option(String id, String text) {}
     record Pack(List<Paper> papers, Map<String, Paper> byPaperId, Map<String, Question> questions,
-                Map<String, Paper> origins, Map<String, String> labTitles) {}
+                Map<String, Paper> origins, Map<String, String> labTitles, boolean theory) {}
     private record FileVersion(Path path, long size, FileTime modified) {}
     private record CachedPack(FileVersion course, List<FileVersion> papers, Pack pack) {}
     private static final Pattern PAPER_FILENAME = Pattern.compile("[a-z0-9-]+\\.json");
@@ -89,7 +98,9 @@ public class ExamCatalog {
             }
             if (previous != null && previous.course().equals(course) && previous.papers().equals(files)) return previous;
             var labs = new LinkedHashMap<String, String>();
-            courses.course(courseId).labs().forEach(lab -> labs.put(lab.id(), lab.title()));
+            var outline = courses.course(courseId);
+            (outline.theory() ? outline.chapters() : outline.labs()).forEach(lab -> labs.put(lab.id(), lab.title()));
+            var prompts = new HashSet<String>();
             var labIds = List.copyOf(labs.keySet());
             var byPaperId = new LinkedHashMap<String, Paper>();
             var questions = new HashMap<String, Question>();
@@ -101,7 +112,8 @@ public class ExamCatalog {
                 if (!filename.equals(paper.id() + ".json")
                     && !(historical && filename.equals(paper.id() + "-r" + paper.version() + ".json")))
                     throw new IllegalStateException("Exam ID mismatch: " + file.path());
-                validate(paper, labIds, historical);
+                if (outline.theory()) validateTheory(paper, labIds, prompts);
+                else validate(paper, labIds, historical);
                 if (!historical) byPaperId.put(paper.id(), paper);
                 for (var question : paper.questions()) {
                     if (questions.putIfAbsent(question.id(), question) != null)
@@ -110,7 +122,7 @@ public class ExamCatalog {
                 }
             }
             return new CachedPack(course, List.copyOf(files), new Pack(List.copyOf(byPaperId.values()), Map.copyOf(byPaperId),
-                Map.copyOf(questions), Map.copyOf(origins), Collections.unmodifiableMap(labs)));
+                Map.copyOf(questions), Map.copyOf(origins), Collections.unmodifiableMap(labs), outline.theory()));
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read exam packs", e);
         }
@@ -169,6 +181,31 @@ public class ExamCatalog {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private static void validateTheory(Paper paper, List<String> chapters, Set<String> prompts) {
+        require(paper, present(paper.title()) && paper.version() > 0 && paper.questions() != null
+            && Set.of("specialty", "mock").contains(paper.group()));
+        boolean specialty = paper.group().equals("specialty");
+        require(paper, specialty ? chapters.contains(paper.labId()) : paper.labId() == null);
+        require(paper, paper.questions().stream().mapToLong(Question::points).sum() == 100);
+        for (var q : paper.questions()) {
+            require(paper, q.id() != null && q.id().matches("[a-z0-9-]{1,64}") && q.points() > 0
+                && present(q.kind()) && present(q.prompt()) && prompts.add(java.text.Normalizer.normalize(q.prompt(), java.text.Normalizer.Form.NFKC)
+                    .toLowerCase(Locale.ROOT).replaceAll("(?U)[\\s\\p{P}]+", ""))
+                && present(q.explanation()) && chapters.contains(q.labId()) && (!specialty || paper.labId().equals(q.labId()))
+                && q.tags() != null && !q.tags().isEmpty() && q.tags().stream().allMatch(ExamCatalog::present));
+            switch (q.kind()) {
+                case "choice" -> require(paper, q.options() != null && q.options().keySet().equals(Set.of("A", "B", "C", "D"))
+                    && q.answer() != null && q.options().containsKey(q.answer()) && q.options().values().stream().allMatch(ExamCatalog::present)
+                    && new HashSet<>(q.options().values()).size() == 4);
+                case "boolean" -> require(paper, q.answer() != null && Set.of("true", "false").contains(q.answer()));
+                case "subjective" -> require(paper, present(q.referenceAnswer()) && q.rubric() != null && !q.rubric().isEmpty()
+                    && q.rubric().stream().allMatch(point -> point != null && point.points() > 0 && present(point.label()))
+                    && q.rubric().stream().mapToLong(RubricPoint::points).sum() == q.points());
+                default -> require(paper, false);
             }
         }
     }

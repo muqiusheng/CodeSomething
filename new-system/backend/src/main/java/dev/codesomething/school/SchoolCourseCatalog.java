@@ -14,7 +14,9 @@ import tools.jackson.databind.json.JsonMapper;
 class SchoolCourseCatalog {
     record Course(String id, String title, String term, String termTitle, int termOrder, String school,
                   String major, String summary, String engine, String database, List<String> extraDatabases,
-                  List<LabOutline> labs) {}
+                  List<LabOutline> labs, List<LabOutline> chapters) {
+        boolean theory() { return engine.equals("theory"); }
+    }
     record LabOutline(String id, String title) {}
     record Lab(String id, String objective, String requirements, List<Question> questions,
                String originalObjective, String originalNotes, List<SourceTable> sourceTables, String fixtureSql) {}
@@ -51,9 +53,15 @@ class SchoolCourseCatalog {
         var path = directory.resolve(slug(id)).resolve("course.json");
         if (!Files.isRegularFile(path)) throw missing();
         var course = json.readValue(path.toFile(), Course.class);
-        if (!id.equals(course.id()) || !Set.of("mysql", "manual").contains(course.engine())
-            || course.labs().isEmpty() || course.labs().stream().map(LabOutline::id).distinct().count() != course.labs().size())
+        if (!id.equals(course.id()) || !Set.of("mysql", "manual", "theory").contains(course.engine())
+            || course.labs() == null || (course.theory() ? !course.labs().isEmpty() : course.labs().isEmpty())
+            || course.labs().stream().map(LabOutline::id).distinct().count() != course.labs().size())
             throw new IllegalStateException("Invalid school course: " + id);
+        if (course.theory() && (course.chapters() == null || course.chapters().isEmpty()
+            || course.chapters().stream().anyMatch(chapter -> chapter == null || !chapter.id().matches("[a-z0-9][a-z0-9-]{0,63}")
+                || chapter.title() == null || chapter.title().isBlank())
+            || course.chapters().stream().map(LabOutline::id).distinct().count() != course.chapters().size()))
+            throw new IllegalStateException("Invalid school chapters: " + id);
         return course;
     }
 

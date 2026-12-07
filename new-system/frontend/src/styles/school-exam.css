@@ -144,6 +144,11 @@
 .exam-work-question .exam-question-prompt {
   display: block; margin: 0 0 var(--space-2); max-width: 69ch; font-size: 1.055rem; font-weight: 500; line-height: 1.75;
 }
+.exam-multiline, .exam-question-prompt {white-space: pre-wrap; overflow-wrap: anywhere;}
+.exam-subjective-answer {display: grid; gap: 8px;}
+.exam-subjective-answer textarea {width: 100%; resize: vertical; min-height: 9rem;}
+.exam-rubric {display: grid; gap: 8px; margin-block: 12px;}
+.exam-rubric label {display: flex; align-items: flex-start; gap: 8px;}
 .exam-question-prompt code, .exam-option code {padding: .1em .26em; border-radius: 4px;
   font-size: .9em; color: var(--text); background: var(--surface-muted);}
 .exam-page :is(pre,code), .exam-guide :is(pre,code), .exam-schema-modal :is(pre,code), .exam-blank-template, .exam-blank-input {

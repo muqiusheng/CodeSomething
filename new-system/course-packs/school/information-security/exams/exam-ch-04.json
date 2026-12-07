@@ -1,0 +1,291 @@
+{
+  "id": "exam-ch-04",
+  "title": "第四章 访问控制技术专项卷",
+  "group": "specialty",
+  "labId": "ch-04-access-control",
+  "questions": [
+    {
+      "id": "is-ch-04-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "一个教务进程提出读取成绩单请求。主体、客体、权限依次是什么？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "访问控制三要素"
+      ],
+      "explanation": "第四章 P6。主动发起请求的是主体，被访问的数据是客体。",
+      "options": {
+        "A": "教务进程、成绩单、读",
+        "B": "成绩单、教务进程、读",
+        "C": "学生、读、教务进程",
+        "D": "读、成绩单、进程标识"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-04-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "访问控制矩阵中的单元 a[s,o] 表示什么？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "访问控制矩阵"
+      ],
+      "explanation": "第四章 P9–11。同一单元可以包含读和写等多个权限。",
+      "options": {
+        "A": "策略修改的时间",
+        "B": "主体 s 对客体 o 的权限集合",
+        "C": "主体 s 的密级",
+        "D": "客体 o 的范畴集合"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-04-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "某主体的最高密级为绝密，当前密级为敏感。按课件判断它当前可否读取机密文件，应首先采用哪个密级？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "BLP"
+      ],
+      "explanation": "第四章 P16–18。发起访问用当前安全级，最高级只是上限。",
+      "options": {
+        "A": "机密",
+        "B": "文件的所属部门",
+        "C": "敏感",
+        "D": "绝密"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-04-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "将同一岗位所需权限配置一次，再按人员更新岗位指派，依赖哪两级关系？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "RBAC"
+      ],
+      "explanation": "第四章 P24–26。角色是用户与权限间的中介。",
+      "options": {
+        "A": "文件到哈希、哈希到校验和",
+        "B": "用户到终端、终端到网络",
+        "C": "客体到范畴、范畴到密级",
+        "D": "用户到角色、角色到权限"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-04-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "同一用户可被授予审计员与操作员角色，但同一会话只能激活其一，应采用什么约束？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "职责分离"
+      ],
+      "explanation": "第四章 P27。动态职责分离约束角色的同时激活。",
+      "options": {
+        "A": "动态职责分离",
+        "B": "静态职责分离",
+        "C": "信息流控制",
+        "D": "对象重用"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-ch-04-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "“只有工作时间，值班员才可读本部门告警”。其中工作时间属于哪类属性？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "ABAC"
+      ],
+      "explanation": "第四章 P30–31。时间取决于请求时的环境。",
+      "options": {
+        "A": "角色层级",
+        "B": "环境属性",
+        "C": "主体属性",
+        "D": "客体属性"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-ch-04-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "在 CP-ABE 中，谁携带访问策略，谁携带用户属性？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "CP-ABE"
+      ],
+      "explanation": "第四章 P38–40。CP 中的 C 指 ciphertext。",
+      "options": {
+        "A": "用户密钥携带策略，密文关联属性",
+        "B": "二者均与策略和属性无关",
+        "C": "密文携带策略，用户密钥关联属性",
+        "D": "用户密码携带策略，密文只携带用户 ID"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-ch-04-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "收到访问请求时，AEF 与 ADF 的典型分工是什么？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "AEF/ADF"
+      ],
+      "explanation": "第四章 P41。策略决策与执行应明确区分。",
+      "options": {
+        "A": "AEF 生成密钥，ADF 分配 IP",
+        "B": "AEF 做决定，ADF 只解析密文",
+        "C": "AEF 与 ADF 均无决定或执行职责",
+        "D": "AEF 截获并执行决定，ADF 评估策略并作决定"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-ch-04-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "一个访问控制矩阵擅长表示当前授权，复杂的授予与撤销过程仍需要状态转移规则。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "访问控制矩阵"
+      ],
+      "explanation": "第四章 P10。矩阵是静态快照。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-04-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "两个主体密级相同，因此两者的安全级必定可比较。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "BLP"
+      ],
+      "explanation": "第四章 P18–19。范畴集合可能互不包含。",
+      "answer": "false"
+    },
+    {
+      "id": "is-ch-04-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "在课件首条命中策略栈中，调换允许与拒绝规则的顺序可能改变最终决策。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "ABAC"
+      ],
+      "explanation": "第四章 P34。匹配后停止，规则位置会改变优先级。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-04-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "BLP 在课件中主要用于保持机密性，严格的信息流方向可能限制协作。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "BLP"
+      ],
+      "explanation": "第四章 P20。向下传递和跨范畴操作受到限制。",
+      "answer": "true"
+    },
+    {
+      "id": "is-ch-04-q13",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "根据以下授权构造三行三列的访问控制矩阵。\n① 所有人可读课表。\n② 学生 A 只读成绩单，教师 B 可读写成绩单。\n③ 教务员 C 可读写成绩单和学籍档案。其余格无授权。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "访问控制矩阵"
+      ],
+      "explanation": "第四章 P11 教务系统练习。逐格追溯授权规则，“未说明”应为空权限。",
+      "referenceAnswer": "1. 行是 A/B/C，列是课表、成绩单、学籍档案；r 为读、w 为写、∅ 为无授权。\n2. A：{r}，{r}，∅。\n3. B：{r}，{r,w}，∅。\n4. C：{r}，{r,w}，{r,w}。",
+      "rubric": [
+        {
+          "label": "明确行列和符号",
+          "points": 4
+        },
+        {
+          "label": "填对 A 的权限",
+          "points": 4
+        },
+        {
+          "label": "填对 B 的权限",
+          "points": 4
+        },
+        {
+          "label": "填对 C 的权限",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-04-q14",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "假定自主权限已通过，逐项判定 X 读写 D1、D2。\nX 当前安全级 (秘密,{VPN})\nD1 安全级 (机密,{VPN})\nD2 安全级 (秘密,{办公室})\n每项分别写明密级和范畴依据。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "BLP"
+      ],
+      "explanation": "第四章 P16–21 例 3 与读写练习。等级和范畴都要比较；纯读与纯写的支配方向相反。",
+      "referenceAnswer": "1. 拒绝。读要求 X 支配 D1，但秘密低于机密。\n2. 允许。D1 密级不低于 X 且 {VPN} 包含 {VPN}。\n3. 拒绝。密级相同，但 X 的 {VPN} 不包含 {办公室}。\n4. 拒绝。密级相同，但 D2 的 {办公室} 不包含 {VPN}。",
+      "rubric": [
+        {
+          "label": "正确判定读 D1",
+          "points": 4
+        },
+        {
+          "label": "正确判定写 D1",
+          "points": 4
+        },
+        {
+          "label": "正确判定读 D2",
+          "points": 4
+        },
+        {
+          "label": "正确判定写 D2",
+          "points": 4
+        }
+      ]
+    },
+    {
+      "id": "is-ch-04-q15",
+      "kind": "subjective",
+      "points": 16,
+      "prompt": "用 CP-ABE 为调度报告设计策略“调度员并且具备值班或应急任一属性”。给出策略树、两组判定和执行/决策的分工。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "CP-ABE"
+      ],
+      "explanation": "第四章 P37–44 课后作业。P44 的策略树作业可用纸笔表示，区分数据加密和系统请求裁决。",
+      "referenceAnswer": "1. 根为 AND，一侧是调度员，另一侧为 OR（值班、应急）。\n2. 用该策略加密，属性密钥满足策略才可解密。\n3. {调度员,应急} 通过，{值班,应急} 缺调度员而拒绝。\n4. 应用入口由 AEF 拦截并执行，ADF 按请求策略决定；密文再独立约束可解密范围。",
+      "rubric": [
+        {
+          "label": "写出策略树",
+          "points": 4
+        },
+        {
+          "label": "说明加解密绑定",
+          "points": 4
+        },
+        {
+          "label": "正确判定属性样例",
+          "points": 4
+        },
+        {
+          "label": "区分 AEF 与 ADF",
+          "points": 4
+        }
+      ]
+    }
+  ],
+  "revision": 2
+}

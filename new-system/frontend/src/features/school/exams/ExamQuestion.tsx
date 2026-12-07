@@ -8,6 +8,7 @@ import {errorMessage,schoolRequest} from '../school-api';
 import {type Debug,type Item,type Question} from './exam-api';
 import {BlankTableFields,ItemFeedback,QuestionTables,QuestionText} from './ExamShared';
 import {splitStyle,useWorkbenchSplit,WorkbenchMenu,WorkbenchResizer,WorkbenchResults} from '../WorkbenchControls';
+import {RubricForm} from './RubricForm';
 import {QuestionSolution} from '../QuestionSolution';
 import {WorkbenchDebugResult} from '../WorkbenchDebugResult';
 
@@ -36,25 +37,30 @@ export function ExamQuestion({question,answer,onAnswer,endpoint,allowCheck,allow
   const key = JSON.stringify(answer);
   const options = question.kind==='boolean' ? [{id:'true',text:'对'},{id:'false',text:'错'}] : question.options;
   const checkingRef = useRef(false);
-  async function check() {
+  async function check(selection?:number[]) {
     if (checkingRef.current || disabled) return;
     checkingRef.current=true;
     setChecking(true);
     setError('');
     try {
-      const item = await schoolRequest<Item>(endpoint+'/check',{answer,mode:'check',offset:0});
+      const item = await schoolRequest<Item>(endpoint+'/check',{answer,mode:'check',offset:0,selection});
       update(previous=>({...previous,checked:{key,item},debug:question.kind==='sql'?undefined:previous.debug}));
       onChecked?.(item);
-    } catch (error) {setError(errorMessage(error));}
+    } catch (error) {
+      if (selection) throw error;
+      setError(errorMessage(error));
+    }
     finally {checkingRef.current=false;setChecking(false);}
   }
   const feedback = <>
     {error && <p className="note" role="alert">{error}</p>}
     {checked && (question.kind==='sql'||checked.key===key) && <>
       {checked.key!==key && <p className="exam-stale" role="status">代码已修改，判分结果可能已过时</p>}
-      <ItemFeedback key={checked.key+':'+checked.item.score+':'+checked.item.status} item={checked.item} compact={question.kind==='sql'}
+      <ItemFeedback key={checked.key+':'+checked.item.score+':'+checked.item.status} item={checked.item} compact={question.kind==='sql'} interactiveRubric={!!answer[0]?.trim()}
         solution={question.kind==='sql' && allowSolution ? {endpoint:endpoint+'/solution',
           value:answer[0],onFill:sql=>onAnswer([sql]),disabled:disabled || checking} : undefined}/>
+      {!!checked.item.rubric?.length && !!answer[0]?.trim() && <RubricForm key={key} rubric={checked.item.rubric}
+        onSubmit={check} disabled={checking||disabled}/>}
     </>}
   </>;
 
@@ -79,7 +85,7 @@ export function ExamQuestion({question,answer,onAnswer,endpoint,allowCheck,allow
         else onNavigate?.(1);
         return;
       }
-      if (question.kind==='blank') return;
+      if (question.kind==='blank'||question.kind==='subjective') return;
       const index = /^[a-f]$/i.test(event.key) ? event.key.toLowerCase().charCodeAt(0)-97
         : /^[1-6]$/.test(event.key) ? Number(event.key)-1 : -1;
       const option = options[index];
@@ -91,7 +97,7 @@ export function ExamQuestion({question,answer,onAnswer,endpoint,allowCheck,allow
     return ()=>window.removeEventListener('keydown',shortcut);
   });
 
-  const solution = allowSolution && <QuestionSolution key={endpoint} endpoint={endpoint+'/solution'}
+  const solution = allowSolution && question.kind!=='subjective' && <QuestionSolution key={endpoint} endpoint={endpoint+'/solution'}
     options={question.kind==='choice' ? options : undefined}
     value={answer[0]} onFill={question.kind==='sql' ? sql=>onAnswer([sql]) : undefined}
     disabled={disabled || checking}/>;
@@ -108,8 +114,13 @@ export function ExamQuestion({question,answer,onAnswer,endpoint,allowCheck,allow
         <ExamSqlPanel editorId={editorId} value={answer[0]??''} onChange={value=>onAnswer([value])} endpoint={endpoint} disabled={disabled}
           state={displayed} update={update} checking={checking} onCheck={allowCheck?check:undefined} feedback={feedback} checkError={error}/></div>
       : <fieldset className="exam-answer" disabled={disabled}>
-        <legend className="sr-only">{question.kind==='blank'?'补全 SQL':'作答选项'}</legend>
-        {question.kind==='blank' ? <div className="exam-blank-template" aria-label="SQL 填空模板">
+        <legend className="sr-only">{question.kind==='blank'?'补全 SQL':question.kind==='subjective'?'主观题作答':'作答选项'}</legend>
+        {question.kind==='subjective' ? <label className="exam-subjective-answer">
+          我的作答
+          <textarea className="textarea" rows={7} maxLength={8192} value={answer[0]??''}
+            aria-describedby={editorId} onChange={event=>onAnswer([event.target.value])}/>
+          <small id={editorId}>{answer[0]?.length??0} / 8192 字符</small>
+        </label> : question.kind==='blank' ? <div className="exam-blank-template" aria-label="SQL 填空模板">
           {(question.template??'').split(/(\{\{\d+\}\})/).map((part,segment)=>{
             const match=part.match(/^\{\{(\d+)\}\}$/);
             if (!match) return <span key={segment}>{part}</span>;

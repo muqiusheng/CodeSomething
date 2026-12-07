@@ -93,7 +93,7 @@ export function BlankTableFields({text}:{text:string}) {
   </section>;
 }
 
-const summaryKindNames: Record<Kind,string> = {choice:'选择',boolean:'判断',blank:'填空',sql:'编程'};
+const summaryKindNames: Record<Kind,string> = {choice:'选择',boolean:'判断',blank:'填空',sql:'编程',subjective:'主观'};
 
 export function ExamHeader({title,back,backLabel='返回备考大厅',summary,questionCounts,children}: {
   title:string; back:string;backLabel?:string;summary?:string;questionCounts?:Partial<Record<Kind,number>>;children?:ReactNode;
@@ -271,8 +271,8 @@ function checkSummary(check: Item['checks'][number], message: string) {
   return differences.join('，') || check.advice || message;
 }
 
-export function ItemFeedback({item, compact = false, solution}: {
-  item:Item; compact?:boolean; solution?:Omit<ComponentProps<typeof QuestionSolution>,'placement'>;
+export function ItemFeedback({item, compact = false, solution, interactiveRubric = false}: {
+  item:Item; compact?:boolean; interactiveRubric?:boolean; solution?:Omit<ComponentProps<typeof QuestionSolution>,'placement'>;
 }) {
   const expanded = useContext(ExpandedResults);
   const condensed = compact && !expanded;
@@ -324,6 +324,8 @@ export function ItemFeedback({item, compact = false, solution}: {
         </div>
       </details>;
     })}
+    {item.referenceAnswer && <section><h4>参考答案</h4><div className="exam-multiline">{item.referenceAnswer}</div></section>}
+    {!interactiveRubric && item.rubric?.length ? <section><h4>采分点</h4><ul>{item.rubric.map((point,index)=><li key={index}>{point.label}（{point.points} 分）</li>)}</ul></section> : null}
     {correct && <p>正确答案　{correct}</p>}
     {!!item.acceptedBlanks.length && <ol>{item.acceptedBlanks.map((answers,i)=><li key={i}><code>{answers.join(' ／ ')}</code></li>)}</ol>}
     {item.explanation && (compact
@@ -348,6 +350,8 @@ export function itemMarkdown(item:Item) {
   if (item.correct.length) lines.push('正确答案　'+item.correct.map(display).join('、'));
   if (item.acceptedBlanks.length) lines.push('标准填空　'+item.acceptedBlanks.map(blank=>blank.join(' ／ ')).join('；'));
   lines.push('解析　'+item.explanation);
+  if (item.referenceAnswer) lines.push('参考答案',fenced(item.referenceAnswer));
+  if (item.rubric?.length) lines.push('采分点',item.rubric.map(point=>'- '+point.label+'（'+point.points+' 分）').join('\n'));
   if (item.referenceSql) lines.push('参考 SQL',fenced(item.referenceSql,'sql'));
   const diagnostic = sqlItemDiagnostic(item);
   if (diagnostic) {

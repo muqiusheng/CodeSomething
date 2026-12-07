@@ -1,0 +1,46 @@
+{
+  "id": "information-security",
+  "title": "信息安全技术",
+  "term": "junior-fall",
+  "termTitle": "大三上",
+  "termOrder": 5,
+  "school": "上海电力大学",
+  "major": "数据科学与大数据技术",
+  "summary": "按八章复习信息安全理论，用专项练习和综合模拟检查掌握情况。主观题交卷后可按采分点自评。",
+  "engine": "theory",
+  "labs": [],
+  "chapters": [
+    {
+      "id": "ch-01-intro",
+      "title": "第一章 绪论"
+    },
+    {
+      "id": "ch-02-cryptography",
+      "title": "第二章 密码学基础"
+    },
+    {
+      "id": "ch-03-authentication",
+      "title": "第三章 认证与密钥管理"
+    },
+    {
+      "id": "ch-04-access-control",
+      "title": "第四章 访问控制技术"
+    },
+    {
+      "id": "ch-05-system-security",
+      "title": "第五章 计算机系统安全"
+    },
+    {
+      "id": "ch-06-database-security",
+      "title": "第六章 数据库安全"
+    },
+    {
+      "id": "ch-07-network-security",
+      "title": "第七章 计算机网络安全"
+    },
+    {
+      "id": "ch-08-malware",
+      "title": "第八章 恶意代码"
+    }
+  ]
+}

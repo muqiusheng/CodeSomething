@@ -7,7 +7,7 @@ import {Modal} from '../ui/modal';
 import {BookOpenCheck} from 'lucide-react';
 import {newTab} from './NewTabLink';
 import {useOnboarding} from '../../features/onboarding/OnboardingProvider';
-const destinations=[['首页','/learn',Home,'学习 工作台 home'],['课内实验','/school',GraduationCap,'课内实战 校园 课程作业 数据库原理 school'],['复习与错题','/reviews',RotateCcw,'备考 考试 review'],['我的收藏','/bookmarks',Bookmark,'稍后再看 书签 收藏 bookmarks'],['留言板','/feedback',MessageSquarePlus,'反馈 建议 留言 管理员 feedback'],['从零做网站','/path',Compass,'课外探索 学习路径 建站 HTTP Java SQL'],['项目库','/projects',Folder,'课外项目 实战 projects'],['独立作品','/portfolio',Trophy,'portfolio'],['互动微练','/learn/foundations',BookOpenCheck,'HTTP SQL Spring Boot'],['个人中心','/profile',UserRound,'学习画像 profile'],['设置','/settings',Settings,'settings']] as const;
+const destinations=[['首页','/learn',Home,'学习 工作台 home'],['课内课程','/school',GraduationCap,'课内实验 课内实战 校园 课程作业 数据库原理 信息安全技术 school'],['复习与错题','/reviews',RotateCcw,'备考 考试 review'],['我的收藏','/bookmarks',Bookmark,'稍后再看 书签 收藏 bookmarks'],['留言板','/feedback',MessageSquarePlus,'反馈 建议 留言 管理员 feedback'],['从零做网站','/path',Compass,'课外探索 学习路径 建站 HTTP Java SQL'],['项目库','/projects',Folder,'课外项目 实战 projects'],['独立作品','/portfolio',Trophy,'portfolio'],['互动微练','/learn/foundations',BookOpenCheck,'HTTP SQL Spring Boot'],['个人中心','/profile',UserRound,'学习画像 profile'],['设置','/settings',Settings,'settings']] as const;
 const optionalPaths=new Set<string>(['/path','/projects','/portfolio','/learn/foundations']);
 export function QuickNavigation({explore=false}:{explore?:boolean}){
  const entries=explore

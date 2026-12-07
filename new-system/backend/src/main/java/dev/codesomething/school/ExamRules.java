@@ -28,12 +28,21 @@ final class ExamRules {
         return tokens.toString();
     }
 
+    static int rubricScore(List<ExamCatalog.RubricPoint> rubric, List<Integer> selection) {
+        if (rubric == null || selection == null || selection.size() > rubric.size()
+            || new HashSet<>(selection).size() != selection.size()
+            || selection.stream().anyMatch(index -> index == null || index < 0 || index >= rubric.size()))
+            throw dev.codesomething.api.ApiException.invalid("selection", "请选择有效且不重复的采分点。");
+        return selection.stream().mapToInt(index -> rubric.get(index).points()).sum();
+    }
+
     static int objective(ExamCatalog.Question question, List<String> answer) {
         return objective(question.kind(), question.points(), question.answer() == null ? List.of() : List.of(question.answer()),
             question.blanks(), answer);
     }
 
     static int objective(String kind, int points, List<String> correct, List<List<String>> blanks, List<String> answer) {
+        if (kind.equals("subjective")) return 0;
         if (kind.equals("blank")) {
             int earned = 0;
             for (int i = 0; i < Math.min(answer.size(), blanks.size()); i++) {

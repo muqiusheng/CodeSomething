@@ -1,0 +1,320 @@
+{
+  "id": "exam-mock-01",
+  "title": "期末综合模拟卷 1",
+  "group": "mock",
+  "labId": null,
+  "questions": [
+    {
+      "id": "is-mock-01-q01",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "需获得可独立复核的提交凭证以应对事后否认，应考虑什么服务？",
+      "labId": "ch-01-intro",
+      "tags": [
+        "安全服务"
+      ],
+      "explanation": "第一章 P10、P15。证据要能绑定发送方和消息内容。",
+      "options": {
+        "A": "负载均衡",
+        "B": "抗抵赖",
+        "C": "压缩",
+        "D": "网络可达"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-mock-01-q02",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "截获密文后，对任何可能明文的概率保持原值，这叫什么？",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "完善保密"
+      ],
+      "explanation": "第二章 （1）P17–20。完善保密用概率独立描述。",
+      "options": {
+        "A": "可信启动",
+        "B": "弱密钥检测",
+        "C": "完善保密",
+        "D": "差错控制"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-mock-01-q03",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "证书在有效期内，但密钥可能已泄露。该验证者还应检查什么证书状态？",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "证书"
+      ],
+      "explanation": "第三章 （2）P18–20。有效期只是证书验证中的一个条件。",
+      "options": {
+        "A": "明文长度",
+        "B": "用户名密码",
+        "C": "请求次数",
+        "D": "吊销状态"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-mock-01-q04",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "已分配两种角色，但会话只激活值班角色，授权取自哪里？",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "RBAC"
+      ],
+      "explanation": "第四章 P26–28。会话激活控制当前实际权限。",
+      "options": {
+        "A": "激活角色及对应权限",
+        "B": "所有注册用户",
+        "C": "所有系统角色",
+        "D": "其他管理员的权限"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-mock-01-q05",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "旧进程退出，系统把同一物理页分给另一个用户，须先做什么？",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "系统隔离"
+      ],
+      "explanation": "第五章 P12、P19。回收再分配要遵守对象重用保护。",
+      "options": {
+        "A": "提升新进程权限",
+        "B": "初始化页面清除旧数据",
+        "C": "把原内容写进配置",
+        "D": "传递旧进程令牌"
+      },
+      "answer": "B"
+    },
+    {
+      "id": "is-mock-01-q06",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "排查谁在何时导出工资数据，哪种证据最直接？",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "数据库审计"
+      ],
+      "explanation": "第六章 P7–15。审计记录关联主体、时间和操作。",
+      "options": {
+        "A": "数据库表名",
+        "B": "加密位数",
+        "C": "受保护的数据库审计日志",
+        "D": "外键名称"
+      },
+      "answer": "C"
+    },
+    {
+      "id": "is-mock-01-q07",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "两个网关希望在 IP 层保护原 IP 报文，应选择什么模式？",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "IPSec"
+      ],
+      "explanation": "第七章 （1）P11–13。隧道模式将原 IP 报文封装。",
+      "options": {
+        "A": "传输模式",
+        "B": "TLS 应用记录",
+        "C": "SET 交易认可",
+        "D": "隧道模式"
+      },
+      "answer": "D"
+    },
+    {
+      "id": "is-mock-01-q08",
+      "kind": "choice",
+      "points": 5,
+      "prompt": "执行文件经合法升级后长度与校验值都改变，应如何验证可信度？",
+      "labId": "ch-08-malware",
+      "tags": [
+        "完整性检测"
+      ],
+      "explanation": "第八章 P7、P24–25。完整性差异须结合可信版本。",
+      "options": {
+        "A": "检查升级来源并核对新基线",
+        "B": "见到变化就定为病毒",
+        "C": "长度增加就判安全",
+        "D": "删掉日志"
+      },
+      "answer": "A"
+    },
+    {
+      "id": "is-mock-01-q09",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "P2DR 中发现异常和响应隔离设备是同一个步骤。",
+      "labId": "ch-01-intro",
+      "tags": [
+        "动态安全"
+      ],
+      "explanation": "第一章 P9。检测发现异常，响应负责行动。",
+      "answer": "false"
+    },
+    {
+      "id": "is-mock-01-q10",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "仅凭共享密钥的 MAC，第三方无法判断两个共享者中是谁生成标签。",
+      "labId": "ch-03-authentication",
+      "tags": [
+        "MAC"
+      ],
+      "explanation": "第三章 （1）P8–13。两者都有生成标签所需的密钥。",
+      "answer": "true"
+    },
+    {
+      "id": "is-mock-01-q11",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "远程验证的新随机挑战可用来区分本轮证明和旧证明。",
+      "labId": "ch-05-system-security",
+      "tags": [
+        "远程证明"
+      ],
+      "explanation": "第五章 P30–31。挑战与证明签名绑定。",
+      "answer": "true"
+    },
+    {
+      "id": "is-mock-01-q12",
+      "kind": "boolean",
+      "points": 3,
+      "prompt": "只要行为偏离正常基线，就能确认发生入侵。",
+      "labId": "ch-07-network-security",
+      "tags": [
+        "IDS"
+      ],
+      "explanation": "第七章 （3）P8–9。业务变化也可能触发异常告警。",
+      "answer": "false"
+    },
+    {
+      "id": "is-mock-01-q13",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "一轮 Feistel 输入 L=1010、R=0110，F(R,K)=0011。求两半输出、倒推输入并解释 F 为什么可不可逆均可。",
+      "labId": "ch-02-cryptography",
+      "tags": [
+        "Feistel"
+      ],
+      "explanation": "第二章 （1）P21、P50 思考题。区分轮函数可逆性与整轮可逆性。",
+      "referenceAnswer": "1. L′=R=0110。\n2. R′=1010⊕0011=1001。\n3. R=L′=0110，重算 F=0011，L=1001⊕0011=1010。\n4. 旧右半直接保留，旧左半靠异或还原，整个结构没有求 F 的逆。",
+      "rubric": [
+        {
+          "label": "算新左半",
+          "points": 3
+        },
+        {
+          "label": "算新右半",
+          "points": 3
+        },
+        {
+          "label": "倒推输入",
+          "points": 3
+        },
+        {
+          "label": "说明可逆结构",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-01-q14",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "Carol 为 (普通,{办公室,后勤})，电话簿 (普通,{办公室,后勤})，邮件 (秘密,{VPN})。矩阵允许读电话簿和写邮件。逐项判定。",
+      "labId": "ch-04-access-control",
+      "tags": [
+        "BLP"
+      ],
+      "explanation": "第四章 P16–19 例 3。范畴限制跨业务域的信息传递。",
+      "referenceAnswer": "1. 矩阵授予自主权限后仍要比较安全级。\n2. 密级和范畴相同，主体支配客体，允许。\n3. 秘密≥普通，满足向较高密级纯写的密级条件。\n4. {VPN} 不包含 {办公室,后勤}，拒绝。",
+      "rubric": [
+        {
+          "label": "区分两个条件",
+          "points": 3
+        },
+        {
+          "label": "读电话簿",
+          "points": 3
+        },
+        {
+          "label": "写邮件先比密级",
+          "points": 3
+        },
+        {
+          "label": "写邮件再看范畴",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-01-q15",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "业务方说“表已加密，统计平台无需单独授权和审计”。拟定改造方案。",
+      "labId": "ch-06-database-security",
+      "tags": [
+        "数据库安全治理"
+      ],
+      "explanation": "第六章 P12–15、P31。加密、授权、推理控制和审计覆盖不同环节。",
+      "referenceAnswer": "1. 加密保护存储数据，授权查询和输出仍会看到内容。\n2. 按库、对象或视图给分析角色最小权限。\n3. 限制过小人群分组与可能推知个体的组合查询。\n4. 记录读取与导出，保护日志并排查异常访问。",
+      "rubric": [
+        {
+          "label": "区分范围",
+          "points": 3
+        },
+        {
+          "label": "控制权限",
+          "points": 3
+        },
+        {
+          "label": "控制推理",
+          "points": 3
+        },
+        {
+          "label": "补充审计",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "is-mock-01-q16",
+      "kind": "subjective",
+      "points": 12,
+      "prompt": "共享电脑上的文件大量改名且打不开。写出初步响应、诊断证据与恢复验收。",
+      "labId": "ch-08-malware",
+      "tags": [
+        "恶意代码处置"
+      ],
+      "explanation": "第八章 P8–12、P23–27、P47–48。单一现象不足以判定恶意样本类型。",
+      "referenceAnswer": "1. 隔离设备或共享目录，记录发现时间，不贸然覆盖证据。\n2. 保留日志、改动时间线、校验差异和安全告警。\n3. 综合检查文件内容、行为和受影响设备，核实是否勒索事件。\n4. 使用可信备份或重建，修正入口并复查业务数据、告警和访问后恢复。",
+      "rubric": [
+        {
+          "label": "限制影响",
+          "points": 3
+        },
+        {
+          "label": "采集证据",
+          "points": 3
+        },
+        {
+          "label": "分析原因",
+          "points": 3
+        },
+        {
+          "label": "恢复验收",
+          "points": 3
+        }
+      ]
+    }
+  ]
+}
