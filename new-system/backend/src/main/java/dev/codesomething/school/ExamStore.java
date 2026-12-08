@@ -101,6 +101,20 @@ class ExamStore {
                 row.getInt(3), row.getInt(4)), course);
     }
 
+    record UnscoredAnswer(String labId, List<String> tags) {}
+
+    List<UnscoredAnswer> unscoredAnswers(String course) {
+        return jdbc.query("""
+            SELECT DISTINCT json_extract(i.payload, '$.question.labId'),
+                json_extract(i.payload, '$.question.tags')
+            FROM school_exam_attempt_items i
+            WHERE i.course_id=? AND json_extract(i.payload, '$.status') IN ('pending_review', 'unavailable')
+                AND EXISTS (SELECT 1 FROM json_each(i.payload, '$.answer')
+                    WHERE type='text' AND length(trim(value)) > 0)
+            """, (row, index) -> new UnscoredAnswer(row.getString(1),
+                List.of(json.readValue(row.getString(2), String[].class))), course);
+    }
+
     static Attempt scored(Summary previous, List<Item> items) {
         var scores = new LinkedHashMap<String, Integer>();
         previous.scores().keySet().forEach(kind -> scores.put(kind, 0));

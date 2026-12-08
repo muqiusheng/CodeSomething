@@ -81,6 +81,7 @@ function ExamRouteCard({courseId,examCount}:{courseId:string;examCount:number}) 
     <div className="exam-actions">
       <Link className="button primary" to={base}>进入备考大厅 <ArrowUpRight size={16} aria-hidden="true"/></Link>
       <Link className="button secondary" to={base+'/mistakes'}>打开错题本</Link>
+      <Link className="button secondary" to={'/graph?graph='+courseId}>知识图谱</Link>
     </div>
   </>;
 }

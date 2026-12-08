@@ -128,6 +128,7 @@ class PublicAccessFilter extends OncePerRequestFilter {
                 if (enabled && (under(path, ADMIN) || under(path, "/api/v1/interactive") || under(path, "/api/v1/bookmarks")
                     || under(path, "/api/v1/announcements") || under(path, "/api/v1/feedback") || under(path, "/api/v1/onboarding")
                     || under(path, "/api/v1/nudges")
+                    || under(path, "/api/v1/knowledge-graph")
                     || path.matches("/api/school/courses/[^/]+/(?:exams(?:/.*)?|environment/activity|labs/[^/]+/questions/[^/]+/(?:tables|debug|solution))")
                     || path.matches("/api/school/[^/]+/(?:labs/[^/]+|exams/[^/]+/drafts/[^/]+)/questions/[^/]+/solution")
                     || path.equals("/api/v1/sql/environment/activity")))

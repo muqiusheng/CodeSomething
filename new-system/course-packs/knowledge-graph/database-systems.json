@@ -1,0 +1,1267 @@
+{
+  "id": "database-systems",
+  "title": "数据库原理",
+  "category": "school",
+  "order": 1,
+  "summary": "从学生选课三张表出发，学会设计、查询和维护一个关系数据库。",
+  "courseId": "database-systems",
+  "groups": [
+    {
+      "id": "lab-01-workbench",
+      "title": "实验一 · MySQL 环境与数据库管理",
+      "order": 1,
+      "description": "认识学生、课程和选课表，理解表之间为什么需要约束。"
+    },
+    {
+      "id": "lab-02-ddl-tables",
+      "title": "实验二 · 通过 SQL 创建与管理数据表",
+      "order": 2,
+      "description": "在同一套表上练习建表、改表和安全写入。"
+    },
+    {
+      "id": "lab-03-single-query",
+      "title": "实验三 · 单表查询",
+      "order": 3,
+      "description": "从一张表中选出需要的记录，按规则排序和汇总。"
+    },
+    {
+      "id": "lab-04-complex-query",
+      "title": "实验四 · 复杂查询",
+      "order": 4,
+      "description": "把多张表的信息拼在一起，处理缺项、比较和集合问题。"
+    },
+    {
+      "id": "lab-05-views",
+      "title": "实验五 · 视图的创建与使用",
+      "order": 5,
+      "description": "把常用查询封装成视图，并识别视图允许怎样修改数据。"
+    },
+    {
+      "id": "lab-06-procedures",
+      "title": "实验六 · 存储过程与流程控制",
+      "order": 6,
+      "description": "把重复调用的查询和操作写成可传参数的存储过程。"
+    },
+    {
+      "id": "lab-07-triggers",
+      "title": "实验七 · 触发器与数据库完整性",
+      "order": 7,
+      "description": "在选课改动发生时自动校验、清理或记录变动。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "relational-model",
+      "title": "关系模型与选择投影",
+      "summary": "把学生、课程和选课组织成表，再按条件选行、按需要取列。",
+      "groupId": "lab-01-workbench",
+      "layer": 0,
+      "order": 1,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-01-workbench"
+        ],
+        "examTags": [
+          "关系模型",
+          "关系的性质",
+          "关系模式",
+          "数据库系统",
+          "关系代数",
+          "选择与投影",
+          "投影与去重",
+          "SELECT",
+          "WHERE",
+          "列别名"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-01-workbench",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "data-independence",
+      "title": "三级模式与数据独立性",
+      "summary": "区分用户看到的表和底层存储，调整存储时少改上层应用。",
+      "groupId": "lab-01-workbench",
+      "layer": 0,
+      "order": 2,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-01-workbench"
+        ],
+        "examTags": [
+          "三级模式",
+          "数据独立性",
+          "逻辑数据独立性"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-01-workbench",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "workbench-table",
+      "title": "表字段与初始数据",
+      "summary": "选对字段类型，用空值和默认值表达缺失信息，再录入第一批学生和课程数据。",
+      "groupId": "lab-01-workbench",
+      "layer": 1,
+      "order": 3,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-01-workbench"
+        ],
+        "examTags": [
+          "CREATE TABLE",
+          "字段类型",
+          "插入元组",
+          "空值",
+          "默认值"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-01-workbench",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "primary-key",
+      "title": "主键与实体完整性",
+      "summary": "用唯一且非空的字段标识每条记录，避免同一条记录出现两份。",
+      "groupId": "lab-01-workbench",
+      "layer": 1,
+      "order": 4,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-01-workbench"
+        ],
+        "examTags": [
+          "主键",
+          "候选键",
+          "实体完整性"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-01-workbench",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "fk-integrity",
+      "title": "外键与参照完整性",
+      "summary": "让选课记录只能指向真实存在的课程和学生。",
+      "groupId": "lab-01-workbench",
+      "layer": 2,
+      "order": 5,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-01-workbench"
+        ],
+        "examTags": [
+          "外键",
+          "外键引用",
+          "参照完整性"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-01-workbench",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "table-ddl",
+      "title": "建表与改表",
+      "summary": "用 DDL 定义或修改列和约束，让表结构跟上需求变化。",
+      "groupId": "lab-02-ddl-tables",
+      "layer": 2,
+      "order": 6,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-02-ddl-tables"
+        ],
+        "examTags": [
+          "DDL",
+          "ALTER TABLE",
+          "数据定义",
+          "复制表"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-02-ddl-tables",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "compound-keys",
+      "title": "复合键与级联更新",
+      "summary": "用多个字段合起来标识一条记录，并决定引用在键变化时如何更新。",
+      "groupId": "lab-02-ddl-tables",
+      "layer": 3,
+      "order": 7,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-02-ddl-tables"
+        ],
+        "examTags": [
+          "复合主键",
+          "复合键",
+          "键约束",
+          "外键",
+          "级联更新",
+          "参照完整性",
+          "实体完整性"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-02-ddl-tables",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "domain-constraints",
+      "title": "字段取值与默认值",
+      "summary": "在数据库里限制成绩或日期的取值，并为没给出的值提供默认设置。",
+      "groupId": "lab-02-ddl-tables",
+      "layer": 3,
+      "order": 8,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-02-ddl-tables"
+        ],
+        "examTags": [
+          "CHECK",
+          "DEFAULT",
+          "默认值",
+          "域完整性",
+          "修改约束"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-02-ddl-tables",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "safe-dml",
+      "title": "数据改动与事务",
+      "summary": "用事务把一组增删改放到一起，出错时可以整组撤销。",
+      "groupId": "lab-02-ddl-tables",
+      "layer": 4,
+      "order": 9,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-02-ddl-tables"
+        ],
+        "examTags": [
+          "DML",
+          "事务"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-02-ddl-tables",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "projection",
+      "title": "选列、别名与去重",
+      "summary": "只取用得上的列，给结果列起易读的名字，并按需去掉重复行。",
+      "groupId": "lab-03-single-query",
+      "layer": 1,
+      "order": 10,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-03-single-query"
+        ],
+        "examTags": [
+          "别名",
+          "去重"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-03-single-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "predicate",
+      "title": "筛选、模式匹配与空值",
+      "summary": "用条件找出需要的记录，并正确处理未知值和模糊匹配。",
+      "groupId": "lab-03-single-query",
+      "layer": 2,
+      "order": 11,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-03-single-query"
+        ],
+        "examTags": [
+          "WHERE",
+          "LIKE",
+          "NULL",
+          "日期",
+          "条件",
+          "布尔条件",
+          "模式匹配"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-03-single-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "sort-limits",
+      "title": "结果排序与同值处理",
+      "summary": "指定主次排序字段，让分数相同的记录也稳定排列。",
+      "groupId": "lab-03-single-query",
+      "layer": 3,
+      "order": 12,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-03-single-query"
+        ],
+        "examTags": [
+          "ORDER BY",
+          "排序",
+          "同值排序"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-03-single-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "aggregates",
+      "title": "分组、汇总与组筛选",
+      "summary": "先按班级或课程分组，再算人数、平均分，并筛选整组结果。",
+      "groupId": "lab-03-single-query",
+      "layer": 3,
+      "order": 13,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-03-single-query"
+        ],
+        "examTags": [
+          "GROUP BY",
+          "HAVING",
+          "SUM",
+          "分组",
+          "聚合",
+          "条件聚合"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-03-single-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "join-keys",
+      "title": "连接键与内连接",
+      "summary": "沿共同字段把分散在不同表里的学生和选课信息拼到一起。",
+      "groupId": "lab-04-complex-query",
+      "layer": 3,
+      "order": 14,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-04-complex-query"
+        ],
+        "examTags": [
+          "INNER JOIN",
+          "连接",
+          "连接键",
+          "多表连接",
+          "多表查询",
+          "自身连接",
+          "自连接",
+          "不重复配对"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-04-complex-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "outer-join",
+      "title": "外连接与空值统计",
+      "summary": "关联数据缺失时保留主表记录，用来找无人选的课程等情况。",
+      "groupId": "lab-04-complex-query",
+      "layer": 4,
+      "order": 15,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-04-complex-query"
+        ],
+        "examTags": [
+          "LEFT JOIN",
+          "外连接",
+          "空值",
+          "零值统计",
+          "费用聚合",
+          "均值"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-04-complex-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "subquery",
+      "title": "子查询、存在性与批量操作",
+      "summary": "用查询结果筛出满足所有条件的记录，或把它作为批量写入、更新和删除的依据。",
+      "groupId": "lab-04-complex-query",
+      "layer": 4,
+      "order": 16,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-04-complex-query"
+        ],
+        "examTags": [
+          "IN",
+          "子查询",
+          "相关子查询",
+          "非相关子查询",
+          "NOT EXISTS",
+          "双重 NOT EXISTS",
+          "关系除法",
+          "关系代数",
+          "谓词边界",
+          "INSERT SELECT",
+          "子查询更新与删除",
+          "批量 DELETE",
+          "批量 UPDATE",
+          "REGEXP",
+          "事务"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-04-complex-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "set-operations",
+      "title": "集合合并与排名",
+      "summary": "按需合并两批结果、保留或去掉重复项，再对结果排名。",
+      "groupId": "lab-04-complex-query",
+      "layer": 4,
+      "order": 17,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-04-complex-query"
+        ],
+        "examTags": [
+          "UNION",
+          "UNION ALL",
+          "集合",
+          "多重集合",
+          "来源标记",
+          "去重",
+          "排名",
+          "TOP-N",
+          "结果排序",
+          "复合排序"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-04-complex-query",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "view-definition",
+      "title": "视图、基表与访问权限",
+      "summary": "把常用查询存成一个名字，既能读到基表最新数据，也能只开放需要的行和列。",
+      "groupId": "lab-05-views",
+      "layer": 4,
+      "order": 18,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-05-views"
+        ],
+        "examTags": [
+          "视图",
+          "单表视图",
+          "查询视图",
+          "元数据",
+          "基表联动",
+          "计算列视图",
+          "权限"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-05-views",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "view-aggregation",
+      "title": "连接与汇总视图",
+      "summary": "把复杂连接或分组统计封装起来，让调用方直接查询结果。",
+      "groupId": "lab-05-views",
+      "layer": 5,
+      "order": 19,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-05-views"
+        ],
+        "examTags": [
+          "多表视图",
+          "分组视图",
+          "SUM",
+          "COUNT",
+          "DATEDIFF",
+          "多表连接",
+          "嵌套视图",
+          "主外键"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-05-views",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "view-update",
+      "title": "视图更新与检查选项",
+      "summary": "弄清什么时候能从视图修改基表，以及改完的行是否还应出现在视图里。",
+      "groupId": "lab-05-views",
+      "layer": 5,
+      "order": 20,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-05-views"
+        ],
+        "examTags": [
+          "WITH CHECK OPTION",
+          "检查选项",
+          "视图 UPDATE",
+          "视图更新",
+          "可更新性",
+          "可更新视图",
+          "批量修改",
+          "两端边界",
+          "边界筛选"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-05-views",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "procedure-call",
+      "title": "定义与调用存储过程",
+      "summary": "把经常使用的一组 SQL 放在数据库中，通过调用一次执行。",
+      "groupId": "lab-06-procedures",
+      "layer": 4,
+      "order": 21,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-06-procedures"
+        ],
+        "examTags": [
+          "CALL",
+          "存储过程",
+          "无参过程",
+          "过程",
+          "过程查询"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-06-procedures",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "procedure-input-output",
+      "title": "过程参数与局部变量",
+      "summary": "用参数传入课程号、带出统计结果，用局部变量保存中间值。",
+      "groupId": "lab-06-procedures",
+      "layer": 5,
+      "order": 22,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-06-procedures"
+        ],
+        "examTags": [
+          "IN 参数",
+          "OUT 参数",
+          "参数",
+          "局部变量",
+          "COALESCE"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-06-procedures",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "procedure-flow",
+      "title": "分支、循环与游标",
+      "summary": "按成绩选择处理分支，或在确需逐行处理时顺序读出查询结果。",
+      "groupId": "lab-06-procedures",
+      "layer": 6,
+      "order": 23,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-06-procedures"
+        ],
+        "examTags": [
+          "IF",
+          "流程控制",
+          "分档过程",
+          "循环",
+          "CURSOR",
+          "NOT FOUND",
+          "游标"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-06-procedures",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "procedure-transaction",
+      "title": "过程中的事务边界",
+      "summary": "明确过程内的多次改动何时一起生效，失败时如何恢复。",
+      "groupId": "lab-06-procedures",
+      "layer": 6,
+      "order": 24,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-06-procedures"
+        ],
+        "examTags": [
+          "过程与事务"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-06-procedures",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "trigger-timing",
+      "title": "触发事件与执行时机",
+      "summary": "决定在哪类行改动之前或之后自动执行规则。",
+      "groupId": "lab-07-triggers",
+      "layer": 3,
+      "order": 25,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-07-triggers"
+        ],
+        "examTags": [
+          "BEFORE INSERT",
+          "AFTER DELETE",
+          "AFTER INSERT",
+          "AFTER UPDATE",
+          "触发事件",
+          "触发时机",
+          "元数据",
+          "触发限制"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-07-triggers",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "trigger-row-images",
+      "title": "行变更前后的值",
+      "summary": "用 OLD 和 NEW 对照同一行修改前后的数据，只记录真正发生的变化。",
+      "groupId": "lab-07-triggers",
+      "layer": 4,
+      "order": 26,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-07-triggers"
+        ],
+        "examTags": [
+          "OLD",
+          "NEW",
+          "OLD 与 NEW",
+          "行镜像",
+          "NULL",
+          "空值比较"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-07-triggers",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "trigger-guard",
+      "title": "触发校验与完整性约束",
+      "summary": "在数据库接收不合规变动时拒绝它，并让调用方看到原因。",
+      "groupId": "lab-07-triggers",
+      "layer": 5,
+      "order": 27,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-07-triggers"
+        ],
+        "examTags": [
+          "SIGNAL",
+          "CHECK",
+          "约束",
+          "用户定义完整性",
+          "外键"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-07-triggers",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    },
+    {
+      "id": "trigger-transaction",
+      "title": "触发器副作用与回滚",
+      "summary": "理解自动更新和审计写入怎样随原操作一起提交或撤销。",
+      "groupId": "lab-07-triggers",
+      "layer": 6,
+      "order": 28,
+      "sources": {
+        "schoolCourseId": "database-systems",
+        "schoolLabIds": [
+          "lab-07-triggers"
+        ],
+        "examTags": [
+          "事务"
+        ],
+        "stageIds": []
+      },
+      "links": [
+        {
+          "label": "去练对应实验",
+          "href": "/school/database-systems/lab-07-triggers",
+          "kind": "lab"
+        },
+        {
+          "label": "去做对应试卷",
+          "href": "/school/database-systems/exams",
+          "kind": "exam"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "relational-model--primary-key",
+      "source": "relational-model",
+      "target": "primary-key",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "primary-key--fk-integrity",
+      "source": "primary-key",
+      "target": "fk-integrity",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "relational-model--table-ddl",
+      "source": "relational-model",
+      "target": "table-ddl",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "table-ddl--compound-keys",
+      "source": "table-ddl",
+      "target": "compound-keys",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "fk-integrity--compound-keys",
+      "source": "fk-integrity",
+      "target": "compound-keys",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "table-ddl--domain-constraints",
+      "source": "table-ddl",
+      "target": "domain-constraints",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "table-ddl--safe-dml",
+      "source": "table-ddl",
+      "target": "safe-dml",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "relational-model--projection",
+      "source": "relational-model",
+      "target": "projection",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "projection--predicate",
+      "source": "projection",
+      "target": "predicate",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "predicate--sort-limits",
+      "source": "predicate",
+      "target": "sort-limits",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "predicate--aggregates",
+      "source": "predicate",
+      "target": "aggregates",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "fk-integrity--join-keys",
+      "source": "fk-integrity",
+      "target": "join-keys",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "predicate--join-keys",
+      "source": "predicate",
+      "target": "join-keys",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "join-keys--outer-join",
+      "source": "join-keys",
+      "target": "outer-join",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "predicate--subquery",
+      "source": "predicate",
+      "target": "subquery",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "projection--set-operations",
+      "source": "projection",
+      "target": "set-operations",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "projection--view-definition",
+      "source": "projection",
+      "target": "view-definition",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "view-definition--view-aggregation",
+      "source": "view-definition",
+      "target": "view-aggregation",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "aggregates--view-aggregation",
+      "source": "aggregates",
+      "target": "view-aggregation",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "view-definition--view-update",
+      "source": "view-definition",
+      "target": "view-update",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "relational-model--workbench-table",
+      "source": "relational-model",
+      "target": "workbench-table",
+      "relation": "prerequisite",
+      "label": "按表结构定义字段"
+    },
+    {
+      "id": "table-ddl--procedure-call",
+      "source": "table-ddl",
+      "target": "procedure-call",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "procedure-call--procedure-input-output",
+      "source": "procedure-call",
+      "target": "procedure-input-output",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "procedure-input-output--procedure-flow",
+      "source": "procedure-input-output",
+      "target": "procedure-flow",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "procedure-call--procedure-transaction",
+      "source": "procedure-call",
+      "target": "procedure-transaction",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "safe-dml--procedure-transaction",
+      "source": "safe-dml",
+      "target": "procedure-transaction",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "table-ddl--trigger-timing",
+      "source": "table-ddl",
+      "target": "trigger-timing",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "trigger-timing--trigger-row-images",
+      "source": "trigger-timing",
+      "target": "trigger-row-images",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "trigger-row-images--trigger-guard",
+      "source": "trigger-row-images",
+      "target": "trigger-guard",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "trigger-row-images--trigger-transaction",
+      "source": "trigger-row-images",
+      "target": "trigger-transaction",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "safe-dml--trigger-transaction",
+      "source": "safe-dml",
+      "target": "trigger-transaction",
+      "relation": "prerequisite",
+      "label": "先掌握此概念"
+    },
+    {
+      "id": "domain-constraints--trigger-guard",
+      "source": "domain-constraints",
+      "target": "trigger-guard",
+      "relation": "applies_to",
+      "label": "在变更时校验约束"
+    },
+    {
+      "id": "outer-join--view-aggregation",
+      "source": "outer-join",
+      "target": "view-aggregation",
+      "relation": "applies_to",
+      "label": "汇总视图保留无匹配的记录"
+    },
+    {
+      "id": "data-independence--view-definition",
+      "source": "data-independence",
+      "target": "view-definition",
+      "relation": "related",
+      "label": "视图为应用提供稳定的查询入口"
+    }
+  ]
+}

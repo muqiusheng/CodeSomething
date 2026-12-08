@@ -2,7 +2,7 @@ const exploration = /^\/(?:path\/?$|(?:projects|portfolio)(?:\/|$)|learn\/(?:web
 const exploreWorkbench = /^\/(?:learn\/(?:web-basics\/?$|foundations\/(?:lesson|skip)\/[^/]+\/?$|(?:http-json|sql|boot-foundations|task-manager|collaboration|tlias|journey)\/[^/])|portfolio\/[^/]+\/?$|projects\/generated\/[^/]+\/?$)/;
 const schoolWorkbench = /^\/school\/[^/]+\/(?!(?:exams)(?:\/|$))[^/]+\/?$/;
 const examPaper = /^\/school\/[^/]+\/exams\/(?!mistakes(?:\/|$))[^/]+\/?$/;
-const sharedPersonal = /^\/(?:bookmarks|profile|settings|change-password)(?:\/|$)/;
+const sharedPersonal = /^\/(?:graph|bookmarks|profile|settings|change-password)(?:\/|$)/;
 
 export function isExplorePath(pathname) {
   return exploration.test(pathname);

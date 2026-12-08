@@ -17,11 +17,12 @@ window.addEventListener('learning-progress', event => {
   key === 'home:module-counts' && course !== 'school' ||
   key.startsWith('/learning/progress/') && (!course || key.startsWith('/learning/progress/'+course+'/')) ||
   key.startsWith('/learner/') && key !== '/learner/adjustments' ||
+  key.startsWith('/knowledge-graph') ||
   key === '/portfolio' && (!course || course === 'portfolio') ||
   key === '/api/school/courses' && (!course || course === 'school'),event);
 });
 window.addEventListener('learner-data', event => {
- void cache.revalidateKnown(key => key.startsWith('/learner/'),event);
+ void cache.revalidateKnown(key => key.startsWith('/learner/') || key.startsWith('/knowledge-graph'),event);
 });
 window.addEventListener('learning-position', event => {
  void cache.revalidateKnown(key => key === '/learning/continue',event);

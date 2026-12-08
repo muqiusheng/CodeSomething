@@ -23,7 +23,7 @@ class ProductionUpgradeTest {
             jdbc.update("INSERT INTO site_announcements(id,title,content,category,status,created_at,updated_at) VALUES('legacy','Title','Body','notice','published','then','then')");
         }
         var storage = new LearningDataSource("jdbc:sqlite:" + primary, directory, true);
-        assertEquals(1, LearningDataSource.migrations(storage.primary()).migrate().migrationsExecuted);
+        assertEquals(2, LearningDataSource.migrations(storage.primary()).migrate().migrationsExecuted);
         for (String database : java.util.List.of("admin", owner)) {
             var jdbc = storage.learning(database);
             assertEquals("[]", jdbc.queryForObject("SELECT image_asset_ids FROM site_announcements WHERE id='legacy'", String.class));
@@ -31,6 +31,8 @@ class ProductionUpgradeTest {
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM media_assets", Integer.class));
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM announcement_reads", Integer.class));
             assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version='30' AND success", Integer.class));
+            assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE version='31' AND success", Integer.class));
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM learner_knowledge_notes", Integer.class));
             assertEquals("ok", jdbc.queryForObject("PRAGMA integrity_check", String.class));
         }
     }

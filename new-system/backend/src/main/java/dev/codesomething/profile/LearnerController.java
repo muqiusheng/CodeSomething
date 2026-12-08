@@ -57,7 +57,8 @@ public class LearnerController {
         list.sort(Comparator.comparing(Evidence::at).thenComparing(Evidence::id));return list;
     }
     public record Knowledge(Skill skill,String state,String reason,String independence,String retention,int businessErrors,int environmentErrors,List<Evidence> evidence,List<Map<String,Object>> corrections) {}
-    private Knowledge knowledge(Skill s){
+    /** Reuses the profile rules without recording evidence or creating a profile snapshot. */
+    public Knowledge knowledge(Skill s){
         var ev=evidence(s);var corrections=jdbc.queryForList("SELECT * FROM learner_corrections WHERE stage_id=? ORDER BY created_at,id",s.stageId());
         var completion=ev.stream().filter(e->e.type().equals("completion")).reduce((a,b)->b);
         String since=completion.map(Evidence::at).orElse("");

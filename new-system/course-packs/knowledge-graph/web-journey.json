@@ -1,0 +1,1010 @@
+{
+  "id": "web-journey",
+  "title": "从零做网站 · 全栈能力图谱",
+  "category": "outside",
+  "order": 3,
+  "summary": "从 Java 接口到可部署的协作应用，跟着真实编码关卡逐步练习。",
+  "courseId": "web-journey",
+  "groups": [
+    {
+      "id": "http-json",
+      "title": "HTTP/JSON",
+      "order": 1,
+      "description": "从空 Java 工程启动第一个接口，再扩展到同工程的笔记资源。"
+    },
+    {
+      "id": "sql",
+      "title": "SQL 实战",
+      "order": 2,
+      "description": "用一个任务数据库依次练习建模、查改数据、分页和扩展。"
+    },
+    {
+      "id": "boot-foundations",
+      "title": "Spring Boot",
+      "order": 3,
+      "description": "从最小启动配置开始，在同一 Boot 工程加入控制器、分层和数据访问。"
+    },
+    {
+      "id": "task-manager",
+      "title": "项目 A · 个人任务管理",
+      "order": 4,
+      "description": "逐步把任务管理工程从可读列表做成支持维护、过滤和扩展的应用。"
+    },
+    {
+      "id": "collaboration",
+      "title": "项目 B · 学习计划与任务协作",
+      "order": 5,
+      "description": "在一份协作工程中逐步接入登录、授权、事务、测试和部署。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "run-server",
+      "title": "启动HTTP接口",
+      "summary": "先启动一个能接收请求的 Java 服务，确认浏览器能收到响应。",
+      "groupId": "http-json",
+      "layer": 0,
+      "order": 1,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "run-server"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/http-json/1.1/run-server",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "fix-response",
+      "title": "修复响应与类型",
+      "summary": "在同一服务里处理请求路径、响应状态和 JSON 类型，让客户端能正确读取结果。",
+      "groupId": "http-json",
+      "layer": 1,
+      "order": 2,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "fix-response"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/http-json/1.1/fix-response",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "title": "迁移笔记接口",
+      "summary": "沿用原有任务接口的组织方式，在同一代码里新增笔记资源并验证行为。",
+      "groupId": "http-json",
+      "layer": 2,
+      "order": 3,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "transfer"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/http-json/1.1/transfer",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "db-connect",
+      "title": "连接数据库",
+      "summary": "连上练习用的 MySQL，确认 SQL 从脚本发到了正确的数据库。",
+      "groupId": "sql",
+      "layer": 3,
+      "order": 4,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "db-connect"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/db-connect",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "db-model",
+      "title": "关系建模与约束",
+      "summary": "为任务建表并定义主键和约束，避免错误数据进入后续查询。",
+      "groupId": "sql",
+      "layer": 4,
+      "order": 5,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "db-model"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/db-model",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "sql-read",
+      "title": "条件查询",
+      "summary": "从已有任务表按状态或条件挑出需要的记录。",
+      "groupId": "sql",
+      "layer": 5,
+      "order": 6,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "sql-read"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/sql-read",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "sql-write",
+      "title": "安全增改删",
+      "summary": "在原来的表里新增和修改任务，给更新和删除写清范围。",
+      "groupId": "sql",
+      "layer": 6,
+      "order": 7,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "sql-write"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/sql-write",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "sql-page",
+      "title": "稳定分页",
+      "summary": "为同一批任务结果规定稳定顺序，保证翻页时不漏项或重复。",
+      "groupId": "sql",
+      "layer": 7,
+      "order": 8,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "sql-page"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/sql-page",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "sql-transfer",
+      "title": "迁移书签数据",
+      "summary": "把已掌握的建表、查询与维护方法迁移到同一工程的书签表。",
+      "groupId": "sql",
+      "layer": 8,
+      "order": 9,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "sql-transfer"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/sql/1.0/sql-transfer",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "boot-start",
+      "title": "启动Spring Boot",
+      "summary": "搭建一个最小 Boot 工程，先让健康接口可访问。",
+      "groupId": "boot-foundations",
+      "layer": 9,
+      "order": 10,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "boot-start"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/boot-foundations/1.0/boot-start",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "boot-http",
+      "title": "HTTP参数映射",
+      "summary": "在同一工程接入控制器，把路径和请求参数传给正确的方法。",
+      "groupId": "boot-foundations",
+      "layer": 10,
+      "order": 11,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "boot-http"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/boot-foundations/1.0/boot-http",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "boot-layers",
+      "title": "分层与依赖",
+      "summary": "把接收请求和处理业务分开，让控制器能调用已有的服务。",
+      "groupId": "boot-foundations",
+      "layer": 11,
+      "order": 12,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "boot-layers"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/boot-foundations/1.0/boot-layers",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "boot-jdbc",
+      "title": "JDBC数据访问",
+      "summary": "在现有服务里接入 JDBC，让接口能从数据库读出真正的数据。",
+      "groupId": "boot-foundations",
+      "layer": 12,
+      "order": 13,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "boot-jdbc"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/boot-foundations/1.0/boot-jdbc",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-read",
+      "title": "读取任务",
+      "summary": "从最小任务管理工程实现任务列表，确认数据能从服务端返回。",
+      "groupId": "task-manager",
+      "layer": 13,
+      "order": 14,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-read"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-read",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-create",
+      "title": "新增任务",
+      "summary": "在已有列表接口之外接收一条新任务，让它能被再次查到。",
+      "groupId": "task-manager",
+      "layer": 14,
+      "order": 15,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-create"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-create",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-update-delete",
+      "title": "修改与删除",
+      "summary": "沿用已写好的任务模型，通过任务编号修改或删除对应记录。",
+      "groupId": "task-manager",
+      "layer": 15,
+      "order": 16,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-update-delete"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-update-delete",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-validation",
+      "title": "输入校验",
+      "summary": "为现有新增和修改入口加规则，让不合规的请求得到明确反馈。",
+      "groupId": "task-manager",
+      "layer": 16,
+      "order": 17,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-validation"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-validation",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-pagination",
+      "title": "分页筛选",
+      "summary": "扩展已经能读写的列表，支持按条件筛选和稳定翻页。",
+      "groupId": "task-manager",
+      "layer": 17,
+      "order": 18,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-pagination"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-pagination",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "a-transfer",
+      "title": "独立迁移书签",
+      "summary": "在同一工程扩展书签资源，复用任务页的接口、校验和测试思路。",
+      "groupId": "task-manager",
+      "layer": 18,
+      "order": 19,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "a-transfer"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/task-manager/1.0/a-transfer",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-login",
+      "title": "登录会话",
+      "summary": "为协作工程建立登录入口，让后续请求知道当前是谁。",
+      "groupId": "collaboration",
+      "layer": 19,
+      "order": 20,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-login"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-login",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-roles",
+      "title": "角色与对象权限",
+      "summary": "复用登录身份，检查谁能查看或修改某条协作数据。",
+      "groupId": "collaboration",
+      "layer": 20,
+      "order": 21,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-roles"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-roles",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-plans",
+      "title": "计划与成员关系",
+      "summary": "建立学习计划和成员关系，让协作权限能落到具体计划。",
+      "groupId": "collaboration",
+      "layer": 21,
+      "order": 22,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-plans"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-plans",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-pagination",
+      "title": "稳定分页筛选",
+      "summary": "在计划列表加入排序和过滤，让成员稳定地浏览自己可见的计划。",
+      "groupId": "collaboration",
+      "layer": 22,
+      "order": 23,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-pagination"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-pagination",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-transaction",
+      "title": "批量事务",
+      "summary": "把已有计划的批量改动放进一个事务，任一步失败就撤销整批。",
+      "groupId": "collaboration",
+      "layer": 23,
+      "order": 24,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-transaction"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-transaction",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-errors-logs",
+      "title": "异常与日志",
+      "summary": "给协作操作提供明确的错误响应，给维护者留下可追踪的记录。",
+      "groupId": "collaboration",
+      "layer": 24,
+      "order": 25,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-errors-logs"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-errors-logs",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-tests",
+      "title": "集成测试",
+      "summary": "从真实接口验证权限、事务和错误反馈，防止后续修改破坏已完成的功能。",
+      "groupId": "collaboration",
+      "layer": 25,
+      "order": 26,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-tests"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-tests",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "b-deploy",
+      "title": "部署与前端",
+      "summary": "打包现有协作工程并连接前端，检查部署后真实请求能完成业务流程。",
+      "groupId": "collaboration",
+      "layer": 26,
+      "order": 27,
+      "sources": {
+        "schoolCourseId": null,
+        "schoolLabIds": [],
+        "examTags": [],
+        "stageIds": [
+          "b-deploy"
+        ]
+      },
+      "links": [
+        {
+          "label": "去写代码关卡",
+          "href": "/learn/collaboration/1.0/b-deploy",
+          "kind": "stage"
+        },
+        {
+          "label": "去复习",
+          "href": "/reviews",
+          "kind": "review"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "run-server--fix-response",
+      "source": "run-server",
+      "target": "fix-response",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "fix-response--transfer",
+      "source": "fix-response",
+      "target": "transfer",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "transfer--db-connect",
+      "source": "transfer",
+      "target": "db-connect",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "db-connect--db-model",
+      "source": "db-connect",
+      "target": "db-model",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "db-model--sql-read",
+      "source": "db-model",
+      "target": "sql-read",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "sql-read--sql-write",
+      "source": "sql-read",
+      "target": "sql-write",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "sql-write--sql-page",
+      "source": "sql-write",
+      "target": "sql-page",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "sql-page--sql-transfer",
+      "source": "sql-page",
+      "target": "sql-transfer",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "sql-transfer--boot-start",
+      "source": "sql-transfer",
+      "target": "boot-start",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "boot-start--boot-http",
+      "source": "boot-start",
+      "target": "boot-http",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "boot-http--boot-layers",
+      "source": "boot-http",
+      "target": "boot-layers",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "boot-layers--boot-jdbc",
+      "source": "boot-layers",
+      "target": "boot-jdbc",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "boot-jdbc--a-read",
+      "source": "boot-jdbc",
+      "target": "a-read",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-read--a-create",
+      "source": "a-read",
+      "target": "a-create",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-create--a-update-delete",
+      "source": "a-create",
+      "target": "a-update-delete",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-update-delete--a-validation",
+      "source": "a-update-delete",
+      "target": "a-validation",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-validation--a-pagination",
+      "source": "a-validation",
+      "target": "a-pagination",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-pagination--a-transfer",
+      "source": "a-pagination",
+      "target": "a-transfer",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "a-transfer--b-login",
+      "source": "a-transfer",
+      "target": "b-login",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-login--b-roles",
+      "source": "b-login",
+      "target": "b-roles",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-roles--b-plans",
+      "source": "b-roles",
+      "target": "b-plans",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-plans--b-pagination",
+      "source": "b-plans",
+      "target": "b-pagination",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-pagination--b-transaction",
+      "source": "b-pagination",
+      "target": "b-transaction",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-transaction--b-errors-logs",
+      "source": "b-transaction",
+      "target": "b-errors-logs",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-errors-logs--b-tests",
+      "source": "b-errors-logs",
+      "target": "b-tests",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "b-tests--b-deploy",
+      "source": "b-tests",
+      "target": "b-deploy",
+      "relation": "prerequisite",
+      "label": "承接前一步的开发能力"
+    },
+    {
+      "id": "sql-page--a-pagination",
+      "source": "sql-page",
+      "target": "a-pagination",
+      "relation": "applies_to",
+      "label": "把稳定分页用在任务列表"
+    },
+    {
+      "id": "boot-jdbc--b-plans",
+      "source": "boot-jdbc",
+      "target": "b-plans",
+      "relation": "applies_to",
+      "label": "用数据访问层保存计划与成员"
+    },
+    {
+      "id": "a-validation--b-errors-logs",
+      "source": "a-validation",
+      "target": "b-errors-logs",
+      "relation": "applies_to",
+      "label": "把校验失败转成可读的业务错误"
+    },
+    {
+      "id": "sql-write--b-transaction",
+      "source": "sql-write",
+      "target": "b-transaction",
+      "relation": "applies_to",
+      "label": "把多次数据改动合为一笔事务"
+    }
+  ]
+}

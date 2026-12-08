@@ -141,3 +141,8 @@ WorkspaceDivider 用指针捕获和 requestAnimationFrame 更新尺寸，从实�
 ## 基础闯关学院（前端 0.38.0）
 
 学院页面与六种 React 题型位于 `src/features/learning/interactive/`。定位、闯关和跳级复用 `StepExercise`；题库、判分与 SQL 表格沿用 `catalog.ts` 和 `engine.ts`。读取复用学员分区缓存，写入复用 `apiFetch`。路线锁定弹窗使用已有 Radix Modal，界面使用 Lucide、原生按钮、输入框和主题令牌。样式集中于 `src/styles/interactive-learning.css`。验收命令与图片见[本地验收记录](../docs/acceptance/interactive-foundations/README.md)。
+
+
+## 知识图谱（Knowledge Graph）
+
+知识图谱页面及交互组件位于 `src/features/knowledge/`（`KnowledgeGraphPage.tsx`、`KnowledgeGraphCanvas.tsx`、`KnowledgeNodeDrawer.tsx`、`KnowledgeGraphList.tsx`、`knowledge-api.ts`、`graph-layout.mjs`），样式集中在 `src/styles/knowledge-graph.css`。画布采用项目自有的混合架构（原生 SVG 边层 + HTML `<button>` 分层/泳道节点卡片），复用已有 `useScopedRead`、`PageSkeleton`、`TaskLink`、`lucide-react` 图标与全站九套主题语义变量，不引入任何额外图表或运行依赖。
