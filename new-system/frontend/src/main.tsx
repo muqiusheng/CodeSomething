@@ -34,6 +34,11 @@ const ExamHall = React.lazy(() => import('./features/school/exams/ExamHall'));
 const ExamMistakes = React.lazy(() => import('./features/school/exams/ExamMistakes'));
 const ExamWorkspace = React.lazy(() => import('./features/school/exams/ExamWorkspace'));
 const ExamReport = React.lazy(() => import('./features/school/exams/ExamReport'));
+const ArcadeHubPage = React.lazy(() => import('./features/games/arcade/ArcadeHubPage').then(m => ({default: m.ArcadeHubPage})));
+const DeskPetPage = React.lazy(() => import('./features/games/pet/DeskPetPage').then(m => ({default: m.DeskPetPage})));
+const DataPipesPage = React.lazy(() => import('./features/games/pipes/DataPipesPage'));
+const TowerDefensePage = React.lazy(() => import('./features/games/tower-defense/TowerDefensePage').then(m => ({default: m.TowerDefensePage})));
+const TypingDefensePage = React.lazy(() => import('./features/games/typing/TypingDefensePage').then(m => ({default: m.TypingDefensePage})));
 import {Dashboard} from './features/home/Dashboard';
 import {BootLearning} from './features/learning/boot/BootLearning';
 import {LearnerProfile} from './features/profile/LearnerProfile';
@@ -230,12 +235,19 @@ function Reviews(){
 function Portfolio(){return <IndependentPortfolio/>}
 function Profile(){return <LearnerProfile/>}
 // Consume the one-time transfer before mounting; StrictMode cannot consume it twice.
-if(window.location.hash.startsWith('#ide-handoff=')){
+if(!/^\/play(\/|$)/.test(window.location.pathname) && window.location.hash.startsWith('#ide-handoff=')){
  await initializeAccess();
  try{if(currentAccess().config?.enabled!==false)throw new Error('IDE交接仅适用于本机服务');await receiveIdeHandoff(window.location,window.history,window.sessionStorage,learningRequest)}
  catch{window.history.replaceState(null,'',window.location.pathname+'?tab='+encodeURIComponent('任务')+'&ide-handoff-error=1')}
 }
-const router = createBrowserRouter(createRoutesFromElements(
+const router = createBrowserRouter(createRoutesFromElements(<>
+  <Route element={<React.Suspense fallback={<PageSkeleton variant="page" className="app-route-loading" label="正在加载小游戏…"/>}><Outlet/></React.Suspense>}>
+    <Route path="/play/arcade" element={<ArcadeHubPage/>}/>
+    <Route path="/play/pet" element={<DeskPetPage/>}/>
+    <Route path="/play/pipes" element={<DataPipesPage/>}/>
+    <Route path="/play/tower-defense" element={<TowerDefensePage/>}/>
+    <Route path="/play/typing" element={<TypingDefensePage/>}/>
+  </Route>
   <Route element={<AuthProvider><Outlet/></AuthProvider>}>
     <Route path="/login" element={<AccountPage key="login" mode="login"/>}/>
     <Route path="/forgot-password" element={<AccountPage key="forgot-password" mode="forgot-password"/>}/>
@@ -244,7 +256,7 @@ const router = createBrowserRouter(createRoutesFromElements(
     <Route path="/admin/*" element={<RequireAuth admin><React.Suspense fallback={<PageSkeleton variant="table" className="admin-route-loading" label="正在加载控制台…"/>}><AdminLayout/></React.Suspense></RequireAuth>}/>
     <Route path="*" element={<RequireAuth><App/></RequireAuth>}/>
   </Route>
-));
+</>));
 createRoot(document.getElementById('root')!).render(<React.StrictMode><RouterProvider router={router}/></React.StrictMode>);
 
 
