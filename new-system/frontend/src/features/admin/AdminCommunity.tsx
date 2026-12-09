@@ -87,6 +87,7 @@ export function AdminCommunity() {
     keyword: '',
   });
   const tab = applied.tab === 'feedback' ? 'feedback' : 'announcements';
+  const hasAppliedFeedbackFilters = Boolean(applied.status || applied.category || applied.keyword.trim());
   const [notice, setNotice] = useState('');
   const [editing, setEditing] = useState<AdminAnnouncement | null>(null);
   const [replying, setReplying] = useState<AdminFeedback | null>(null);
@@ -107,6 +108,8 @@ export function AdminCommunity() {
   function switchTab(next: 'announcements' | 'feedback') {
     apply({tab: next, status: '', category: '', keyword: ''});
   }
+
+  const resetFeedbackFilters = () => switchTab('feedback');
 
   async function toggleAnnouncement(item: AdminAnnouncement, patch: Partial<{status: string; pinned: boolean}>, text: string) {
     setNotice('');
@@ -274,7 +277,7 @@ export function AdminCommunity() {
             {Object.entries(feedbackStates).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
           </select></label>
           <button className="csx-btn csx-btn-outline" type="submit">检索</button>
-          <button className="csx-btn csx-btn-ghost" type="button" onClick={() => apply({tab: 'feedback', status: '', category: '', keyword: ''})}>重置筛选</button>
+          <button className="csx-btn csx-btn-ghost" type="button" onClick={resetFeedbackFilters}>重置筛选</button>
         </form>
         <DataState loading={!feedback.data} error={feedback.error} retry={feedback.refresh}/>
         {feedback.data && (feedback.data.items.length ? (
@@ -319,7 +322,14 @@ export function AdminCommunity() {
               </tbody>
             </table>
           </TableFrame>
-        ) : <p className="admin-empty">当前筛选下暂无用户留言。</p>)}
+        ) : (
+          <p className="admin-empty admin-tools">
+            <span>当前筛选下暂无用户留言。</span>
+            {hasAppliedFeedbackFilters && (
+              <button className="csx-btn csx-btn-ghost" type="button" onClick={resetFeedbackFilters}>重置筛选</button>
+            )}
+          </p>
+        ))}
         {feedback.data && <Pager data={feedback.data} setPage={setPage} pageSize={pageSize} setPageSize={setPageSize}/>}
       </section>
     )}
