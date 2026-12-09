@@ -1,0 +1,3 @@
+worktree:
+  sharedDirectories:
+    - new-system/frontend/node_modules
